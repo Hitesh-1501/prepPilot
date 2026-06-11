@@ -26,7 +26,7 @@ fun PrepPilotApp() {
         composable(PrepPilotRoute.Onboarding.route){
             OnboardingRoute(
                 onGetStarted = {
-                    navController.navigate(PrepPilotRoute.Dashboard.route) {
+                    navController.navigate(PrepPilotRoute.Login.route) {
                         popUpTo(PrepPilotRoute.Onboarding.route){
                             inclusive = true
                         }
