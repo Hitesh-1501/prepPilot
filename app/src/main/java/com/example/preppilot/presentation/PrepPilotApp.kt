@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.preppilot.presentation.auth.LoginRoute
+import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
@@ -32,22 +34,38 @@ fun PrepPilotApp() {
                 }
             )
         }
+
+        composable(PrepPilotRoute.Login.route) {
+            LoginRoute(
+                onLoginSuccess = {
+                    navController.navigate(PrepPilotRoute.Dashboard.route) {
+                        popUpTo(PrepPilotRoute.Login.route) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onSignupClick = {
+                    navController.navigate(PrepPilotRoute.Signup.route)
+                }
+            )
+        }
+        composable(PrepPilotRoute.Signup.route) {
+            SignupRoute(
+                onSignupSuccess = {
+                    navController.navigate(PrepPilotRoute.Dashboard.route) {
+                        popUpTo(PrepPilotRoute.Login.route) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onLoginClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(PrepPilotRoute.Dashboard.route){
             DashboardRoute()
         }
-    }
-}
-
-@Composable
-private fun PlaceholderRoute(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = title,
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineMedium
-        )
     }
 }
