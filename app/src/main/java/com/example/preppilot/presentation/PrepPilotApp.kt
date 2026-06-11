@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 
@@ -32,7 +33,7 @@ fun PrepPilotApp() {
             )
         }
         composable(PrepPilotRoute.Dashboard.route){
-            PlaceholderRoute(title = "Dashboard")
+            DashboardRoute()
         }
     }
 }
