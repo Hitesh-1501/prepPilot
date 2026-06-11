@@ -9,26 +9,43 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.presentation.components.PrepPilotPrimaryButton
+
 
 @Composable
 fun LoginRoute(
     onLoginSuccess: () -> Unit,
-    onSignupClick: () -> Unit
+    onSignupClick: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState.isAuthenticated) {
+        if (uiState.isAuthenticated){
+            viewModel.resetAuthState()
+            onLoginSuccess()
+        }
+    }
+
     LoginScreen(
-        onLoginSuccess = onLoginSuccess,
+        uiState = uiState,
+        onContinueClick = viewModel::continueAsPlaceHolderUser,
         onSignupClick = onSignupClick
     )
 }
 
 @Composable
 private fun LoginScreen(
-    onLoginSuccess: () -> Unit,
+    uiState: AuthUiState,
+    onContinueClick: () -> Unit,
     onSignupClick: () -> Unit
 ) {
     Surface(
@@ -56,8 +73,9 @@ private fun LoginScreen(
                 textAlign = TextAlign.Center
             )
             PrepPilotPrimaryButton(
-                text = "Continue to dashboard",
-                onClick = onLoginSuccess
+                text = if (uiState.isLoading) "Please wait..." else "Continue to dashboard",
+                onClick = onContinueClick,
+                enabled = !uiState.isLoading
             )
             TextButton(
                 onClick = onSignupClick,
