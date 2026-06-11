@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
+import com.example.preppilot.presentation.onboarding.OnboardingRoute
 
 @Composable
 fun PrepPilotApp() {
@@ -20,7 +21,15 @@ fun PrepPilotApp() {
         startDestination = PrepPilotRoute.Onboarding.route
     ){
         composable(PrepPilotRoute.Onboarding.route){
-            PlaceholderRoute(title = "Onboarding")
+            OnboardingRoute(
+                onGetStarted = {
+                    navController.navigate(PrepPilotRoute.Dashboard.route) {
+                        popUpTo(PrepPilotRoute.Onboarding.route){
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
         composable(PrepPilotRoute.Dashboard.route){
             PlaceholderRoute(title = "Dashboard")
