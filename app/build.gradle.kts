@@ -7,6 +7,8 @@ plugins {
 
 }
 
+
+
 android {
     namespace = "com.example.preppilot"
     compileSdk = 36
