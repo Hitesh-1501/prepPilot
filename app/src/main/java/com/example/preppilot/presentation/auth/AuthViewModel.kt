@@ -14,6 +14,22 @@ class AuthViewModel @Inject constructor(): ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    fun onFullNameChange(value: String) {
+        _uiState.update { it.copy(fullName = value, errorMessage = null) }
+    }
+
+    fun onEmailChange(value: String) {
+        _uiState.update { it.copy(email = value, errorMessage = null) }
+    }
+
+    fun onPasswordChange(value: String) {
+        _uiState.update { it.copy(password = value, errorMessage = null) }
+    }
+
+    fun onConfirmPasswordChange(value: String) {
+        _uiState.update { it.copy(confirmPassword = value, errorMessage = null) }
+    }
+
     fun continueAsPlaceHolderUser() {
         _uiState.update {
             it.copy(
