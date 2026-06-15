@@ -86,3 +86,12 @@ private fun LoginScreen(
         }
     }
 }
+
+@Composable
+private fun AuthOptionButton(
+    text: String,
+    leadingIcon: @Composable () -> Unit,
+    onClick: () -> Unit
+) {
+
+}
