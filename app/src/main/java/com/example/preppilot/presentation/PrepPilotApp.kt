@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
+import com.example.preppilot.presentation.auth.LoginRoute
 
 @Composable
 fun PrepPilotApp() {
