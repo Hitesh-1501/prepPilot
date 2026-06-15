@@ -1,4 +1,4 @@
-package com.preppilot.app.presentation.auth
+package com.example.preppilot.presentation.auth
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,17 +32,6 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.R
-import com.example.preppilot.presentation.auth.AuthDivider
-import com.example.preppilot.presentation.auth.AuthFooterLink
-import com.example.preppilot.presentation.auth.AuthFormCard
-import com.example.preppilot.presentation.auth.AuthGradientButton
-import com.example.preppilot.presentation.auth.AuthHeroImage
-import com.example.preppilot.presentation.auth.AuthLabeledTextField
-import com.example.preppilot.presentation.auth.AuthOptionButton
-import com.example.preppilot.presentation.auth.AuthScreenBackground
-import com.example.preppilot.presentation.auth.AuthTitleBlock
-import com.example.preppilot.presentation.auth.AuthUiState
-import com.example.preppilot.presentation.auth.AuthViewModel
 
 @Composable
 fun LoginRoute(
