@@ -5,22 +5,36 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -40,28 +54,28 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
 
 @Composable
 fun AuthScreenBackground(
-    content: @Composable () -> Unit
+    content: @Composable ColumnScope. () -> Unit
 ) {
+    val scrollState = rememberScrollState()
     val colorSchema = MaterialTheme.colorScheme
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        colorSchema.background,
-                        colorSchema.surfaceVariant.copy(alpha = 0.42f),
-                        colorSchema.background
-                    )
-                )
-            )
+            .background(colorSchema.background),
     ){
-        content()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content
+        )
     }
 }
 
@@ -69,17 +83,23 @@ fun AuthScreenBackground(
 @Composable
 fun AuthHeroImage(
     modifier: Modifier = Modifier,
+    @DrawableRes imageRes: Int = R.drawable.login_illustration
 ){
-    Image(
-        painter = painterResource(id = R.drawable.login_illustration),
-        contentDescription = "Student preparing for interview",
-        modifier = modifier.fillMaxWidth()
-            .height(330.dp),
-        contentScale = ContentScale.Crop,
-        alignment = Alignment.TopCenter
-    )
-}
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(300.dp),
+        contentAlignment = Alignment.Center
+    ){
 
+        Image(
+            painter = painterResource(id = imageRes),
+            contentDescription = null,
+            modifier = modifier.fillMaxWidth(),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
 
 @Composable
 fun AuthFormCard(
@@ -87,14 +107,16 @@ fun AuthFormCard(
     content: @Composable ColumnScope.() -> Unit
 ){
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .offset(y = (-25).dp),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-        tonalElevation = 0.dp,
-        shadowElevation = 10.dp
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 34.dp),
+            modifier = Modifier.padding(24.dp),
             content = content
         )
     }
@@ -105,18 +127,23 @@ fun AuthTitleBlock(
     title: String,
     subtitle: String
 ) {
-    Text(
-        text = title,
-        color = MaterialTheme.colorScheme.onSurface,
-        style = MaterialTheme.typography.headlineLarge,
-        fontWeight = FontWeight.SemiBold
-    )
-    Text(
-        text = subtitle,
-        modifier = Modifier.padding(top = 8.dp, bottom = 28.dp),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.titleSmall
-    )
+
+    Column(modifier = Modifier.fillMaxWidth()){
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+
 }
 
 @Composable
@@ -126,107 +153,83 @@ fun AuthLabeledTextField(
     label: String,
     placeholder: String,
     @DrawableRes leadingIcon: Int,
-    modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: @Composable (() -> Unit)? = null
 ) {
-    Text(
-        text = label,
-        color = MaterialTheme.colorScheme.onSurface,
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold
-    )
 
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth()
-            .padding(top = 16.dp)
-            .height(62.dp)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .clip(RoundedCornerShape(14.dp)),
-        placeholder = {
-            Text(
-                text = placeholder,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
-            )
-        },
-        leadingIcon = {
-            Icon(
-                painter = painterResource(id = leadingIcon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)
-            )
-        },
-        trailingIcon = trailingIcon,
-        singleLine = true,
-        keyboardOptions = keyboardOptions,
-        visualTransformation = visualTransformation,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.primary,
-            unfocusedContainerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-            unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = MaterialTheme.colorScheme.primary
+    Column(modifier = Modifier.padding(bottom = 16.dp)){
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
         )
-    )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(placeholder, color = Color.LightGray) },
+            leadingIcon = {
+                Icon(
+                    painterResource(leadingIcon),
+                    null,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp)
+                )
+            },
+            trailingIcon = trailingIcon,
+            shape = RoundedCornerShape(12.dp),
+            singleLine = true,
+            visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions,
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f)
+            )
+        )
+    }
 }
 
 @Composable
 fun AuthGradientButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
     @DrawableRes leadingIcon: Int? = null
 ) {
-    Surface(
+    Button(
         onClick = onClick,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .height(62.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = Color.Transparent
-    ){
-        Row(
-            modifier = modifier
+            .height(56.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+        contentPadding = PaddingValues()
+    ) {
+        Box(
+            modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.horizontalGradient(
-                        colors = listOf(
+                        listOf(
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.secondary
                         )
                     )
-                )
-                .padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-
-        ){
-            if (leadingIcon != null) {
-                Icon(
-                    painter = painterResource(id = leadingIcon),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .size(22.dp)
-                )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically){
+                if (leadingIcon != null){
+                    Icon(painterResource(leadingIcon), null, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
-            Text(
-                text = text,
-                color = MaterialTheme.colorScheme.onPrimary,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
         }
     }
 }
@@ -239,30 +242,22 @@ fun AuthDivider() {
             .padding(vertical = 28.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
         )
-
         Text(
             text = "or",
-            modifier = Modifier.padding(horizontal = 18.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
+            modifier = Modifier.padding(horizontal = 16.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray
         )
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
         )
     }
 }
-
 
 @Composable
 fun AuthOptionButton(
@@ -271,37 +266,24 @@ fun AuthOptionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(58.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(12.dp),
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.32f)
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Image(
-                painter = painterResource(id = icon),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp)
-            )
-
-            Text(
-                text = text,
-                modifier = Modifier.padding(start = 10.dp),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
+            verticalAlignment = Alignment.CenterVertically
+        ){
+            Icon(painterResource(icon), null, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -312,33 +294,22 @@ fun AuthFooterLink(
     actionText: String,
     onClick: () -> Unit
 ) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick
-    ) {
-        Text(
-            text = buildAnnotatedString {
-                withStyle(
-                    SpanStyle(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Medium
-                    )
-                ) {
-                    append(normalText)
-                    append(" ")
-                }
+   Row(
+       modifier = Modifier
+           .fillMaxWidth()
+           .padding(vertical = 16.dp),
+       horizontalArrangement = Arrangement.Center
 
-                withStyle(
-                    SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                ) {
-                    append(actionText)
-                }
-            },
-            style = MaterialTheme.typography.titleSmall
-        )
-    }
+   ){
+       Text(normalText, color = Color.Gray, style = MaterialTheme.typography.bodyMedium)
+       Text(
+           actionText,
+           modifier = Modifier.clickable { onClick() }.padding(start = 4.dp),
+           color = MaterialTheme.colorScheme.primary,
+           fontWeight = FontWeight.Bold,
+           style = MaterialTheme.typography.bodyMedium
+       )
+   }
 }
 
 @Composable
@@ -349,7 +320,7 @@ fun TermsAgreementRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 18.dp, bottom = 18.dp),
+            .padding(bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
@@ -367,7 +338,7 @@ fun TermsAgreementRow(
                 withStyle(
                     SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 ) {
                     append("Terms of Service")
@@ -378,14 +349,13 @@ fun TermsAgreementRow(
                 withStyle(
                     SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 ) {
                     append("Privacy Policy")
                 }
             },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodySmall
         )
     }
 }
