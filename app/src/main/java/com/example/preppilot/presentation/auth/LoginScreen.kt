@@ -1,22 +1,19 @@
 package com.example.preppilot.presentation.auth
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,109 +65,89 @@ private fun LoginScreen(
     var isPasswordVisible by remember { mutableStateOf(false) }
 
     AuthScreenBackground {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(420.dp),
-                contentAlignment = Alignment.TopCenter
-            ) {
-                AuthHeroImage()
-            }
+        AuthHeroImage(imageRes = R.drawable.login_illustration)
 
-            AuthFormCard(
-                modifier = Modifier.offset(y = (-88).dp)
-            ) {
-                AuthTitleBlock(
-                    title = "Welcome Back",
-                    subtitle = "Login to continue your learning journey"
-                )
-
-                AuthLabeledTextField(
-                    value = uiState.email,
-                    onValueChange = onEmailChange,
-                    label = "Email",
-                    placeholder = "Enter your email",
-                    leadingIcon = R.drawable.ic_email,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
-                )
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                AuthLabeledTextField(
-                    value = uiState.password,
-                    onValueChange = onPasswordChange,
-                    label = "Password",
-                    placeholder = "Enter your password",
-                    leadingIcon = R.drawable.ic_lock,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    visualTransformation = if (isPasswordVisible) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    trailingIcon = {
-                        TextButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_eye),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)
-                            )
-                        }
-                    }
-                )
-
-                TextButton(
-                    onClick = { },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text(
-                        text = "Forgot Password?",
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                AuthGradientButton(
-                    text = if (uiState.isLoading) "Please wait..." else "Login",
-                    onClick = onLoginClick
-                )
-
-                AuthDivider()
-
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    AuthOptionButton(
-                        text = "Continue with Google",
-                        icon = R.drawable.ic_google,
-                        onClick = { },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    AuthOptionButton(
-                        text = "Continue with Phone",
-                        icon = R.drawable.ic_phone,
-                        onClick = { },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            AuthFooterLink(
-                normalText = "Don't have an account?",
-                actionText = "Sign up",
-                onClick = onSignupClick
+        AuthFormCard {
+            AuthTitleBlock(
+                title = "Welcome Back",
+                subtitle = "Login to continue your learning journey"
             )
+
+            AuthLabeledTextField(
+                value = uiState.email,
+                onValueChange = onEmailChange,
+                label = "Email",
+                placeholder = "Enter your email",
+                leadingIcon = R.drawable.ic_email,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+            )
+
+            AuthLabeledTextField(
+                value = uiState.password,
+                onValueChange = onPasswordChange,
+                label = "Password",
+                placeholder = "Enter your password",
+                leadingIcon = R.drawable.ic_lock,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                visualTransformation = if(isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = {isPasswordVisible = !isPasswordVisible}) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_eye),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            )
+
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ){
+                Text(
+                    text = "Forgot Password?",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(bottom = 24.dp)
+                        .clickable { /* TODO */ }
+
+                )
+            }
+
+            AuthGradientButton(
+                text = if (uiState.isLoading) "Logging in..." else "Login",
+                onClick = onLoginClick
+            )
+            AuthDivider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                AuthOptionButton(
+                    text = "Google",
+                    icon = R.drawable.ic_google,
+                    onClick = { /* TODO */ },
+                    modifier = Modifier.weight(1f)
+                )
+                AuthOptionButton(
+                    text = "Phone",
+                    icon = R.drawable.ic_phone,
+                    onClick = { /* TODO */ },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
+
+        AuthFooterLink(
+            normalText = "Don't have an account?",
+            actionText = "Sign up",
+            onClick = onSignupClick
+        )
+        Spacer(modifier = Modifier.height(32.dp))
     }
 }
