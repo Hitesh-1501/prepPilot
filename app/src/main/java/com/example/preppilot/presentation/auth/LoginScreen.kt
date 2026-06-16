@@ -91,9 +91,10 @@ private fun LoginScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if(isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
+                    val image = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                     IconButton(onClick = {isPasswordVisible = !isPasswordVisible}) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_eye),
+                            painter = painterResource(id = image),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
                             modifier = Modifier.size(20.dp)
