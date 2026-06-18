@@ -152,7 +152,9 @@ fun AuthLabeledTextField(
     @DrawableRes leadingIcon: Int,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingIcon: @Composable (() -> Unit)? = null
+    trailingIcon: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    supportingText: String? = null
 ) {
 
     Column(modifier = Modifier.padding(bottom = 16.dp)){
@@ -183,10 +185,24 @@ fun AuthLabeledTextField(
             singleLine = true,
             visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
+            isError = isError,
+            supportingText = supportingText?.let {
+                {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f)
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.1f),
+                errorBorderColor = MaterialTheme.colorScheme.error,
+                errorLeadingIconColor = MaterialTheme.colorScheme.error,
+                errorTrailingIconColor = MaterialTheme.colorScheme.error,
+                errorLabelColor = MaterialTheme.colorScheme.error
             )
         )
     }
@@ -312,7 +328,8 @@ fun AuthFooterLink(
 @Composable
 fun TermsAgreementRow(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    errorText: String? = null
 ) {
     Row(
         modifier = Modifier
@@ -327,7 +344,6 @@ fun TermsAgreementRow(
                 checkedColor = MaterialTheme.colorScheme.primary
             )
         )
-
         Text(
             text = buildAnnotatedString {
                 append("I agree to the ")

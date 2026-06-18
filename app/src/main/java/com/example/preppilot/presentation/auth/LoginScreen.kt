@@ -49,7 +49,7 @@ fun LoginRoute(
         uiState = uiState,
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
-        onLoginClick = viewModel::continueAsPlaceHolderUser,
+        onLoginClick = viewModel::submitLogin,
         onSignupClick = onSignupClick
     )
 }
@@ -79,7 +79,9 @@ private fun LoginScreen(
                 label = "Email",
                 placeholder = "Enter your email",
                 leadingIcon = R.drawable.ic_email,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                isError = uiState.emailError != null,
+                supportingText = uiState.emailError
             )
 
             AuthLabeledTextField(
@@ -89,6 +91,8 @@ private fun LoginScreen(
                 placeholder = "Enter your password",
                 leadingIcon = R.drawable.ic_lock,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                isError = uiState.passwordError != null,
+                supportingText = uiState.passwordError,
                 visualTransformation = if(isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     val image = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off

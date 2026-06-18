@@ -42,8 +42,9 @@ fun SignupRoute(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
-        onPhoneSignupClick = viewModel::continueAsPlaceHolderUser,
-        onLoginClick = onLoginClick
+        onPhoneSignupClick = viewModel::submitSignup,
+        onLoginClick = onLoginClick,
+        onTermsAcceptedChange = viewModel::onTermsAcceptedChange
     )
 }
 
@@ -55,7 +56,8 @@ private fun SignupScreen(
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
     onPhoneSignupClick: () -> Unit,
-    onLoginClick: () -> Unit
+    onLoginClick: () -> Unit,
+    onTermsAcceptedChange: (Boolean) -> Unit,
 ) {
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isConfirmPasswordVisible by remember { mutableStateOf(false) }
@@ -75,7 +77,9 @@ private fun SignupScreen(
                 label = "Full Name",
                 placeholder = "Enter your full name",
                 leadingIcon = R.drawable.ic_user,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                isError = uiState.fullNameError != null,
+                supportingText = uiState.fullNameError
             )
 
             AuthLabeledTextField(
@@ -84,7 +88,9 @@ private fun SignupScreen(
                 label = "Email",
                 placeholder = "Enter your email",
                 leadingIcon = R.drawable.ic_email,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                isError = uiState.emailError != null,
+                supportingText = uiState.emailError
             )
 
             AuthLabeledTextField(
@@ -95,6 +101,8 @@ private fun SignupScreen(
                 leadingIcon = R.drawable.ic_lock,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                isError = uiState.passwordError != null,
+                supportingText = uiState.passwordError,
                 trailingIcon = {
                     val image = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                     IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
@@ -115,6 +123,8 @@ private fun SignupScreen(
                 leadingIcon = R.drawable.ic_lock,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                isError = uiState.confirmPasswordError != null,
+                supportingText = uiState.confirmPasswordError,
                 trailingIcon = {
                     val image = if (isConfirmPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                     IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
@@ -129,7 +139,8 @@ private fun SignupScreen(
             )
             TermsAgreementRow(
                 checked = termsAccepted,
-                onCheckedChange = { termsAccepted = it }
+                onCheckedChange = onTermsAcceptedChange,
+                errorText = uiState.termsError
             )
             AuthGradientButton(
                 text = "Continue with Phone Number",
