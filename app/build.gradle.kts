@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.navigation.compose)
