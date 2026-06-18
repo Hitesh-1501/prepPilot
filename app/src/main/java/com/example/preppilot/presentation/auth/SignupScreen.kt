@@ -61,7 +61,6 @@ private fun SignupScreen(
 ) {
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isConfirmPasswordVisible by remember { mutableStateOf(false) }
-    var termsAccepted by remember { mutableStateOf(true) }
 
     AuthScreenBackground {
         AuthHeroImage(imageRes = R.drawable.login_illustration)
@@ -138,7 +137,7 @@ private fun SignupScreen(
                 }
             )
             TermsAgreementRow(
-                checked = termsAccepted,
+                checked = uiState.termsAccepted,
                 onCheckedChange = onTermsAcceptedChange,
                 errorText = uiState.termsError
             )
