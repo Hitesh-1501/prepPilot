@@ -42,7 +42,7 @@ fun SignupRoute(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
-        onPhoneSignupClick = viewModel::submitSignup,
+        onSubmitSignup = viewModel::submitSignup,
         onLoginClick = onLoginClick,
         onTermsAcceptedChange = viewModel::onTermsAcceptedChange
     )
@@ -55,7 +55,7 @@ private fun SignupScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
-    onPhoneSignupClick: () -> Unit,
+    onSubmitSignup: () -> Unit,
     onLoginClick: () -> Unit,
     onTermsAcceptedChange: (Boolean) -> Unit,
 ) {
@@ -142,13 +142,23 @@ private fun SignupScreen(
                 onCheckedChange = onTermsAcceptedChange,
                 errorText = uiState.termsError
             )
+
             AuthGradientButton(
-                text = "Continue with Phone Number",
-                leadingIcon = R.drawable.ic_phone,
-                onClick = onPhoneSignupClick
+                text = if (uiState.isLoading) "Signing Up..." else "Sign Up",
+                onClick = onSubmitSignup
             )
 
             AuthDivider()
+
+            AuthOptionButton(
+                text = "Continue with Phone Number",
+                icon = R.drawable.ic_phone,
+                onClick = { /* TODO: Phone Auth */ },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
 
             AuthOptionButton(
                 text = "Continue with Google",

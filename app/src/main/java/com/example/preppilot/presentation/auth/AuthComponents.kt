@@ -331,44 +331,60 @@ fun TermsAgreementRow(
     onCheckedChange: (Boolean) -> Unit,
     errorText: String? = null
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = CheckboxDefaults.colors(
-                checkedColor = MaterialTheme.colorScheme.primary
+    ){
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = if (errorText != null) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.outline
+
+                )
             )
-        )
-        Text(
-            text = buildAnnotatedString {
-                append("I agree to the ")
+            Text(
+                text = buildAnnotatedString {
+                    append("I agree to the ")
 
-                withStyle(
-                    SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                ) {
-                    append("Terms of Service")
-                }
+                    withStyle(
+                        SpanStyle(
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    ) {
+                        append("Terms of Service")
+                    }
 
-                append(" and ")
+                    append(" and ")
 
-                withStyle(
-                    SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                ) {
-                    append("Privacy Policy")
-                }
-            },
-            style = MaterialTheme.typography.bodySmall
-        )
+                    withStyle(
+                        SpanStyle(
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    ) {
+                        append("Privacy Policy")
+                    }
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (errorText != null) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurface
+            )
+        }
+        if (errorText != null){
+            Text(
+                text = errorText,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp)
+            )
+        }
     }
 }
