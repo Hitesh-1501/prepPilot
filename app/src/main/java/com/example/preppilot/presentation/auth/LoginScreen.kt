@@ -128,8 +128,8 @@ private fun LoginScreen(
             AuthGradientButton(
                 text = if (uiState.isLoading) "Logging in..." else "Login",
                 onClick = {
-                    if(!uiState.isLoading) {
-                        onLoginClick
+                    if (!uiState.isLoading) {
+                        onLoginClick()
                     }
                 }
             )
