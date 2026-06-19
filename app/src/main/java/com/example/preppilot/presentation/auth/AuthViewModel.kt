@@ -2,16 +2,23 @@ package com.example.preppilot.presentation.auth
 
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.preppilot.data.repository.FirebaseAuthRepository
+import com.example.preppilot.domain.repository.AuthRepository
+import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
 @HiltViewModel
-class AuthViewModel @Inject constructor(): ViewModel() {
+class AuthViewModel @Inject constructor(
+    private val authRepository: AuthRepository
+): ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
@@ -81,8 +88,39 @@ class AuthViewModel @Inject constructor(): ViewModel() {
             }
             return
         }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessage = null
+                )
+            }
 
-        continueAsPlaceHolderUser()
+            val result = authRepository.loginWithEmailAndPassword(
+                email = state.email,
+                password = state.password
+            )
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthenticated = true,
+                            errorMessage = null
+                        )
+                    }
+                },
+                onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthenticated = false,
+                            errorMessage = exception.toUserMessage()
+                        )
+                    }
+                }
+            )
+        }
     }
 
     fun submitSignup() {
@@ -117,7 +155,39 @@ class AuthViewModel @Inject constructor(): ViewModel() {
             }
             return
         }
-        continueAsPlaceHolderUser()
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessage = null
+                )
+            }
+
+            val result = authRepository.signupWithEmailAndPassword(
+                email = state.email,
+                password = state.password
+            )
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthenticated = true,
+                            errorMessage = null
+                        )
+                    }
+                },
+                onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthenticated = false,
+                            errorMessage = exception.toUserMessage()
+                        )
+                    }
+                }
+            )
+        }
     }
 
     private fun validateFullName(value: String): String? {
@@ -158,14 +228,6 @@ class AuthViewModel @Inject constructor(): ViewModel() {
         }
     }
 
-    fun continueAsPlaceHolderUser() {
-        _uiState.update {
-            it.copy(
-                isLoading = false,
-                isAuthenticated = true,
-                errorMessage = null
-            )
-        } }
 
     fun resetAuthState() {
         _uiState.update {
@@ -174,6 +236,19 @@ class AuthViewModel @Inject constructor(): ViewModel() {
                 isAuthenticated = false,
                 errorMessage = null
             )
+        }
+    }
+
+    private fun Throwable.toUserMessage(): String {
+        return when ((this as? FirebaseAuthException)?.errorCode) {
+            "ERROR_INVALID_EMAIL" -> "Enter a valid email address"
+            "ERROR_EMAIL_ALREADY_IN_USE" -> "This email is already registered"
+            "ERROR_WEAK_PASSWORD" -> "Password is too weak"
+            "ERROR_USER_NOT_FOUND" -> "No account found with this email"
+            "ERROR_WRONG_PASSWORD" -> "Incorrect password"
+            "ERROR_INVALID_CREDENTIAL" -> "Invalid email or password"
+            "ERROR_NETWORK_REQUEST_FAILED" -> "Please check your internet connection"
+            else -> localizedMessage ?: "Authentication failed. Please try again"
         }
     }
 }
