@@ -388,3 +388,32 @@ fun TermsAgreementRow(
         }
     }
 }
+
+
+@Composable
+fun AuthErrorMessage(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+    if (message == null) return
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.error.copy(alpha = 0.10f),
+        border =  BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.error.copy(0.35f)
+        )
+    ){
+        Text(
+            text = message,
+            modifier = modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}

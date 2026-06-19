@@ -70,6 +70,8 @@ private fun SignupScreen(
                 subtitle = "Start your learning journey today"
             )
 
+            AuthErrorMessage(message = uiState.errorMessage)
+
             AuthLabeledTextField(
                 value = uiState.fullName,
                 onValueChange = onFullNameChange,
@@ -144,7 +146,11 @@ private fun SignupScreen(
 
             AuthGradientButton(
                 text = if (uiState.isLoading) "Signing Up..." else "Sign Up",
-                onClick = onSubmitSignup
+                onClick = {
+                    if (!uiState.isLoading) {
+                        onSubmitSignup()
+                    }
+                }
             )
 
             AuthDivider()

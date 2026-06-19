@@ -73,6 +73,8 @@ private fun LoginScreen(
                 subtitle = "Login to continue your learning journey"
             )
 
+            AuthErrorMessage(message = uiState.errorMessage)
+
             AuthLabeledTextField(
                 value = uiState.email,
                 onValueChange = onEmailChange,
@@ -125,7 +127,11 @@ private fun LoginScreen(
 
             AuthGradientButton(
                 text = if (uiState.isLoading) "Logging in..." else "Login",
-                onClick = onLoginClick
+                onClick = {
+                    if(!uiState.isLoading) {
+                        onLoginClick
+                    }
+                }
             )
             AuthDivider()
 
