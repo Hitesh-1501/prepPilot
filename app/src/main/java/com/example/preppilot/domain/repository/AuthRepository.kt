@@ -1,0 +1,17 @@
+package com.example.preppilot.domain.repository
+
+interface AuthRepository {
+    val currentUserId: String?
+
+    suspend fun loginWithEmailAndPassword(
+        email: String,
+        password: String
+    ): Result<Unit>
+
+    suspend fun signupWithEmailAndPassword(
+        email: String,
+        password: String
+    ): Result<Unit>
+
+    fun logout()
+}
