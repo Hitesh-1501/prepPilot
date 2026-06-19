@@ -83,7 +83,8 @@ private fun LoginScreen(
                 leadingIcon = R.drawable.ic_email,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 isError = uiState.emailError != null,
-                supportingText = uiState.emailError
+                supportingText = uiState.emailError,
+                enabled = !uiState.isLoading
             )
 
             AuthLabeledTextField(
@@ -95,6 +96,7 @@ private fun LoginScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 isError = uiState.passwordError != null,
                 supportingText = uiState.passwordError,
+                enabled = !uiState.isLoading,
                 visualTransformation = if(isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
                     val image = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
@@ -128,10 +130,9 @@ private fun LoginScreen(
             AuthGradientButton(
                 text = if (uiState.isLoading) "Logging in..." else "Login",
                 onClick = {
-                    if (!uiState.isLoading) {
-                        onLoginClick()
-                    }
-                }
+                    onLoginClick()
+                },
+                isLoading = uiState.isLoading
             )
             AuthDivider()
 
@@ -143,13 +144,16 @@ private fun LoginScreen(
                     text = "Google",
                     icon = R.drawable.ic_google,
                     onClick = { /* TODO */ },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    enabled = !uiState.isLoading
                 )
                 AuthOptionButton(
                     text = "Phone",
                     icon = R.drawable.ic_phone,
                     onClick = { /* TODO */ },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    enabled = !uiState.isLoading
+
                 )
             }
         }

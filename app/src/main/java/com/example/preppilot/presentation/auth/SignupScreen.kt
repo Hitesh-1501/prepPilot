@@ -80,7 +80,8 @@ private fun SignupScreen(
                 leadingIcon = R.drawable.ic_user,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 isError = uiState.fullNameError != null,
-                supportingText = uiState.fullNameError
+                supportingText = uiState.fullNameError,
+                enabled = !uiState.isLoading
             )
 
             AuthLabeledTextField(
@@ -91,7 +92,8 @@ private fun SignupScreen(
                 leadingIcon = R.drawable.ic_email,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 isError = uiState.emailError != null,
-                supportingText = uiState.emailError
+                supportingText = uiState.emailError,
+                enabled = !uiState.isLoading
             )
 
             AuthLabeledTextField(
@@ -104,6 +106,7 @@ private fun SignupScreen(
                 visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 isError = uiState.passwordError != null,
                 supportingText = uiState.passwordError,
+                enabled = !uiState.isLoading,
                 trailingIcon = {
                     val image = if (isPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                     IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
@@ -126,6 +129,7 @@ private fun SignupScreen(
                 visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 isError = uiState.confirmPasswordError != null,
                 supportingText = uiState.confirmPasswordError,
+                enabled = !uiState.isLoading,
                 trailingIcon = {
                     val image = if (isConfirmPasswordVisible) R.drawable.ic_eye else R.drawable.ic_eye_off
                     IconButton(onClick = { isConfirmPasswordVisible = !isConfirmPasswordVisible }) {
@@ -147,10 +151,9 @@ private fun SignupScreen(
             AuthGradientButton(
                 text = if (uiState.isLoading) "Signing Up..." else "Sign Up",
                 onClick = {
-                    if (!uiState.isLoading) {
-                        onSubmitSignup()
-                    }
-                }
+                    onSubmitSignup()
+                },
+                isLoading = uiState.isLoading
             )
 
             AuthDivider()
@@ -159,7 +162,8 @@ private fun SignupScreen(
                 text = "Continue with Phone Number",
                 icon = R.drawable.ic_phone,
                 onClick = { /* TODO: Phone Auth */ },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoading
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -169,7 +173,8 @@ private fun SignupScreen(
                 text = "Continue with Google",
                 icon = R.drawable.ic_google,
                 onClick = { /* TODO: Google Auth */ },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoading
             )
         }
         AuthFooterLink(
