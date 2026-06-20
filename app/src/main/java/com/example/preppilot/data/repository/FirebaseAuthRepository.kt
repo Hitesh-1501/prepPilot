@@ -12,6 +12,10 @@ class FirebaseAuthRepository @Inject constructor(
     override val currentUserId: String?
         get() = firebaseAuth.currentUser?.uid
 
+    override fun isUserLoggedIn(): Boolean {
+        return firebaseAuth.currentUser != null
+    }
+
     override suspend fun loginWithEmailAndPassword(email: String, password: String): Result<Unit> {
         return try {
             firebaseAuth

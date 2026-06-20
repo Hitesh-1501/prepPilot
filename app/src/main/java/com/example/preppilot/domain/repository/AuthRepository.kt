@@ -3,6 +3,8 @@ package com.example.preppilot.domain.repository
 interface AuthRepository {
     val currentUserId: String?
 
+    fun isUserLoggedIn(): Boolean
+
     suspend fun loginWithEmailAndPassword(
         email: String,
         password: String
