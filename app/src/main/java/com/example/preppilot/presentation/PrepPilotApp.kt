@@ -36,17 +36,24 @@ fun PrepPilotApp(
             }
         }
         SessionUiState.Authenticated -> {
-            PrepPilotNavGraph(startDestination = PrepPilotRoute.Dashboard.route)
+            PrepPilotNavGraph(
+                startDestination = PrepPilotRoute.Dashboard.route,
+                onLogout = sessionViewModel::logout
+            )
         }
         SessionUiState.Unauthenticated -> {
-            PrepPilotNavGraph(startDestination = PrepPilotRoute.Onboarding.route)
+            PrepPilotNavGraph(
+                startDestination = PrepPilotRoute.Onboarding.route,
+                onLogout = sessionViewModel::logout
+            )
         }
     }
 }
 
 @Composable
 private fun PrepPilotNavGraph(
-    startDestination: String
+    startDestination: String,
+    onLogout: () -> Unit
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -95,7 +102,9 @@ private fun PrepPilotNavGraph(
         }
 
         composable(PrepPilotRoute.Dashboard.route){
-            DashboardRoute()
+            DashboardRoute(
+                onLogout = onLogout
+            )
         }
     }
 }

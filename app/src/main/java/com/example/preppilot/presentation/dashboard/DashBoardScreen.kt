@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -15,12 +16,18 @@ import androidx.compose.ui.unit.dp
 
 
 @Composable
-fun DashboardRoute() {
-    DashboardScreen()
+fun DashboardRoute(
+    onLogout: () -> Unit
+) {
+    DashboardScreen(
+        onLogout = onLogout
+    )
 }
 
 @Composable
-private fun DashboardScreen() {
+private fun DashboardScreen(
+    onLogout: () -> Unit
+) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -39,12 +46,18 @@ private fun DashboardScreen() {
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Your placement preparation overview will appear here.",
-                modifier = Modifier.padding(top = 8.dp),
+                text = "You are logged in.",
+                modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )
+
+            Button(
+                onClick = onLogout
+            ) {
+                Text(text = "Logout")
+            }
         }
     }
 }
