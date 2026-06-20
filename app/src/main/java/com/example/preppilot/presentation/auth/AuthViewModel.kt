@@ -37,7 +37,8 @@ class AuthViewModel @Inject constructor(
             it.copy(
                 email = value,
                 emailError = null,
-                errorMessage = null
+                errorMessage = null,
+                successMessage = null
             )
         }
     }
@@ -183,6 +184,56 @@ class AuthViewModel @Inject constructor(
                             isLoading = false,
                             isAuthenticated = false,
                             errorMessage = exception.toUserMessage()
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun sendPasswordResetEmail() {
+        val state = _uiState.value
+        val emailError = validateEmail(state.email)
+
+        if (emailError != null){
+            _uiState.update {
+                it.copy(
+                    emailError = emailError,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+
+            val result = authRepository.sendPasswordResetEmail(
+                email = state.email
+            )
+
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = null,
+                            successMessage = " reset link sent to your email"
+                        )
+                    }
+                },
+                onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = exception.toUserMessage(),
+                            successMessage = null
                         )
                     }
                 }

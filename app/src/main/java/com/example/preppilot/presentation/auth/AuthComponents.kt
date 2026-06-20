@@ -53,6 +53,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
+import com.example.preppilot.presentation.theme.PrepPilotSuccess
 
 @Composable
 fun AuthScreenBackground(
@@ -434,6 +435,35 @@ fun AuthErrorMessage(
             text = message,
             modifier = modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun AuthSuccessMessage(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+
+    if (message == null) return
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = PrepPilotSuccess.copy(alpha = 0.10f),
+        border =  BorderStroke(
+            width = 1.dp,
+            color = PrepPilotSuccess.copy(0.35f)
+        )
+    ){
+        Text(
+            text = message,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            color = Color(0xFF16A34A),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium
         )

@@ -50,6 +50,7 @@ fun LoginRoute(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = viewModel::submitLogin,
+        onForgotPasswordClick = viewModel::sendPasswordResetEmail,
         onSignupClick = onSignupClick
     )
 }
@@ -60,6 +61,7 @@ private fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
+    onForgotPasswordClick: () -> Unit,
     onSignupClick: () -> Unit
 ) {
     var isPasswordVisible by remember { mutableStateOf(false) }
@@ -74,6 +76,7 @@ private fun LoginScreen(
             )
 
             AuthErrorMessage(message = uiState.errorMessage)
+            AuthSuccessMessage(message = uiState.successMessage)
 
             AuthLabeledTextField(
                 value = uiState.email,
@@ -122,7 +125,11 @@ private fun LoginScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .padding(bottom = 24.dp)
-                        .clickable { /* TODO */ }
+                        .clickable {
+                            if(!uiState.isLoading){
+                                onForgotPasswordClick()
+                            }
+                        }
 
                 )
             }
