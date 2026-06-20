@@ -27,4 +27,9 @@ class SessionViewModel @Inject constructor(
             SessionUiState.Unauthenticated
         }
     }
+
+    fun logout() {
+        authRepository.logout()
+        _uiState.value = SessionUiState.Unauthenticated
+    }
 }
