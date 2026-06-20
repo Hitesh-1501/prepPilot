@@ -34,6 +34,17 @@ class FirebaseAuthRepository @Inject constructor(
         }
     }
 
+    override suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
+        return try {
+            firebaseAuth
+                .sendPasswordResetEmail(email.trim())
+                .await()
+            Result.success(Unit)
+        } catch (exception: Exception) {
+            Result.failure(exception)
+        }
+    }
+
     override fun logout() {
         firebaseAuth.signOut()
     }
