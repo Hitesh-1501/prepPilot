@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -41,13 +42,90 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.preppilot.R
 
 internal const val ONBOARDING_PAGE_COUNT = 3
+
+@Composable
+internal fun OnboardingTopBar(
+    currentPage: Int,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier
+){
+    Box(modifier = modifier.fillMaxWidth()) {
+        if (currentPage > 0) {
+            OnboardingPageIndicator(
+                currentPage = currentPage,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
+        TextButton(
+            onClick = onSkip,
+            modifier = Modifier.align(Alignment.CenterEnd),
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary
+            ),
+            contentPadding = ButtonDefaults.TextButtonContentPadding
+        ) {
+            Text("Skip", fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+internal fun OnboardingBrandHeader(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(R.drawable.preppilot_logo),
+            contentDescription = "PrepPilot logo",
+            modifier = Modifier.size(200.dp),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
+
+@Composable
+internal fun OnboardingHighlightedTitle(
+    text: String,
+    highlightedText: String,
+    modifier: Modifier = Modifier
+) {
+    val start = text.indexOf(highlightedText)
+
+    Text(
+        text = buildAnnotatedString {
+            if (start < 0){
+                append(text)
+            } else {
+                append(text.substring(0,start))
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)){
+                    append(highlightedText)
+                }
+                append(text.substring(start + highlightedText.length))
+            }
+        },
+        modifier = modifier,
+        style = MaterialTheme.typography.headlineMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        lineHeight = 38.sp
+    )
+}
+
 
 @Composable
 internal fun OnboardingDescription(
