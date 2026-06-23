@@ -1,8 +1,6 @@
 package com.example.preppilot.presentation.onboarding
 
-import android.view.Surface
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,24 +12,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.preppilot.R
-import com.example.preppilot.presentation.components.PrepPilotPrimaryButton
-import com.example.preppilot.presentation.theme.PrepPilotWarning
 import kotlinx.coroutines.launch
 
 internal const val ONBOARDING_PAGE_COUNT = 3
@@ -74,7 +66,7 @@ private fun OnboardingScreen(
                 },
                 onNext = {
                     if (page == ONBOARDING_PAGE_COUNT - 1){
-                        onCreateAccount
+                        onCreateAccount()
                     } else{
                         scope.launch { pagerState.animateScrollToPage(page + 1) }
                     }
@@ -196,21 +188,21 @@ private val onboardingPages = listOf(
         title = "Your AI Co-Pilot for Interview Success",
         highlightedText = "Interview Success",
         description = "Practice smarter, get personalized feedback, and ace every interview with confidence.",
-        image = R.drawable.onboarding_one,
+        image = R.drawable.onboarding_transparent_one,
         imageDescription = "Student preparing for interviews with PrepPilot"
     ),
     OnboardingPageData(
         title = "Practice Real. Improve Every Time.",
         highlightedText = "Improve",
         description = "AI-powered mock interviews with real-time evaluation and smart feedback to help you grow.",
-        image = R.drawable.onboarding_two,
+        image = R.drawable.onboarding_transparent_two,
         imageDescription = "AI mock interview in progress"
     ),
     OnboardingPageData(
         title = "All Your Progress, All in One Place.",
         highlightedText = "One Place.",
         description = "Detailed insights, performance trends, and personalized recommendations to keep you ahead.",
-        image = R.drawable.onboarding_three,
+        image = R.drawable.onboarding_transparent_three,
         imageDescription = "PrepPilot progress dashboard preview"
     )
 )

@@ -148,20 +148,15 @@ internal fun OnboardingArtwork(
     height: Dp,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
+
+    Image(
+        painter = painterResource(image),
+        contentDescription = description,
+        modifier = modifier.fillMaxWidth()
             .height(height),
-        color = Color.White,
-        shape = RoundedCornerShape(22.dp),
-    ){
-        Image(
-            painter = painterResource(image),
-            contentDescription = description,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Fit
-        )
-    }
+        contentScale = ContentScale.Fit
+    )
+
 }
 
 @Composable
