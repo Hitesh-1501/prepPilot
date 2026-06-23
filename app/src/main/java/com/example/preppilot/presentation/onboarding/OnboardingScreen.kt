@@ -59,6 +59,8 @@ private fun OnboardingScreen(
         ) {page ->
             OnboardingPage(
                 page = page,
+                pagerCurrentPageOffset = pagerState.currentPageOffsetFraction,
+                pagerCurrentPage = pagerState.currentPage,
                 onSkip = onLoginClick,
                 onLoginClick = onLoginClick,
                 onBack = {
@@ -79,6 +81,8 @@ private fun OnboardingScreen(
 @Composable
 private fun OnboardingPage(
     page: Int,
+    pagerCurrentPageOffset: Float,
+    pagerCurrentPage: Int,
     onSkip: () -> Unit,
     onLoginClick: () -> Unit,
     onBack: () -> Unit,
@@ -90,38 +94,54 @@ private fun OnboardingPage(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
+            .padding(horizontal = 24.dp)
+            .padding(top = 16.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         OnboardingTopBar(
             currentPage = page,
+            pagerCurrentPage = pagerCurrentPage,
+            pagerCurrentPageOffset = pagerCurrentPageOffset,
             onSkip = onSkip
         )
 
         if (page == 0){
+            Spacer(Modifier.height(4.dp))
             OnboardingBrandHeader()
         }else{
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
         }
         OnboardingHighlightedTitle(
             text = pageData.title,
             highlightedText = pageData.highlightedText,
-            modifier = Modifier.padding(top = if (page == 0) 20.dp else 12.dp)
+            modifier = Modifier.padding(top = if (page == 0) 14.dp else 4.dp)
         )
 
         OnboardingDescription(
             text = pageData.description,
-            modifier = Modifier.padding(top = 12.dp)
+            modifier = Modifier.padding(top = 10.dp)
         )
 
         OnboardingArtwork(
             image = pageData.image,
             description = pageData.imageDescription,
-            height = if (page == 2) 450.dp else 310.dp,
-            modifier = Modifier.padding(top = 18.dp)
+            height = when (page) {
+                0    -> 300.dp
+                1    -> 256.dp
+                else -> 420.dp
+            },
+            modifier = Modifier.padding(top = 16.dp)
         )
 
+        if (page == 0) {
+            OnboardingPageIndicator(
+                currentPage = page,
+                modifier = Modifier.padding(top = 18.dp)
+            )
+        }
+
         if (page == 1){
+            Spacer(Modifier.height(8.dp))
             OnboardingFeatureCard(
                 icon = {
                     Icon(
@@ -146,11 +166,8 @@ private fun OnboardingPage(
             )
         }
 
-        if (page == 0){
-            OnboardingPageIndicator(currentPage = page)
-        }
+        Spacer(Modifier.height(if (page == 1) 14.dp else 20.dp))
 
-        Spacer(Modifier.height(22.dp))
 
         if (page == 0){
             OnboardingPrimaryButton(
@@ -160,10 +177,9 @@ private fun OnboardingPage(
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
                 }
             )
-            OnboardingLoginButton(
-                onClick = onLoginClick,
-                modifier = Modifier.padding(top = 12.dp)
-            )
+            Spacer(Modifier.height(12.dp))
+            OnboardingLoginButton(onClick = onLoginClick)
+
         }else{
             OnboardingBottomControls(
                 page = page,
@@ -171,7 +187,6 @@ private fun OnboardingPage(
                 onNext = onNext
             )
         }
-        Spacer(Modifier.height(20.dp))
     }
 }
 
