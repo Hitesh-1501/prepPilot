@@ -1,71 +1,216 @@
 package com.example.preppilot.presentation.onboarding
 
+import android.view.Surface
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.R
 import com.example.preppilot.presentation.components.PrepPilotPrimaryButton
 import com.example.preppilot.presentation.theme.PrepPilotWarning
+import kotlinx.coroutines.launch
 
+internal const val ONBOARDING_PAGE_COUNT = 3
 
 @Composable
 fun OnboardingRoute(
-    onGetStarted: () -> Unit
+    onCreateAccount: () -> Unit,
+    onLoginClick: () -> Unit
 ) {
     OnboardingScreen(
-        onGetStarted = onGetStarted
+        onCreateAccount = onCreateAccount,
+        onLoginClick = onLoginClick
     )
 }
 
 
 @Composable
 private fun OnboardingScreen(
-    onGetStarted: () -> Unit
+    onCreateAccount: () -> Unit,
+    onLoginClick: () -> Unit
 ) {
+    val pagerState = rememberPagerState(pageCount = {ONBOARDING_PAGE_COUNT})
+    val scope = rememberCoroutineScope()
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "PrepPilot",
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = "Practice today. Ace tomorrow.",
-                modifier = Modifier.padding(top = 8.dp),
-                color = PrepPilotWarning,
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                text = "AI-powered mock interviews and personalized placement feedback.",
-                modifier = Modifier.padding(top = 20.dp, bottom = 32.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
-            )
-            PrepPilotPrimaryButton(
-                text = "Get started",
-                onClick = onGetStarted
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize()
+
+        ) {page ->
+            OnboardingPage(
+                page = page,
+                onSkip = onLoginClick,
+                onLoginClick = onLoginClick,
+                onBack = {
+                    scope.launch { pagerState.animateScrollToPage(page - 1) }
+                },
+                onNext = {
+                    if (page == ONBOARDING_PAGE_COUNT - 1){
+                        onCreateAccount
+                    } else{
+                        scope.launch { pagerState.animateScrollToPage(page + 1) }
+                    }
+                }
             )
         }
     }
 }
+
+@Composable
+private fun OnboardingPage(
+    page: Int,
+    onSkip: () -> Unit,
+    onLoginClick: () -> Unit,
+    onBack: () -> Unit,
+    onNext: () -> Unit
+) {
+    val pageData = onboardingPages[page]
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ){
+        OnboardingTopBar(
+            currentPage = page,
+            onSkip = onSkip
+        )
+
+        if (page == 0){
+            OnboardingBrandHeader()
+        }else{
+            Spacer(Modifier.height(24.dp))
+        }
+        OnboardingHighlightedTitle(
+            text = pageData.title,
+            highlightedText = pageData.highlightedText,
+            modifier = Modifier.padding(top = if (page == 0) 20.dp else 12.dp)
+        )
+
+        OnboardingDescription(
+            text = pageData.description,
+            modifier = Modifier.padding(top = 12.dp)
+        )
+
+        OnboardingArtwork(
+            image = pageData.image,
+            description = pageData.imageDescription,
+            height = if (page == 2) 450.dp else 310.dp,
+            modifier = Modifier.padding(top = 18.dp)
+        )
+
+        if (page == 1){
+            OnboardingFeatureCard(
+                icon = {
+                    Icon(
+                        Icons.Rounded.Mic,
+                        contentDescription = null,
+                    )
+                },
+                title = "Realistic Interviews",
+                description = "Experience role-specific questions just like real interviews."
+            )
+
+            OnboardingFeatureCard(
+                icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+                title = "AI Feedback",
+                description = "Get instant, actionable feedback on your answers.",
+                accent = MaterialTheme.colorScheme.tertiary
+            )
+            OnboardingFeatureCard(
+                icon = { Icon(Icons.Rounded.TrendingUp, contentDescription = null) },
+                title = "Track Improvement",
+                description = "Monitor progress and identify areas to improve."
+            )
+        }
+
+        if (page == 0){
+            OnboardingPageIndicator(currentPage = page)
+        }
+
+        Spacer(Modifier.height(22.dp))
+
+        if (page == 0){
+            OnboardingPrimaryButton(
+                text = "Get Started",
+                onClick = onNext,
+                trailingIcon = {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
+                }
+            )
+            OnboardingLoginButton(
+                onClick = onLoginClick,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }else{
+            OnboardingBottomControls(
+                page = page,
+                onBack = onBack,
+                onNext = onNext
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+internal data class OnboardingPageData(
+    val title: String,
+    val highlightedText: String,
+    val description: String,
+    @DrawableRes val image: Int,
+    val imageDescription: String
+)
+
+private val onboardingPages = listOf(
+    OnboardingPageData(
+        title = "Your AI Co-Pilot for Interview Success",
+        highlightedText = "Interview Success",
+        description = "Practice smarter, get personalized feedback, and ace every interview with confidence.",
+        image = R.drawable.onboarding_one,
+        imageDescription = "Student preparing for interviews with PrepPilot"
+    ),
+    OnboardingPageData(
+        title = "Practice Real. Improve Every Time.",
+        highlightedText = "Improve",
+        description = "AI-powered mock interviews with real-time evaluation and smart feedback to help you grow.",
+        image = R.drawable.onboarding_two,
+        imageDescription = "AI mock interview in progress"
+    ),
+    OnboardingPageData(
+        title = "All Your Progress, All in One Place.",
+        highlightedText = "One Place.",
+        description = "Detailed insights, performance trends, and personalized recommendations to keep you ahead.",
+        image = R.drawable.onboarding_three,
+        imageDescription = "PrepPilot progress dashboard preview"
+    )
+)

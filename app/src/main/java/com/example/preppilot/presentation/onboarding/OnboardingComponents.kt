@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
 
-internal const val ONBOARDING_PAGE_COUNT = 3
 
 @Composable
 internal fun OnboardingTopBar(
