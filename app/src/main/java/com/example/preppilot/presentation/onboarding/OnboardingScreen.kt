@@ -106,15 +106,15 @@ private fun OnboardingPage(
         )
 
         if (page == 0){
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
             OnboardingBrandHeader()
         }else{
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
         }
         OnboardingHighlightedTitle(
             text = pageData.title,
             highlightedText = pageData.highlightedText,
-            modifier = Modifier.padding(top = if (page == 0) 14.dp else 4.dp)
+            modifier = Modifier.padding(top = if (page == 0) 12.dp else 0.dp)
         )
 
         OnboardingDescription(
@@ -126,17 +126,17 @@ private fun OnboardingPage(
             image = pageData.image,
             description = pageData.imageDescription,
             height = when (page) {
-                0    -> 300.dp
-                1    -> 256.dp
-                else -> 420.dp
+                0    -> 340.dp
+                1    -> 300.dp
+                else -> 480.dp
             },
-            modifier = Modifier.padding(top = 16.dp)
+            modifier = Modifier.padding(top = 12.dp)
         )
 
         if (page == 0) {
             OnboardingPageIndicator(
                 currentPage = page,
-                modifier = Modifier.padding(top = 18.dp)
+                modifier = Modifier.padding(top = 16.dp)
             )
         }
 
@@ -166,7 +166,7 @@ private fun OnboardingPage(
             )
         }
 
-        Spacer(Modifier.height(if (page == 1) 14.dp else 20.dp))
+        Spacer(Modifier.height(if (page == 1) 12.dp else 20.dp))
 
 
         if (page == 0){

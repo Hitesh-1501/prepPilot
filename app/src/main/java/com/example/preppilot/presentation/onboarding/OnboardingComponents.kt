@@ -61,15 +61,15 @@ import com.example.preppilot.R
 
 private val ButtonHeight = 56.dp
 private val ButtonCornerRadius = 16.dp
-private val ButtonIconSize = 22.dp
+private val ButtonIconSize = 24.dp
 
 
 private val CardCornerRadius = 14.dp
 private val CardIconBoxSize = 48.dp
 private val CardIconBoxCorner = 12.dp
 
-private val ProgressDotRadius = 5.dp
-private val ProgressLineLen = 38.dp
+private val ProgressDotRadius = 6.dp
+private val ProgressLineLen = 44.dp
 
 @Composable
 internal fun OnboardingTopBar(
@@ -110,17 +110,19 @@ internal fun OnboardingStepProgressBar(
     currentStep: Int,
     pageOffset: Float,
     modifier: Modifier = Modifier
-){
-    val primary = MaterialTheme.colorScheme.primary
+) {
+    val primary  = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
 
-    val animateOffset by animateFloatAsState(
-        targetValue = pageOffset.coerceIn(0f,1f),
-        animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
-        label = "stepProgress"
+
+    val animatedStep by animateFloatAsState(
+        targetValue = currentStep.toFloat(),
+        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        label = "settledStepAnim"
     )
-    val dotPx = ProgressDotRadius
-    val lineLen = ProgressLineLen
+
+    val dotPx    = ProgressDotRadius
+    val lineLen  = ProgressLineLen
     val totalWidth = (dotPx * 2 * totalSteps) + (lineLen * (totalSteps - 1))
 
     Box(
@@ -128,30 +130,47 @@ internal fun OnboardingStepProgressBar(
             .width(totalWidth)
             .height(dotPx * 2)
             .drawBehind {
-                val dp  = dotPx.toPx()
-                val lp  = lineLen.toPx()
-                val cy  = size.height / 2f
-                val sw  = 3.dp.toPx()
+                val dp = dotPx.toPx()
+                val lp = lineLen.toPx()
+                val cy = size.height / 2f
+                val sw = 3.5.dp.toPx()   // slightly thicker stroke
 
-                for (i in 0 until totalSteps){
+                for (i in 0 until totalSteps) {
                     val cx = dp + i * (dp * 2f + lp)
+
                     if (i < totalSteps - 1) {
                         val lx0 = cx + dp
                         val lx1 = cx + dp + lp
 
-                        drawLine(inactive, Offset(lx0, cy), Offset(lx1, cy), sw, StrokeCap.Round)
+                        drawLine(
+                            color = inactive,
+                            start = Offset(lx0, cy),
+                            end = Offset(lx1, cy),
+                            strokeWidth = sw,
+                            cap = StrokeCap.Round
+                        )
 
-                        val fraction = when {
-                            i < currentStep  -> 1f
-                            i == currentStep -> animateOffset
-                            else             -> 0f
-                        }
-                        if (fraction > 0f) {
-                            drawLine(primary, Offset(lx0, cy), Offset(lx0 + lp * fraction, cy), sw, StrokeCap.Round)
+
+                        val baseFill  = (animatedStep - i).coerceIn(0f, 1f)
+                        val swipeFill = if (i == currentStep) pageOffset.coerceIn(0f, 1f) else 0f
+                        val fill      = maxOf(baseFill, swipeFill)
+
+                        if (fill > 0f) {
+                            drawLine(
+                                color = primary,
+                                start = Offset(lx0, cy),
+                                end = Offset(lx0 + lp * fill, cy),
+                                strokeWidth = sw,
+                                cap = StrokeCap.Round
+                            )
                         }
                     }
+
+
+                    val dotFill = (animatedStep - i + 1f).coerceIn(0f, 1f)
+                    val dotColor = if (dotFill >= 1f) primary else inactive
                     drawCircle(
-                        color  = if (i <= currentStep) primary else inactive,
+                        color  = dotColor,
                         radius = dp,
                         center = Offset(cx, cy)
                     )
@@ -171,7 +190,7 @@ internal fun OnboardingBrandHeader(
         Image(
             painter = painterResource(R.drawable.preppilot_logo),
             contentDescription = "PrepPilot logo",
-            modifier = Modifier.size(180.dp),
+            modifier = Modifier.size(240.dp),
             contentScale = ContentScale.Fit
         )
     }
@@ -252,10 +271,10 @@ internal fun OnboardingFeatureCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(CardCornerRadius),
-        tonalElevation = 1.dp,
-        shadowElevation = 1.dp
+        tonalElevation = 2.dp,
+        shadowElevation = 2.dp
     ){
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -440,7 +459,7 @@ internal fun OnboardingBottomControls(
 
         OutlinedButton(
             onClick = onBack,
-            modifier = modifier.size(ButtonHeight),
+            modifier = Modifier.size(ButtonHeight),
             shape = RoundedCornerShape(ButtonCornerRadius),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
             contentPadding = ButtonDefaults.ContentPadding,
@@ -451,13 +470,13 @@ internal fun OnboardingBottomControls(
             Icon(
                 Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Previous page",
-                modifier = modifier.size(20.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
         OnboardingPrimaryButton(
             text = if(page == ONBOARDING_PAGE_COUNT - 1) "Let's Go!" else "Next",
             onClick = onNext,
-            modifier = modifier.weight(1f),
+            modifier = Modifier.weight(1f),
             trailingIcon = {
                 Icon(
                     imageVector = if (page == ONBOARDING_PAGE_COUNT - 1){
@@ -466,7 +485,7 @@ internal fun OnboardingBottomControls(
                         Icons.AutoMirrored.Rounded.ArrowForward
                     },
                     contentDescription = null,
-                    modifier = modifier.size(ButtonIconSize)
+                    modifier = Modifier.size(ButtonIconSize)
                 )
             }
         )
