@@ -1,14 +1,16 @@
 package com.example.preppilot.presentation.onboarding
 
-import android.view.Surface
+
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,11 +37,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
@@ -53,16 +59,32 @@ import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
 
 
+private val ButtonHeight = 56.dp
+private val ButtonCornerRadius = 16.dp
+private val ButtonIconSize = 22.dp
+
+
+private val CardCornerRadius = 14.dp
+private val CardIconBoxSize = 48.dp
+private val CardIconBoxCorner = 12.dp
+
+private val ProgressDotRadius = 5.dp
+private val ProgressLineLen = 38.dp
+
 @Composable
 internal fun OnboardingTopBar(
     currentPage: Int,
+    pagerCurrentPage: Int,
+    pagerCurrentPageOffset: Float,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    Box(modifier = modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth().height(44.dp)) {
         if (currentPage > 0) {
-            OnboardingPageIndicator(
-                currentPage = currentPage,
+            OnboardingStepProgressBar(
+                totalSteps = ONBOARDING_PAGE_COUNT,
+                currentStep = pagerCurrentPage,
+                pageOffset = pagerCurrentPageOffset,
                 modifier = Modifier.align(Alignment.Center)
             )
         }
@@ -72,11 +94,70 @@ internal fun OnboardingTopBar(
             colors = ButtonDefaults.textButtonColors(
                 contentColor = MaterialTheme.colorScheme.primary
             ),
-            contentPadding = ButtonDefaults.TextButtonContentPadding
         ) {
-            Text("Skip", fontWeight = FontWeight.SemiBold)
+            Text(
+                text = "Skip",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
+}
+
+@Composable
+internal fun OnboardingStepProgressBar(
+    totalSteps: Int,
+    currentStep: Int,
+    pageOffset: Float,
+    modifier: Modifier = Modifier
+){
+    val primary = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+
+    val animateOffset by animateFloatAsState(
+        targetValue = pageOffset.coerceIn(0f,1f),
+        animationSpec = tween(durationMillis = 100, easing = FastOutSlowInEasing),
+        label = "stepProgress"
+    )
+    val dotPx = ProgressDotRadius
+    val lineLen = ProgressLineLen
+    val totalWidth = (dotPx * 2 * totalSteps) + (lineLen * (totalSteps - 1))
+
+    Box(
+        modifier = modifier
+            .width(totalWidth)
+            .height(dotPx * 2)
+            .drawBehind {
+                val dp  = dotPx.toPx()
+                val lp  = lineLen.toPx()
+                val cy  = size.height / 2f
+                val sw  = 3.dp.toPx()
+
+                for (i in 0 until totalSteps){
+                    val cx = dp + i * (dp * 2f + lp)
+                    if (i < totalSteps - 1) {
+                        val lx0 = cx + dp
+                        val lx1 = cx + dp + lp
+
+                        drawLine(inactive, Offset(lx0, cy), Offset(lx1, cy), sw, StrokeCap.Round)
+
+                        val fraction = when {
+                            i < currentStep  -> 1f
+                            i == currentStep -> animateOffset
+                            else             -> 0f
+                        }
+                        if (fraction > 0f) {
+                            drawLine(primary, Offset(lx0, cy), Offset(lx0 + lp * fraction, cy), sw, StrokeCap.Round)
+                        }
+                    }
+                    drawCircle(
+                        color  = if (i <= currentStep) primary else inactive,
+                        radius = dp,
+                        center = Offset(cx, cy)
+                    )
+                }
+            }
+    )
 }
 
 @Composable
@@ -90,7 +171,7 @@ internal fun OnboardingBrandHeader(
         Image(
             painter = painterResource(R.drawable.preppilot_logo),
             contentDescription = "PrepPilot logo",
-            modifier = Modifier.size(200.dp),
+            modifier = Modifier.size(180.dp),
             contentScale = ContentScale.Fit
         )
     }
@@ -121,7 +202,7 @@ internal fun OnboardingHighlightedTitle(
         color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
-        lineHeight = 38.sp
+        lineHeight = 36.sp
     )
 }
 
@@ -137,7 +218,7 @@ internal fun OnboardingDescription(
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        lineHeight = 25.sp
+        lineHeight = 24.sp
     )
 }
 
@@ -170,20 +251,20 @@ internal fun OnboardingFeatureCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 2.dp,
-        shadowElevation = 3.dp
+            .padding(top = 10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(CardCornerRadius),
+        tonalElevation = 1.dp,
+        shadowElevation = 1.dp
     ){
         Row(
-            modifier = modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ){
             Box(
-                modifier = modifier
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                modifier = Modifier
+                    .size(CardIconBoxSize)
+                    .clip(RoundedCornerShape(CardIconBoxCorner))
                     .background(accent),
                 contentAlignment = Alignment.Center
             ) {
@@ -201,9 +282,10 @@ internal fun OnboardingFeatureCard(
                 )
                 Text(
                     text = description,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 2.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 18.sp
                 )
             }
         }
@@ -217,18 +299,25 @@ internal fun OnboardingPageIndicator(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.padding(top = 18.dp),
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ){
         repeat(ONBOARDING_PAGE_COUNT) {index ->
+            val isActive = index == currentPage
             Box(
                 modifier = Modifier
-                    .size(if (index == currentPage) 11.dp else 9.dp)
+                    .then(
+                        if (isActive)
+                            Modifier
+                            .width(22.dp)
+                            .height(9.dp)
+                        else Modifier.size(9.dp)
+                    )
                     .clip(CircleShape)
                     .background(
-                        if (index == currentPage) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                        if (isActive) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
                     )
             )
         }
@@ -243,44 +332,53 @@ internal fun OnboardingPrimaryButton(
     modifier: Modifier = Modifier
 ) {
 
-    Button(
+    Surface(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(58.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-        contentPadding = PaddingValues(0.dp)
-    ) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
+            .height(ButtonHeight),
+        shape = RoundedCornerShape(ButtonCornerRadius),
+        color = Color.Transparent
+    ){
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
                             MaterialTheme.colorScheme.primary,
                             MaterialTheme.colorScheme.secondary
                         )
-                    )
-                )
-                .padding(horizontal = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+                    ),
+                    shape = RoundedCornerShape(ButtonCornerRadius)
+                ),
+            contentAlignment = Alignment.Center
         ){
-            Spacer(Modifier.size(24.dp))
-            Text(
-                text = text,
-                modifier = modifier.weight(1f),
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center
-            )
-            Box(modifier = modifier.size(24.dp), contentAlignment = Alignment.Center){
-                CompositionLocalProvider(
-                    LocalContentColor provides Color.White,
-                    content = trailingIcon
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Spacer(Modifier.size(ButtonIconSize))
+
+                Text(
+                    text = text,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center
                 )
+                Box(
+                    modifier = Modifier.size(ButtonIconSize),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CompositionLocalProvider(
+                        LocalContentColor provides Color.White,
+                        content = trailingIcon
+                    )
+                }
             }
         }
     }
@@ -295,16 +393,35 @@ internal fun OnboardingLoginButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(58.dp),
-        shape = RoundedCornerShape(14.dp),
+            .height(ButtonHeight),
+        shape = RoundedCornerShape(ButtonCornerRadius),
         border = BorderStroke(
-            width = 1.dp,
+            width = 1.5.dp,
             color = MaterialTheme.colorScheme.primary
         ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.primary
+        )
     ) {
-        Icon(Icons.Outlined.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(10.dp))
-        Text("I already have an account", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Person,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "I already have an account",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
     }
 }
 
@@ -317,16 +434,25 @@ internal fun OnboardingBottomControls(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ){
 
         OutlinedButton(
             onClick = onBack,
-            modifier = modifier.size(58.dp),
-            shape = RoundedCornerShape(14.dp),
-            contentPadding = ButtonDefaults.ContentPadding
+            modifier = modifier.size(ButtonHeight),
+            shape = RoundedCornerShape(ButtonCornerRadius),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+            contentPadding = ButtonDefaults.ContentPadding,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary
+            )
         ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Previous page")
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Previous page",
+                modifier = modifier.size(20.dp)
+            )
         }
         OnboardingPrimaryButton(
             text = if(page == ONBOARDING_PAGE_COUNT - 1) "Let's Go!" else "Next",
@@ -339,7 +465,8 @@ internal fun OnboardingBottomControls(
                     }else{
                         Icons.AutoMirrored.Rounded.ArrowForward
                     },
-                    contentDescription = null
+                    contentDescription = null,
+                    modifier = modifier.size(ButtonIconSize)
                 )
             }
         )
