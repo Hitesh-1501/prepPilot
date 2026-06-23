@@ -62,7 +62,14 @@ private fun PrepPilotNavGraph(
     ){
         composable(PrepPilotRoute.Onboarding.route){
             OnboardingRoute(
-                onGetStarted = {
+                onCreateAccount = {
+                    navController.navigate(PrepPilotRoute.Signup.route) {
+                        popUpTo(PrepPilotRoute.Onboarding.route){
+                            inclusive = true
+                        }
+                    }
+                },
+                onLoginClick = {
                     navController.navigate(PrepPilotRoute.Login.route) {
                         popUpTo(PrepPilotRoute.Onboarding.route){
                             inclusive = true
