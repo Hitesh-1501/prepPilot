@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -252,8 +253,18 @@ internal fun OnboardingArtwork(
     description: String,
     height: Dp,
     modifier: Modifier = Modifier,
-    showGradientBackground: Boolean = false
+    showGradientBackground: Boolean = false,
+    useAspectRatio: Boolean = false,
+    aspectRatio: Float = 1f
 ) {
+
+    val imageModifier = if(useAspectRatio) {
+        Modifier.fillMaxWidth().aspectRatio(aspectRatio)
+    }else{
+        Modifier.fillMaxWidth().height(height)
+    }
+
+
     if(showGradientBackground) {
         val primary = MaterialTheme.colorScheme.primary
         val secondary = MaterialTheme.colorScheme.secondary
@@ -261,7 +272,7 @@ internal fun OnboardingArtwork(
         Box(
             modifier = modifier
                 .fillMaxWidth()
-                .height(height)
+                .then(imageModifier)
                 .clip(RoundedCornerShape(20.dp))
                 .background(
                     brush = Brush.verticalGradient(
@@ -286,8 +297,7 @@ internal fun OnboardingArtwork(
             painter = painterResource(image),
             contentDescription = description,
             modifier = modifier
-                .fillMaxWidth()
-                .height(height),
+                .then(imageModifier),
             contentScale = ContentScale.Fit
         )
     }
