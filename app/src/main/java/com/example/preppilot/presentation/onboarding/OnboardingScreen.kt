@@ -3,9 +3,12 @@ package com.example.preppilot.presentation.onboarding
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -93,6 +96,7 @@ private fun OnboardingPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(top = 16.dp, bottom = 28.dp),
@@ -126,10 +130,11 @@ private fun OnboardingPage(
             image = pageData.image,
             description = pageData.imageDescription,
             height = when (page) {
-                0    -> 340.dp
+                0    -> 320.dp
                 1    -> 300.dp
                 else -> 480.dp
             },
+            showGradientBackground = page == 2,
             modifier = Modifier.padding(top = 12.dp)
         )
 
