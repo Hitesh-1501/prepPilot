@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +80,11 @@ internal fun OnboardingTopBar(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    Box(modifier = modifier.fillMaxWidth().height(44.dp)) {
+    Box(
+        modifier = modifier.fillMaxWidth()
+            .padding(top = 8.dp)
+            .height(44.dp)
+    ) {
         if (currentPage > 0) {
             OnboardingStepProgressBar(
                 totalSteps = ONBOARDING_PAGE_COUNT,
@@ -190,7 +195,7 @@ internal fun OnboardingBrandHeader(
         Image(
             painter = painterResource(R.drawable.preppilot_logo),
             contentDescription = "PrepPilot logo",
-            modifier = Modifier.size(240.dp),
+            modifier = Modifier.size(200.dp),
             contentScale = ContentScale.Fit
         )
     }
@@ -246,17 +251,46 @@ internal fun OnboardingArtwork(
     @DrawableRes image: Int,
     description: String,
     height: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showGradientBackground: Boolean = false
 ) {
+    if(showGradientBackground) {
+        val primary = MaterialTheme.colorScheme.primary
+        val secondary = MaterialTheme.colorScheme.secondary
 
-    Image(
-        painter = painterResource(image),
-        contentDescription = description,
-        modifier = modifier.fillMaxWidth()
-            .height(height),
-        contentScale = ContentScale.Fit
-    )
-
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(height)
+                .clip(RoundedCornerShape(20.dp))
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            primary.copy(alpha = 0.18f),
+                            secondary.copy(alpha = 0.28f)
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ){
+            Image(
+                painter = painterResource(image),
+                contentDescription = description,
+                modifier = modifier.fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
+    }else{
+        Image(
+            painter = painterResource(image),
+            contentDescription = description,
+            modifier = modifier
+                .fillMaxWidth()
+                .height(height),
+            contentScale = ContentScale.Fit
+        )
+    }
 }
 
 @Composable
@@ -270,7 +304,7 @@ internal fun OnboardingFeatureCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 10.dp),
+            .padding(top = 14.dp),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(CardCornerRadius),
         tonalElevation = 2.dp,
@@ -462,7 +496,7 @@ internal fun OnboardingBottomControls(
             modifier = Modifier.size(ButtonHeight),
             shape = RoundedCornerShape(ButtonCornerRadius),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
-            contentPadding = ButtonDefaults.ContentPadding,
+            contentPadding = PaddingValues(0.dp),
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.primary
             )
@@ -470,7 +504,7 @@ internal fun OnboardingBottomControls(
             Icon(
                 Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Previous page",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
         OnboardingPrimaryButton(
