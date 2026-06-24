@@ -277,8 +277,8 @@ internal fun OnboardingArtwork(
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            primary.copy(alpha = 0.18f),
-                            secondary.copy(alpha = 0.28f)
+                            primary.copy(alpha = 0.15f),
+                            secondary.copy(alpha = 0.22f)
                         )
                     )
                 ),
@@ -287,8 +287,7 @@ internal fun OnboardingArtwork(
             Image(
                 painter = painterResource(image),
                 contentDescription = description,
-                modifier = modifier.fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier = modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
             )
         }
@@ -495,14 +494,14 @@ internal fun OnboardingBottomControls(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ){
 
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier
-                .size(width = 72.dp, height = ButtonHeight),
+                .size(ButtonHeight),
             shape = RoundedCornerShape(ButtonCornerRadius),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
             contentPadding = PaddingValues(0.dp),
@@ -513,7 +512,7 @@ internal fun OnboardingBottomControls(
             Icon(
                 Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Previous page",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
         OnboardingPrimaryButton(

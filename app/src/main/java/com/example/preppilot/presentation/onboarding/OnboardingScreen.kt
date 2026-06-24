@@ -99,7 +99,7 @@ private fun OnboardingPage(
             .windowInsetsPadding(WindowInsets.statusBars)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
-            .padding(top = 16.dp, bottom = 28.dp),
+            .padding(top = 4.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         OnboardingTopBar(
@@ -131,7 +131,7 @@ private fun OnboardingPage(
             description = pageData.imageDescription,
             height = 320.dp ,
             useAspectRatio = page != 0,
-            aspectRatio = if (page == 2) 0.65f else 0.95f,
+            aspectRatio = if (page == 2) 0.60f else 0.95f,
             showGradientBackground = page == 2,
             modifier = Modifier.padding(top = 12.dp)
         )
