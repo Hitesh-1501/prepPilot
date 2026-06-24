@@ -394,11 +394,9 @@ internal fun OnboardingPrimaryButton(
     trailingIcon: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Surface(
         onClick = onClick,
         modifier = modifier
-            .fillMaxWidth()
             .height(ButtonHeight),
         shape = RoundedCornerShape(ButtonCornerRadius),
         color = Color.Transparent
@@ -497,13 +495,14 @@ internal fun OnboardingBottomControls(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ){
 
         OutlinedButton(
             onClick = onBack,
-            modifier = Modifier.size(ButtonHeight),
+            modifier = Modifier
+                .size(width = 72.dp, height = ButtonHeight),
             shape = RoundedCornerShape(ButtonCornerRadius),
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
             contentPadding = PaddingValues(0.dp),
@@ -514,7 +513,7 @@ internal fun OnboardingBottomControls(
             Icon(
                 Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Previous page",
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
         OnboardingPrimaryButton(

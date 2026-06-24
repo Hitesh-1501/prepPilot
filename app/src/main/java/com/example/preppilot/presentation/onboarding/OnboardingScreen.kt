@@ -131,7 +131,7 @@ private fun OnboardingPage(
             description = pageData.imageDescription,
             height = 320.dp ,
             useAspectRatio = page != 0,
-            aspectRatio = if (page == 2) 0.70f else 1.05f,
+            aspectRatio = if (page == 2) 0.65f else 0.95f,
             showGradientBackground = page == 2,
             modifier = Modifier.padding(top = 12.dp)
         )
