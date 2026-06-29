@@ -103,7 +103,11 @@ private fun PrepPilotNavGraph(
                     }
                 },
                 onLoginClick = {
-                    navController.popBackStack()
+                    navController.navigate(PrepPilotRoute.Login.route){
+                        popUpTo(PrepPilotRoute.Signup.route){
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }
