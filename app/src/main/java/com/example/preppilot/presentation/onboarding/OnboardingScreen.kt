@@ -57,6 +57,7 @@ private fun OnboardingScreen(
     ) {
         HorizontalPager(
             state = pagerState,
+            userScrollEnabled = false,
             modifier = Modifier.fillMaxSize()
 
         ) {page ->
