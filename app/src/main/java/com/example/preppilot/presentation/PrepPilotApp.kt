@@ -3,6 +3,8 @@ package com.example.preppilot.presentation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -144,5 +146,25 @@ private fun PrepPilotNavGraph(
                 subtitle = "Next step: we will design the manual basic information screen."
             )
         }
+    }
+}
+
+@Composable
+fun ProfileSetupPlaceholderScreen(
+    title: String,
+    subtitle: String
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
