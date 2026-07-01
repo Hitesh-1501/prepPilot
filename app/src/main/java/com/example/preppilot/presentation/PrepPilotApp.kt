@@ -17,6 +17,7 @@ import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.auth.LoginRoute
+import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.session.SessionUiState
 import com.example.preppilot.presentation.session.SessionViewModel
 
@@ -82,7 +83,7 @@ private fun PrepPilotNavGraph(
         composable(PrepPilotRoute.Login.route) {
             LoginRoute(
                 onLoginSuccess = {
-                    navController.navigate(PrepPilotRoute.Dashboard.route) {
+                    navController.navigate(PrepPilotRoute.ProfileSetup.route) {
                         popUpTo(PrepPilotRoute.Login.route) {
                             inclusive = true
                         }
@@ -96,8 +97,8 @@ private fun PrepPilotNavGraph(
         composable(PrepPilotRoute.Signup.route) {
             SignupRoute(
                 onSignupSuccess = {
-                    navController.navigate(PrepPilotRoute.Dashboard.route) {
-                        popUpTo(PrepPilotRoute.Login.route) {
+                    navController.navigate(PrepPilotRoute.ProfileSetup.route) {
+                        popUpTo(PrepPilotRoute.Signup.route) {
                             inclusive = true
                         }
                     }
@@ -115,6 +116,32 @@ private fun PrepPilotNavGraph(
         composable(PrepPilotRoute.Dashboard.route){
             DashboardRoute(
                 onLogout = onLogout
+            )
+        }
+
+        composable(PrepPilotRoute.ProfileSetup.route) {
+            ProfileSetupRoute(
+                onUploadResumeClick = {
+                    navController.navigate(PrepPilotRoute.ProfileSetupUploadResume.route)
+                },
+                onEnterManuallyClick = {
+                    navController.navigate(PrepPilotRoute.ProfileSetupManual.route)
+                }
+            )
+        }
+
+
+        composable(PrepPilotRoute.ProfileSetupUploadResume.route) {
+            ProfileSetupPlaceholderScreen(
+                title = "Upload Resume",
+                subtitle = "Next step: we will design the AI auto-fill resume upload flow."
+            )
+        }
+
+        composable(PrepPilotRoute.ProfileSetupManual.route) {
+            ProfileSetupPlaceholderScreen(
+                title = "Enter Manually",
+                subtitle = "Next step: we will design the manual basic information screen."
             )
         }
     }
