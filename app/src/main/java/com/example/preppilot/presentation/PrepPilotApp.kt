@@ -20,6 +20,7 @@ import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
+import com.example.preppilot.presentation.profile.setup.manual.ManualBasicInfoRoute
 import com.example.preppilot.presentation.session.SessionUiState
 import com.example.preppilot.presentation.session.SessionViewModel
 
@@ -127,7 +128,7 @@ private fun PrepPilotNavGraph(
                     navController.navigate(PrepPilotRoute.ProfileSetupUploadResume.route)
                 },
                 onEnterManuallyClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManual.route)
+                    navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
                 }
             )
         }
@@ -140,10 +141,14 @@ private fun PrepPilotNavGraph(
             )
         }
 
-        composable(PrepPilotRoute.ProfileSetupManual.route) {
-            ProfileSetupPlaceholderScreen(
-                title = "Enter Manually",
-                subtitle = "Next step: we will design the manual basic information screen."
+        composable(PrepPilotRoute.ProfileSetupManualBasicInfo.route) {
+            ManualBasicInfoRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNextClick = {
+
+                }
             )
         }
     }
