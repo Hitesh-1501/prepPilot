@@ -22,6 +22,7 @@ import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.profile.setup.manual.ManualBasicInfoRoute
 import com.example.preppilot.presentation.profile.setup.manual.ManualSkillsRoute
+import com.example.preppilot.presentation.profile.setup.manual.ManualTargetRoleRoute
 import com.example.preppilot.presentation.session.SessionUiState
 import com.example.preppilot.presentation.session.SessionViewModel
 
@@ -154,6 +155,16 @@ private fun PrepPilotNavGraph(
         }
         composable(PrepPilotRoute.ProfileSetupManualSkills.route) {
             ManualSkillsRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNextClick = {
+                    navController.navigate(PrepPilotRoute.ProfileSetupManualTargetRole.route)
+                }
+            )
+        }
+        composable(PrepPilotRoute.ProfileSetupManualTargetRole.route) {
+            ManualTargetRoleRoute(
                 onBackClick = {
                     navController.popBackStack()
                 },
