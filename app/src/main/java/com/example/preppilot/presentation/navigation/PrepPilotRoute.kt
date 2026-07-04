@@ -12,4 +12,7 @@ sealed class PrepPilotRoute(val route: String) {
     data object ProfileSetupManualBasicInfo : PrepPilotRoute("profile_setup_manual_basic_info")
     data object ProfileSetupManualSkills : PrepPilotRoute("profile_setup_manual_skills")
 
+    data object ProfileSetupManualTargetRole : PrepPilotRoute("profile_setup_manual_target_role")
+
+
 }
