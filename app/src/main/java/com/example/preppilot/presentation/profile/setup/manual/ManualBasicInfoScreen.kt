@@ -89,14 +89,14 @@ private fun ManualBasicInfoScreen(
             value = fullName,
             onValueChange = onFullNameChange,
             label = "Full Name",
-            placeholder = "Example Arjun Sharma",
+            placeholder = "Enter Full Name",
             leadingIcon = Icons.Rounded.Person
         )
         ManualProfileDropDownField(
             value = branch,
             onValueChange = onBranchChange,
             label = "Branch",
-            placeholder = "Computer Science Engineering",
+            placeholder = "Choose Branch",
             leadingIcon = Icons.Rounded.AccountTree,
             options = listOf(
                 "Computer Science Engineering",
@@ -112,7 +112,7 @@ private fun ManualBasicInfoScreen(
             value = year,
             onValueChange = onYearChange,
             label = "Year",
-            placeholder = "3rd Year",
+            placeholder = "Select Year",
             leadingIcon = Icons.Rounded.CalendarMonth,
             options = listOf(
                 "1st Year",
