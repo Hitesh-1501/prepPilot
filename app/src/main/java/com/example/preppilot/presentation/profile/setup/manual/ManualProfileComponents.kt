@@ -282,6 +282,7 @@ fun ManualProfilePrimaryButton(
     Button(
         onClick = onClick,
         modifier = modifier
+            .padding(horizontal = 30.dp)
             .fillMaxWidth()
             .height(58.dp),
         shape = RoundedCornerShape(12.dp),
