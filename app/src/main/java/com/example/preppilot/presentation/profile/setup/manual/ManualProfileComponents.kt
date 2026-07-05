@@ -114,11 +114,11 @@ fun ManualProfileAvatar(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.size(112.dp),
+        modifier = modifier.size(130.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier.size(104.dp),
+            modifier = Modifier.size(120.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
         ) {
@@ -282,7 +282,6 @@ fun ManualProfilePrimaryButton(
     Button(
         onClick = onClick,
         modifier = modifier
-            .padding(horizontal = 30.dp)
             .fillMaxWidth()
             .height(58.dp),
         shape = RoundedCornerShape(12.dp),
