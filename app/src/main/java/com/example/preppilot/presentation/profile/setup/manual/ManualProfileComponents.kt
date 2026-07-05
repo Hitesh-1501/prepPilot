@@ -135,7 +135,7 @@ fun ManualProfileAvatar(
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .size(45.dp),
+                .size(40.dp),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp,
