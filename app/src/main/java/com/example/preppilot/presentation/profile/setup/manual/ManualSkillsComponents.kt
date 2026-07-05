@@ -76,7 +76,7 @@ fun ManualSkillChip(
             verticalAlignment = Alignment.CenterVertically,
         ){
             Icon(
-                imageVector = if (selected) Icons.Rounded.CheckCircle else icon,
+                imageVector = if (selected) icon else icon,
                 contentDescription = null,
                 tint = content,
                 modifier = Modifier.size(18.dp)
