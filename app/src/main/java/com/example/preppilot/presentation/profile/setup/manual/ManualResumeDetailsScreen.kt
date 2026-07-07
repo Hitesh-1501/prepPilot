@@ -15,7 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BusinessCenter
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,6 +39,119 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+
+
+
+@Composable
+fun ManualProjectExperienceForm(
+    entryType: String,
+    onEntryTypeChange: (String) -> Unit,
+    title: String,
+    onTitleChange: (String) -> Unit,
+    organization: String,
+    onOrganizationChange: (String) -> Unit,
+    roleOrTechStack: String,
+    onRoleOrTechStackChange: (String) -> Unit,
+    startDate: String,
+    onStartDateChange: (String) -> Unit,
+    endDate: String,
+    onEndDateChange: (String) -> Unit,
+    description: String,
+    onDescriptionChange: (String) -> Unit,
+    achievements: String,
+    onAchievementsChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Project / Experience Details",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            ManualEntryTypeSelector(
+                selectedType = entryType,
+                onTypeClick = onEntryTypeChange
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            ManualResumeSmallTextField(
+                value = title,
+                onValueChange = onTitleChange,
+                label = if (entryType == "Project") "Project Name" else "Job Title",
+                placeholder = if (entryType == "Project") "PrepPilot AI Interview App" else "Android Developer Intern",
+                leadingIcon = Icons.Rounded.Title
+            )
+
+            ManualResumeSmallTextField(
+                value = organization,
+                onValueChange = onOrganizationChange,
+                label = if (entryType == "Project") "Organization / College" else "Company Name",
+                placeholder = if (entryType == "Project") "Personal / College Project" else "Company name",
+                leadingIcon = Icons.Rounded.BusinessCenter
+            )
+
+            ManualResumeSmallTextField(
+                value = roleOrTechStack,
+                onValueChange = onRoleOrTechStackChange,
+                label = if (entryType == "Project") "Tech Stack" else "Role / Responsibilities",
+                placeholder = if (entryType == "Project") "Kotlin, Compose, Firebase, Gemini API" else "software developer",
+                leadingIcon = Icons.Rounded.Code
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ManualResumeSmallTextField(
+                    value = startDate,
+                    onValueChange = onStartDateChange,
+                    label = "Start Date",
+                    placeholder = "Jan 2026",
+                    leadingIcon = Icons.Rounded.Event,
+                    modifier = Modifier.weight(1f)
+                )
+
+                ManualResumeSmallTextField(
+                    value = endDate,
+                    onValueChange = onEndDateChange,
+                    label = "End Date",
+                    placeholder = "Present",
+                    leadingIcon = Icons.Rounded.Event,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            ManualResumeLargeTextField(
+                value = description,
+                onValueChange = onDescriptionChange,
+                label = "Description",
+                placeholder = "Explain what you built, your role, main features, and impact.",
+                leadingIcon = Icons.Rounded.Description
+            )
+
+            ManualResumeLargeTextField(
+                value = achievements,
+                onValueChange = onAchievementsChange,
+                label = "Key Achievements",
+                placeholder = "Example: improved app performance, completed modules, solved real user problem.",
+                leadingIcon = Icons.Rounded.Check
+            )
+        }
+    }
+}
 
 
 @Composable
