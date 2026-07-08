@@ -124,6 +124,35 @@ fun ManualResumeUploadBox(
     }
 }
 
+@Composable
+fun ManualResumeTextArea(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        ManualResumeSectionLabel("Or paste your resume text")
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(106.dp),
+            placeholder = {
+                Text(
+                    text = "Paste your resume content here...",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.70f)
+                )
+            },
+            shape = RoundedCornerShape(12.dp),
+            minLines = 4,
+            colors = manualResumeTextFieldColors()
+        )
+    }
+}
 
 
 @Composable
