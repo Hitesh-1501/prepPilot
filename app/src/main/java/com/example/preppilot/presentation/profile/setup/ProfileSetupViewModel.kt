@@ -26,6 +26,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         }
     }
 
+
     fun analyzeResume(onAnalysisCompleted: () -> Unit) {
         val hasResume = _uiState.value.selectedResumeFileName !== null
 
