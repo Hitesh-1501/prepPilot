@@ -1,15 +1,5 @@
 package com.example.preppilot.presentation.profile.setup
-
-import ProfileAnalyzeLoadingOverlay
-import ProfileAnalyzeResumeButton
-import ProfileManualEntrySelection
-import ProfileResumeUploadCard
-import ProfileSecureDataText
-import ProfileSetupErrorMessage
-import ProfileSetupTitleBlock
-import ProfileSetupTopBar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -93,7 +83,7 @@ private fun ProfileSetupScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            ProfileManualEntrySelection(
+            ProfileManualEntrySection(
                 onEnterManuallyClick = onEnterManuallyClick
             )
             Spacer(modifier = Modifier.height(22.dp))
@@ -110,12 +100,12 @@ private fun ProfileSetupScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             ProfileSecureDataText()
-            if (uiState.isAnalyzingResume) {
-                ProfileAnalyzeLoadingOverlay(
-                    progress = uiState.analysisProgress,
-                    message = uiState.analysisMessage ?: "Analyzing your resume..."
-                )
-            }
+        }
+        if (uiState.isAnalyzingResume) {
+            ProfileAnalyzeLoadingOverlay(
+                progress = uiState.analysisProgress,
+                message = uiState.analysisMessage ?: "Analyzing your resume..."
+            )
         }
     }
 }
