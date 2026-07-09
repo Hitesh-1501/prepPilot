@@ -1,5 +1,6 @@
 package com.example.preppilot.presentation.profile.setup.manual
 
+import ProfileSetupStepIndicator
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
-import com.example.preppilot.presentation.profile.setup.ProfileSetupStepIndicator
 
 @Composable
 fun ManualProfileTopBar(
