@@ -1,3 +1,5 @@
+package com.example.preppilot.presentation.profile.setup
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -120,7 +122,6 @@ fun ProfileSetupTitleBlock(
     subtitle: String,
     modifier: Modifier = Modifier
 ) {
-
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start
@@ -169,7 +170,7 @@ fun ProfileResumeUploadCard(
             width = 1.dp,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
         )
-    ){
+    ) {
         Column(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -187,55 +188,56 @@ fun ProfileResumeUploadCard(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(34.dp)
                 )
+            }
 
-                Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
+            Text(
+                text = selectedFileName ?: "Drag & drop your resume here",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "or",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onChooseFileClick,
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+            ) {
                 Text(
-                    text = selectedFileName ?: "Drag & drop your resume here",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "or",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = onChooseFileClick,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        text = if (selectedFileName == null) "Choose File" else "Change File",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Supported formats: PDF, DOCX (Max 10MB)",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
+                    text = if (selectedFileName == null) "Choose File" else "Change File",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Supported formats: PDF, DOCX (Max 10MB)",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
+            )
         }
     }
 }
 
-
 @Composable
-fun ProfileManualEntrySelection(
+fun ProfileManualEntrySection(
     onEnterManuallyClick: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = "Or enter details manually",
@@ -254,7 +256,7 @@ fun ProfileManualEntrySelection(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)
             )
-        ){
+        ) {
             Button(
                 onClick = onEnterManuallyClick,
                 modifier = Modifier
@@ -266,7 +268,7 @@ fun ProfileManualEntrySelection(
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp)
-            ){
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -325,7 +327,7 @@ fun ProfileAnalyzeResumeButton(
                 .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
-        ){
+        ) {
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(22.dp),
@@ -360,8 +362,6 @@ fun ProfileAnalyzeResumeButton(
     }
 }
 
-
-
 @Composable
 fun ProfileSecureDataText(
     modifier: Modifier = Modifier
@@ -386,7 +386,6 @@ fun ProfileSecureDataText(
     }
 }
 
-
 @Composable
 fun ProfileSetupErrorMessage(
     message: String?,
@@ -404,7 +403,7 @@ fun ProfileSetupErrorMessage(
             width = 1.dp,
             color = MaterialTheme.colorScheme.error.copy(alpha = 0.35f)
         )
-    ){
+    ) {
         Text(
             text = message,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -414,8 +413,6 @@ fun ProfileSetupErrorMessage(
         )
     }
 }
-
-
 
 @Composable
 fun ProfileAnalyzeLoadingOverlay(
@@ -427,15 +424,15 @@ fun ProfileAnalyzeLoadingOverlay(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.38f))
-            .padding(22.dp),
+            .padding(28.dp),
         contentAlignment = Alignment.Center
-    ){
+    ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 18.dp
-        ){
+        ) {
             Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -446,7 +443,7 @@ fun ProfileAnalyzeLoadingOverlay(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
                     contentAlignment = Alignment.Center
-                ){
+                ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(46.dp),
                         color = MaterialTheme.colorScheme.primary,
@@ -477,9 +474,11 @@ fun ProfileAnalyzeLoadingOverlay(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
+
                 Spacer(modifier = Modifier.height(18.dp))
+
                 LinearProgressIndicator(
-                    progress = {progress.coerceIn(0f,1f)},
+                    progress = { progress.coerceIn(0f, 1f) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
