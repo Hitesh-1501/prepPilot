@@ -127,10 +127,13 @@ private fun PrepPilotNavGraph(
 
         composable(PrepPilotRoute.ProfileSetup.route) {
             ProfileSetupRoute(
-                onUploadResumeClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupUploadResume.route)
+                onBackClick = {
+                    navController.popBackStack()
                 },
                 onEnterManuallyClick = {
+                    navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
+                },
+                onResumeAnalyzed = {
                     navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
                 }
             )
