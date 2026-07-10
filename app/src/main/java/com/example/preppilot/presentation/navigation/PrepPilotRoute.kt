@@ -7,8 +7,9 @@ sealed class PrepPilotRoute(val route: String) {
     data object Signup : PrepPilotRoute("signup")
     data object Dashboard : PrepPilotRoute("dashboard")
 
+    data object ProfileSetupGraph : PrepPilotRoute("profile_setup_graph")
+
     data object ProfileSetup : PrepPilotRoute("profile_setup")
-    data object ProfileSetupUploadResume : PrepPilotRoute("profile_setup_upload_resume")
     data object ProfileSetupManualBasicInfo : PrepPilotRoute("profile_setup_manual_basic_info")
     data object ProfileSetupManualSkills : PrepPilotRoute("profile_setup_manual_skills")
     data object ProfileSetupManualTargetRole : PrepPilotRoute("profile_setup_manual_target_role")
