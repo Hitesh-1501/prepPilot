@@ -35,7 +35,7 @@ fun ProfileSetupRoute(
         onChooseFileClick = viewModel::onChooseFileClick,
         onEnterManuallyClick = onEnterManuallyClick,
         onAnalyzeResumeClick = {
-            viewModel.analyzeResume(onAnalysisCompleted = onResumeAnalyzed)
+            viewModel.analyzeResume(onAnalysisComplete = onResumeAnalyzed)
         }
     )
 }
@@ -77,7 +77,7 @@ private fun ProfileSetupScreen(
             Spacer(modifier = Modifier.height(22.dp))
 
             ProfileResumeUploadCard(
-                selectedFileName = uiState.selectedResumeFileName,
+                selectedFileName = uiState.formState.selectedResumeFileName,
                 onChooseFileClick = onChooseFileClick
             )
 
@@ -90,6 +90,9 @@ private fun ProfileSetupScreen(
 
             ProfileSetupErrorMessage(
                 message = uiState.errorMessage
+            )
+            ProfileSetupSuccessMessage(
+                message = uiState.successMessage
             )
 
             ProfileAnalyzeResumeButton(
