@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.preppilot.presentation.theme.PrepPilotSuccess
 
 @Composable
 fun ProfileSetupTopBar(
@@ -409,6 +410,34 @@ fun ProfileSetupErrorMessage(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun ProfileSetupSuccessMessage(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+    if (message == null) return
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = PrepPilotSuccess.copy(alpha = 0.10f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = PrepPilotSuccess.copy(alpha = 0.35f)
+        )
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color(0xFF16A34A),
             fontWeight = FontWeight.Medium
         )
     }
