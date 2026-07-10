@@ -8,11 +8,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.dashboard.DashboardRoute
@@ -20,6 +22,7 @@ import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
+import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.manual.ManualBasicInfoRoute
 import com.example.preppilot.presentation.profile.setup.manual.ManualResumeDetailsRoute
 import com.example.preppilot.presentation.profile.setup.manual.ManualSkillsRoute
@@ -89,7 +92,7 @@ private fun PrepPilotNavGraph(
         composable(PrepPilotRoute.Login.route) {
             LoginRoute(
                 onLoginSuccess = {
-                    navController.navigate(PrepPilotRoute.ProfileSetup.route) {
+                    navController.navigate(PrepPilotRoute.ProfileSetupGraph.route) {
                         popUpTo(PrepPilotRoute.Login.route) {
                             inclusive = true
                         }
@@ -103,7 +106,7 @@ private fun PrepPilotNavGraph(
         composable(PrepPilotRoute.Signup.route) {
             SignupRoute(
                 onSignupSuccess = {
-                    navController.navigate(PrepPilotRoute.ProfileSetup.route) {
+                    navController.navigate(PrepPilotRoute.ProfileSetupGraph.route) {
                         popUpTo(PrepPilotRoute.Signup.route) {
                             inclusive = true
                         }
@@ -119,85 +122,103 @@ private fun PrepPilotNavGraph(
             )
         }
 
+
+
         composable(PrepPilotRoute.Dashboard.route){
             DashboardRoute(
                 onLogout = onLogout
             )
         }
 
-        composable(PrepPilotRoute.ProfileSetup.route) {
-            ProfileSetupRoute(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onEnterManuallyClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
-                },
-                onResumeAnalyzed = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
+        navigation(
+            route = PrepPilotRoute.ProfileSetupGraph.route,
+            startDestination = PrepPilotRoute.ProfileSetup.route
+        ){
+            composable(PrepPilotRoute.ProfileSetup.route) {backStackEntry ->
+
+                val parentEntry = remember(backStackEntry){
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
                 }
-            )
-        }
+
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
 
 
-        composable(PrepPilotRoute.ProfileSetupUploadResume.route) {
-            ProfileSetupPlaceholderScreen(
-                title = "Upload Resume",
-                subtitle = "Next step: we will design the AI auto-fill resume upload flow."
-            )
-        }
+                ProfileSetupRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onEnterManuallyClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
+                    },
+                    onResumeAnalyzed = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route)
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
 
-        composable(PrepPilotRoute.ProfileSetupManualBasicInfo.route) {
-            ManualBasicInfoRoute(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onNextClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManualSkills.route)
+            composable(PrepPilotRoute.ProfileSetupManualSkills.route) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
                 }
-            )
-        }
-        composable(PrepPilotRoute.ProfileSetupManualSkills.route) {
-            ManualSkillsRoute(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onNextClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManualTargetRole.route)
-                }
-            )
-        }
-        composable(PrepPilotRoute.ProfileSetupManualTargetRole.route) {
-            ManualTargetRoleRoute(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onNextClick = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupManualResumeDetails.route)
-                }
-            )
-        }
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
 
-        composable(PrepPilotRoute.ProfileSetupManualResumeDetails.route) {
-            ManualResumeDetailsRoute(
-                onBackClick = {
-                  navController.popBackStack()
-                },
-                onSkipClick = {
-                    navController.navigate(PrepPilotRoute.Dashboard.route){
-                        popUpTo(PrepPilotRoute.ProfileSetup.route){
-                            inclusive = true
+                ManualSkillsRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onNextClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualTargetRole.route)
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
+
+            composable(PrepPilotRoute.ProfileSetupManualTargetRole.route) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
+                }
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
+
+                ManualTargetRoleRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onNextClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualResumeDetails.route)
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
+
+            composable(PrepPilotRoute.ProfileSetupManualResumeDetails.route) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
+                }
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
+
+                ManualResumeDetailsRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onSkipClick = {
+                        navController.navigate(PrepPilotRoute.Dashboard.route) {
+                            popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
+                                inclusive = true
+                            }
                         }
-                    }
-                },
-                onFinishClick = {
-                    navController.navigate(PrepPilotRoute.Dashboard.route){
-                        popUpTo(PrepPilotRoute.ProfileSetup.route){
-                            inclusive = true
+                    },
+                    onFinishClick = {
+                        navController.navigate(PrepPilotRoute.Dashboard.route) {
+                            popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
+                                inclusive = true
+                            }
                         }
-                    }
-                }
-            )
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
+
         }
     }
 }
