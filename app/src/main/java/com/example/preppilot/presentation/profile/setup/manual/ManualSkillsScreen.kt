@@ -36,12 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 
 
 @Composable
 fun ManualSkillsRoute(
     onBackClick: () -> Unit,
-    onNextClick: () -> Unit
+    onNextClick: () -> Unit,
+    viewModel: ProfileSetupViewModel
 ) {
     val selectedTechnicalSkills = remember { mutableStateListOf<String>() }
     val selectedSoftSkills  = remember { mutableStateListOf<String>() }

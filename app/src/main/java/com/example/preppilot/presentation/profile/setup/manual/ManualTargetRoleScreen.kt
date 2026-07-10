@@ -23,12 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 
 
 @Composable
 fun ManualTargetRoleRoute(
     onBackClick: () -> Unit,
-    onNextClick: () -> Unit
+    onNextClick: () -> Unit,
+    viewModel: ProfileSetupViewModel
 ){
     var targetRole by remember { mutableStateOf("") }
     var preferredDomain by remember { mutableStateOf("") }

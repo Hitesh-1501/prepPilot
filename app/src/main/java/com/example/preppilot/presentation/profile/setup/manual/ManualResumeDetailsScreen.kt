@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 
 @Composable
 fun ManualResumeDetailsRoute(
     onBackClick: () -> Unit,
     onSkipClick: () -> Unit,
-    onFinishClick: () -> Unit
+    onFinishClick: () -> Unit,
+    viewModel: ProfileSetupViewModel
 ){
     var resumeText by remember { mutableStateOf("") }
     var showProjectExperienceForm by remember { mutableStateOf(false) }
