@@ -3,7 +3,8 @@ package com.example.preppilot.presentation.profile.setup
 data class ProfileSetupFormState(
     val fullName: String = "",
     val branch: String = "",
-    val year: String = "",
+    val graduationYear: String = "",
+    val highestQualification: String = "",
     val technicalSkills: List<String> = emptyList(),
     val softSkills: List<String> = emptyList(),
     val targetRole: String = "",
