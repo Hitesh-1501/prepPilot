@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -141,11 +142,12 @@ fun ManualProfileTitleBlock(
 
 @Composable
 fun ManualProfileAvatar(
-    @DrawableRes selectedAvtarRes: Int,
+    @DrawableRes selectedAvatarRes: Int,
     selectedGalleryUri: Uri?,
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val galleryImage = rememberGalleryImageBitmap(selectedGalleryUri)
 
     Box(
         modifier = modifier.size(130.dp),
@@ -156,17 +158,24 @@ fun ManualProfileAvatar(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
         ) {
-            Image(
-                painter = painterResource(R.drawable.profile_avtar),
-                contentDescription = "Profile avatar",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(8.dp),
-                contentScale = ContentScale.Fit
-            )
+           if (galleryImage != null) {
+               Image(
+                   bitmap = galleryImage,
+                   contentDescription = "Profile photo",
+                   modifier = Modifier.clip(CircleShape),
+                   contentScale = ContentScale.Crop
+               )
+           }else {
+               Image(
+                   painter = painterResource(selectedAvatarRes),
+                   contentDescription = "Profile avatar",
+                   modifier = Modifier
+                       .padding(8.dp)
+                       .clip(CircleShape),
+                   contentScale = ContentScale.Crop
+               )
+           }
         }
-
-
 
         Surface(
             modifier = Modifier
@@ -204,7 +213,7 @@ fun ManualProfileTextField(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 18.dp)
+            .padding(bottom = 16.dp)
     ) {
         ManualFieldLabel(label)
 
@@ -213,7 +222,8 @@ fun ManualProfileTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
+                .height(58.dp),
             placeholder = {
                 Text(
                     text = placeholder,
@@ -251,7 +261,7 @@ fun ManualProfileDropDownField(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 18.dp)
+            .padding(bottom = 16.dp)
     ){
         ManualFieldLabel(label)
         Spacer(modifier = Modifier.height(8.dp))
@@ -261,6 +271,7 @@ fun ManualProfileDropDownField(
                 onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(58.dp)
                     .clickable { expanded = true},
                 enabled = false,
                 placeholder = {
