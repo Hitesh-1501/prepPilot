@@ -59,7 +59,7 @@ fun ProfileSetupTopBar(
     ) {
         IconButton(
             onClick = onBackClick,
-            modifier = Modifier.size(42.dp)
+            modifier = Modifier.size(36.dp)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -73,7 +73,7 @@ fun ProfileSetupTopBar(
             totalSteps = totalSteps,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 18.dp, end = 36.dp)
+                .padding(start = 14.dp, end = 26.dp)
         )
     }
 }
