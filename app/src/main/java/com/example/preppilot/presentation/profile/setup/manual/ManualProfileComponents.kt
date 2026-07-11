@@ -1,4 +1,10 @@
 package com.example.preppilot.presentation.profile.setup.manual
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,25 +20,32 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,10 +54,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.preppilot.R
@@ -57,27 +74,41 @@ fun ManualProfileTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+
+    Column(
+        modifier = modifier.fillMaxWidth()
     ) {
-        IconButton(
-            onClick = onBackClick,
-            modifier = Modifier.size(42.dp)
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onBackground
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            ProfileSetupStepIndicator(
+                currentStep = currentStep,
+                totalSteps = totalSteps,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp, end = 26.dp)
             )
         }
-
-        ProfileSetupStepIndicator(
-            currentStep = currentStep,
-            totalSteps = totalSteps,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 18.dp, end = 36.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Step $currentStep of $totalSteps",
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -110,8 +141,12 @@ fun ManualProfileTitleBlock(
 
 @Composable
 fun ManualProfileAvatar(
+    @DrawableRes selectedAvtarRes: Int,
+    selectedGalleryUri: Uri?,
+    onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
     Box(
         modifier = modifier.size(130.dp),
         contentAlignment = Alignment.Center
@@ -291,7 +326,8 @@ fun ManualProfilePrimaryButton(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .height(58.dp)
                 .background(
                     Brush.horizontalGradient(
                         listOf(
@@ -302,7 +338,6 @@ fun ManualProfilePrimaryButton(
                 )
                 .padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
         ){
             Spacer(modifier = Modifier.size(24.dp))
             Text(
@@ -310,7 +345,8 @@ fun ManualProfilePrimaryButton(
                 modifier = Modifier.weight(1f),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
             )
 
             Icon(
@@ -319,6 +355,88 @@ fun ManualProfilePrimaryButton(
                 tint = Color.White,
                 modifier = Modifier.size(24.dp)
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ManualAvtarPickerSheet(
+    onDismiss: () -> Unit,
+    onAvtarSelected: (Int) -> Unit,
+    onChooseFromGallery: () -> Unit
+){
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val  avtarOptions = listOf(
+        R.drawable.profile_avtar,
+        R.drawable.profile_avtar_2
+    )
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    ){
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ){
+            Text(
+                text = "Choose profile photo",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ){
+                avtarOptions.forEach { avatarRes ->
+                    Surface(
+                       modifier = Modifier
+                           .size(74.dp)
+                           .clickable {onAvtarSelected(avatarRes)},
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color =  MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                        )
+                    ){
+                        Image(
+                            painter = painterResource(avatarRes),
+                            contentDescription = "Avatar option",
+                            modifier = Modifier.padding(6.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+
+            OutlinedButton(
+                onClick = onChooseFromGallery,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Image,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = "Choose from gallery",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
         }
     }
 }
@@ -334,6 +452,29 @@ private fun ManualFieldLabel(
         color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Bold
     )
+}
+
+@Composable
+private fun rememberGalleryImageBitmap(uri: Uri?): ImageBitmap? {
+    val context = LocalContext.current
+    var imageBitmap by remember(uri) { mutableStateOf<ImageBitmap?>(null)}
+
+    LaunchedEffect(uri) {
+        imageBitmap = null
+        if (uri != null) {
+            imageBitmap = runCatching {
+                val bitmap = if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val source = ImageDecoder.createSource(context.contentResolver,uri)
+                    ImageDecoder.decodeBitmap(source)
+                } else {
+                    @Suppress("DEPRECATION")
+                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                }
+                bitmap.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    return imageBitmap
 }
 
 @Composable
