@@ -1,5 +1,8 @@
 package com.example.preppilot.presentation.profile.setup.manual
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,8 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,23 +28,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.preppilot.R
+import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 
 @Composable
 fun ManualBasicInfoRoute(
     onBackClick: () -> Unit,
-    onNextClick: () -> Unit
+    onNextClick: () -> Unit,
+    viewModel: ProfileSetupViewModel = hiltViewModel()
+
 ){
-    var fullName by remember { mutableStateOf("") }
-    var branch by remember { mutableStateOf("") }
-    var year by remember { mutableStateOf("") }
+
+    val uiState by viewModel.uiState.collectAsState()
+    val formState = uiState.formState
 
     ManualBasicInfoScreen(
-        fullName = fullName,
-        onFullNameChange = { fullName = it },
-        branch = branch,
-        onBranchChange = { branch = it },
-        year = year,
-        onYearChange = { year = it },
+        fullName = formState.fullName,
+        onFullNameChange = viewModel::updateFullName,
+        branch = formState.branch,
+        onBranchChange = viewModel::updateBranch,
+        graduationYear = formState.graduationYear,
+        onGraduationYearChange = viewModel::updateGraduationYear,
+        highestQualification = formState.highestQualification,
+        onHighestQualificationChange = viewModel::updateHighestQualification,
         onBackClick = onBackClick,
         onNextClick = onNextClick
     )
@@ -52,11 +65,26 @@ private fun ManualBasicInfoScreen(
     onFullNameChange: (String) -> Unit,
     branch: String,
     onBranchChange: (String) -> Unit,
-    year: String,
-    onYearChange: (String) -> Unit,
+    graduationYear: String,
+    onGraduationYearChange: (String) -> Unit,
+    highestQualification: String,
+    onHighestQualificationChange: (String) -> Unit,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit
 ){
+    var selectedAvatarRes by remember { mutableStateOf(R.drawable.profile_avtar) }
+    var selectedGalleryUri by remember { mutableStateOf<Uri?>(null) }
+    var showAvatarPicker by remember { mutableStateOf(false) }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null){
+            selectedGalleryUri = uri
+            showAvatarPicker = false
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -64,7 +92,7 @@ private fun ManualBasicInfoScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 18.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
@@ -72,18 +100,22 @@ private fun ManualBasicInfoScreen(
             totalSteps = 4,
             onBackClick = onBackClick
         )
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         ManualProfileTitleBlock(
             title = "Let's build your profile",
             subtitle = "Tell us about yourself"
         )
 
-        Spacer(modifier = Modifier.height(26.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        ManualProfileAvatar()
+        ManualProfileAvatar(
+            selectedAvatarRes = selectedAvatarRes,
+            selectedGalleryUri = selectedGalleryUri,
+            onEditClick = { showAvatarPicker = true }
+        )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         ManualProfileTextField(
             value = fullName,
@@ -109,24 +141,56 @@ private fun ManualBasicInfoScreen(
         )
 
         ManualProfileDropDownField(
-            value = year,
-            onValueChange = onYearChange,
-            label = "Year",
-            placeholder = "Select Year",
+            value = graduationYear,
+            onValueChange = onGraduationYearChange,
+            label = "Graduation Year",
+            placeholder = "Select Graduation Year",
             leadingIcon = Icons.Rounded.CalendarMonth,
             options = listOf(
-                "1st Year",
-                "2nd Year",
-                "3rd Year",
-                "4th Year",
-                "Graduate"
+                "2026",
+                "2027",
+                "2028",
+                "2029",
+                "2030",
+                "Already Graduated"
             )
         )
-        Spacer(modifier = Modifier.height(52.dp))
+
+        ManualProfileDropDownField(
+            value = highestQualification,
+            onValueChange = onHighestQualificationChange,
+            label = "Highest Qualification",
+            placeholder = "Select Qualification",
+            leadingIcon = Icons.Rounded.School,
+            options = listOf(
+                "B.Tech",
+                "B.E.",
+                "BCA",
+                "MCA",
+                "M.Tech",
+                "Diploma",
+                "Other"
+            )
+        )
+        Spacer(modifier = Modifier.height(34.dp))
 
         ManualProfilePrimaryButton(
             text = "Next",
             onClick = onNextClick
+        )
+    }
+
+    if(showAvatarPicker){
+        ManualAvtarPickerSheet(
+            onDismiss = { showAvatarPicker = false },
+            onAvtarSelected = { avatarRes ->
+                selectedAvatarRes = avatarRes
+                selectedGalleryUri = null
+                showAvatarPicker = false
+            },
+            onChooseFromGallery = {
+                galleryLauncher.launch("image/*")
+            }
         )
     }
 }
