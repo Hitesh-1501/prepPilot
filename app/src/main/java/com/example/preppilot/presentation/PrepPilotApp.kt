@@ -157,6 +157,23 @@ private fun PrepPilotNavGraph(
                 )
             }
 
+            composable(PrepPilotRoute.ProfileSetupManualBasicInfo.route){backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
+                }
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
+
+                ManualBasicInfoRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onNextClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualSkills.route)
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
+
             composable(PrepPilotRoute.ProfileSetupManualSkills.route) { backStackEntry ->
                 val parentEntry = remember(backStackEntry) {
                     navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
