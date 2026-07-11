@@ -31,8 +31,12 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         updateForm { it.copy(branch = value) }
     }
 
-    fun updateYear(value: String) {
-        updateForm { it.copy(year = value) }
+    fun updateGraduationYear(value: String) {
+        updateForm { it.copy(graduationYear = value) }
+    }
+
+    fun updateHighestQualification(value: String) {
+        updateForm { it.copy(highestQualification = value) }
     }
 
 
@@ -153,7 +157,8 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 formState = currentState.formState.copy(
                     fullName = formState.fullName,
                     branch = formState.branch,
-                    year = formState.year,
+                    graduationYear = formState.graduationYear,
+                    highestQualification = formState.highestQualification,
                     technicalSkills = formState.technicalSkills,
                     softSkills = formState.softSkills,
                     targetRole = formState.targetRole,
@@ -192,7 +197,8 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         return ProfileSetupFormState(
             fullName = "Arjun Sharma",
             branch = "Computer Science Engineering",
-            year = "3rd Year",
+            graduationYear = "2027",
+            highestQualification = "B.Tech",
             technicalSkills = listOf(
                 "Data Structures",
                 "Algorithms",
