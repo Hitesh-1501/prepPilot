@@ -43,18 +43,27 @@ fun ManualBasicInfoRoute(
 
     val uiState by viewModel.uiState.collectAsState()
     val formState = uiState.formState
+    val errors = uiState.basicInfoValidationErrors
 
     ManualBasicInfoScreen(
         fullName = formState.fullName,
         onFullNameChange = viewModel::updateFullName,
+        fullNameError = errors.fullName,
         branch = formState.branch,
         onBranchChange = viewModel::updateBranch,
+        branchError = errors.branch,
         graduationYear = formState.graduationYear,
         onGraduationYearChange = viewModel::updateGraduationYear,
+        graduationYearError = errors.graduationYear,
         highestQualification = formState.highestQualification,
         onHighestQualificationChange = viewModel::updateHighestQualification,
+        highestQualificationError = errors.highestQualification,
         onBackClick = onBackClick,
-        onNextClick = onNextClick
+        onNextClick ={
+            if (viewModel.validateBasicInfo()) {
+                onNextClick()
+            }
+        }
     )
 }
 
@@ -63,12 +72,16 @@ fun ManualBasicInfoRoute(
 private fun ManualBasicInfoScreen(
     fullName: String,
     onFullNameChange: (String) -> Unit,
+    fullNameError: String?,
     branch: String,
     onBranchChange: (String) -> Unit,
+    branchError: String?,
     graduationYear: String,
     onGraduationYearChange: (String) -> Unit,
+    graduationYearError: String?,
     highestQualification: String,
     onHighestQualificationChange: (String) -> Unit,
+    highestQualificationError: String?,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit
 ){
@@ -122,6 +135,8 @@ private fun ManualBasicInfoScreen(
             onValueChange = onFullNameChange,
             label = "Full Name",
             placeholder = "Enter Full Name",
+            isError = fullNameError != null,
+            supportingText = fullNameError,
             leadingIcon = Icons.Rounded.Person
         )
         ManualProfileDropDownField(
@@ -137,7 +152,9 @@ private fun ManualBasicInfoScreen(
                 "Mechanical Engineering",
                 "Civil Engineering",
                 "Electrical Engineering"
-            )
+            ),
+            isError = branchError != null,
+            supportingText = branchError
         )
 
         ManualProfileDropDownField(
@@ -153,7 +170,9 @@ private fun ManualBasicInfoScreen(
                 "2029",
                 "2030",
                 "Already Graduated"
-            )
+            ),
+            isError = graduationYearError != null,
+            supportingText = graduationYearError
         )
 
         ManualProfileDropDownField(
@@ -170,7 +189,9 @@ private fun ManualBasicInfoScreen(
                 "M.Tech",
                 "Diploma",
                 "Other"
-            )
+            ),
+            isError = highestQualificationError != null,
+            supportingText = highestQualificationError
         )
         Spacer(modifier = Modifier.height(34.dp))
 
