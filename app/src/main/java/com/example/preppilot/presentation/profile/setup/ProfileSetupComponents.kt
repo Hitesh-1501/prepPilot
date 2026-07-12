@@ -53,27 +53,40 @@ fun ProfileSetupTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = modifier.fillMaxWidth()
     ) {
-        IconButton(
-            onClick = onBackClick,
-            modifier = Modifier.size(36.dp)
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onBackground
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.size(36.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            ProfileSetupStepIndicator(
+                currentStep = currentStep,
+                totalSteps = totalSteps,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp, end = 26.dp)
             )
         }
-
-        ProfileSetupStepIndicator(
-            currentStep = currentStep,
-            totalSteps = totalSteps,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 14.dp, end = 26.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Step $currentStep of $totalSteps",
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -127,16 +140,6 @@ fun ProfileSetupTitleBlock(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start
     ) {
-        Text(
-            text = "Step 1 of 5",
-            modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
 
         Text(
             text = title,

@@ -96,8 +96,8 @@ private fun ManualBasicInfoScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
-            currentStep = 1,
-            totalSteps = 4,
+            currentStep = 2,
+            totalSteps = 5,
             onBackClick = onBackClick
         )
         Spacer(modifier = Modifier.height(24.dp))
