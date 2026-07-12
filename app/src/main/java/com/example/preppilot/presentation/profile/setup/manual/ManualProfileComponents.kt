@@ -209,7 +209,9 @@ fun ManualProfileTextField(
     label: String,
     placeholder: String,
     leadingIcon: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    supportingText: String? = null
 ) {
     Column(
         modifier = modifier
@@ -240,6 +242,16 @@ fun ManualProfileTextField(
                 )
             },
             singleLine = true,
+            isError = isError,
+            supportingText = supportingText?.let {
+                {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
             shape = RoundedCornerShape(12.dp),
             colors = manualTextFieldsColors()
         )
@@ -255,7 +267,9 @@ fun ManualProfileDropDownField(
     placeholder: String,
     leadingIcon: ImageVector,
     options: List<String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    supportingText: String? = null
 ){
     var expanded by remember { mutableStateOf(false) }
 
@@ -297,6 +311,16 @@ fun ManualProfileDropDownField(
                     )
                 },
                 singleLine = true,
+                isError = isError,
+                supportingText = supportingText?.let {
+                    {
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                },
                 shape = RoundedCornerShape(12.dp),
                 colors = manualTextFieldsColors()
             )
@@ -500,5 +524,8 @@ private fun manualTextFieldsColors() = OutlinedTextFieldDefaults.colors(
     disabledTextColor = MaterialTheme.colorScheme.onSurface,
     disabledLeadingIconColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
     disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    cursorColor = MaterialTheme.colorScheme.primary
+    cursorColor = MaterialTheme.colorScheme.primary,
+    errorBorderColor = MaterialTheme.colorScheme.error,
+    errorLeadingIconColor = MaterialTheme.colorScheme.error,
+    errorTrailingIconColor = MaterialTheme.colorScheme.error,
 )
