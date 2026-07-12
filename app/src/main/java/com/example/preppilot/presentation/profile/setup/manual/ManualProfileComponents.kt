@@ -225,8 +225,7 @@ fun ManualProfileTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth()
-                .height(58.dp),
+            modifier = Modifier.fillMaxWidth(),
             placeholder = {
                 Text(
                     text = placeholder,
@@ -286,7 +285,6 @@ fun ManualProfileDropDownField(
                 onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(58.dp)
                     .clickable { expanded = true},
                 enabled = false,
                 placeholder = {
