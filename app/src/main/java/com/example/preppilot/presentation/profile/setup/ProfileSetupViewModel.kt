@@ -25,18 +25,22 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
 
     fun updateFullName(value: String) {
         updateForm { it.copy(fullName = value) }
+        clearBasicInfoError { it.copy(fullName = null) }
     }
 
     fun updateBranch(value: String) {
         updateForm { it.copy(branch = value) }
+        clearBasicInfoError { it.copy(branch = null) }
     }
 
     fun updateGraduationYear(value: String) {
         updateForm { it.copy(graduationYear = value) }
+        clearBasicInfoError { it.copy(graduationYear = null) }
     }
 
     fun updateHighestQualification(value: String) {
         updateForm { it.copy(highestQualification = value) }
+        clearBasicInfoError { it.copy(highestQualification = null) }
     }
 
 
@@ -229,5 +233,45 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 )
             )
         )
+    }
+
+    fun validateBasicInfo(): Boolean {
+        val form = _uiState.value.formState
+        val errors = BasicInfoValidationErrors(
+            fullName = validateFullName(form.fullName),
+            branch =  if (form.branch.isBlank())  "Please choose your branch." else null,
+            graduationYear = if (form.graduationYear.isBlank()) "Please select your graduation year." else null,
+            highestQualification = if (form.highestQualification.isBlank()) "Please select your highest qualification." else null
+        )
+        _uiState.update {
+            it.copy(
+                basicInfoValidationErrors = errors,
+                errorMessage = if (errors.hasErrors) "Please complete all required fields." else null
+            )
+        }
+        return !errors.hasErrors
+    }
+
+    private fun validateFullName(value: String): String? {
+        val trimmed = value.trim()
+
+        return when {
+            trimmed.isBlank() -> "Please enter your full name."
+            trimmed.length < 3 -> "Full name must be at least 3 characters."
+            trimmed.any { it.isDigit() } -> "Full name should not contain numbers."
+            else -> null
+        }
+    }
+
+
+    private fun clearBasicInfoError(
+        transform: (BasicInfoValidationErrors) -> BasicInfoValidationErrors
+    ){
+        _uiState.update { state ->
+            state.copy(
+                basicInfoValidationErrors =  transform(state.basicInfoValidationErrors),
+                errorMessage = null
+            )
+        }
     }
 }
