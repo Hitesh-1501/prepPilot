@@ -2,6 +2,7 @@ package com.example.preppilot.presentation.profile.setup
 
 data class ProfileSetupUiState(
    val formState: ProfileSetupFormState = ProfileSetupFormState(),
+   val basicInfoValidationErrors: BasicInfoValidationErrors = BasicInfoValidationErrors(),
    val isAnalyzingResume: Boolean = false,
    val analysisProgress: Float = 0f,
    val analysisMessage: String? = null,
@@ -9,3 +10,15 @@ data class ProfileSetupUiState(
    val successMessage: String? = null
 )
 
+data class BasicInfoValidationErrors(
+   val fullName: String? = null,
+   val branch: String? = null,
+   val graduationYear: String? = null,
+   val highestQualification: String? = null
+) {
+   val hasErrors: Boolean
+      get() = fullName != null ||
+              branch != null ||
+              graduationYear != null ||
+              highestQualification != null
+}
