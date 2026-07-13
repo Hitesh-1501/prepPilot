@@ -215,6 +215,11 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 "Problem Solving",
                 "Communication"
             ),
+            customSkills = listOf(
+                "Kotlin",
+                "Firebase",
+                "Git"
+            ),
             targetRole = "Android Developer",
             preferredDomain = "Mobile App Development",
             preferredCompanies = listOf("Google", "Microsoft"),
@@ -272,6 +277,30 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 basicInfoValidationErrors =  transform(state.basicInfoValidationErrors),
                 errorMessage = null
             )
+        }
+    }
+
+    fun addCustomSkill(skill: String){
+        val cleanSkill = skill.trim()
+        if (cleanSkill.isBlank()) return
+
+        updateForm { form ->
+           val alreadyExists =
+               form.technicalSkills.any {it.equals(cleanSkill, ignoreCase = true)}
+                       || form.softSkills.any {it.equals(cleanSkill, ignoreCase = true)}
+                       || form.customSkills.any {it.equals(cleanSkill, ignoreCase = true)}
+
+           if (alreadyExists) {
+               form
+           }else {
+               form.copy(customSkills = form.customSkills + cleanSkill)
+           }
+        }
+    }
+
+    fun removeCustomSkill(skill: String) {
+        updateForm { form ->
+            form.copy(customSkills = form.customSkills.filterNot { it == skill })
         }
     }
 }
