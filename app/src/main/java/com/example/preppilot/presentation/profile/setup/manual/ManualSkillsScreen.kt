@@ -55,6 +55,7 @@ fun ManualSkillsRoute(
         onTechnicalSkillClick = viewModel::toggleTechnicalSkill,
         onSoftSkillClick = viewModel::toggleSoftSkill,
         customSkills = formState.customSkills,
+        skillsError = uiState.skillsError,
         onAddCustomSkill = viewModel::addCustomSkill,
         onRemoveSelectedSkill = { skill ->
             when {
@@ -77,6 +78,7 @@ private fun ManualSkillsScreen(
     selectedTechnicalSkills: List<String>,
     selectedSoftSkills: List<String>,
     customSkills: List<String>,
+    skillsError: String?,
     onTechnicalSkillClick: (String) -> Unit,
     onSoftSkillClick: (String) -> Unit,
     onAddCustomSkill: (String) -> Unit,
@@ -161,6 +163,8 @@ private fun ManualSkillsScreen(
                 }
             }
         )
+        Spacer(modifier = Modifier.height(18.dp))
+        ManualSkillsErrorMessage(message = skillsError)
 
         if (selectedSkills.isNotEmpty()){
             Spacer(modifier = Modifier.height(24.dp))
