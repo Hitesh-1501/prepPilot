@@ -2,7 +2,9 @@ package com.example.preppilot.presentation.profile.setup.manual
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -154,7 +156,58 @@ fun ManualAddCustomSkillSection(
     }
 }
 
+@Composable
+fun ManualSelectedSkillsSection(
+    selectedSkills: List<String>,
+    onRemoveClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
 
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        )
+    ){
+        Column(
+            modifier = Modifier.padding(14.dp)
+        ){
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ){
+                Text(
+                    text = "Selected Skills",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = selectedSkills.size.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ){
+                selectedSkills.distinct().forEach { skill ->
+                    ManualSelectedSkillChip(
+                        text = skill,
+                        onRemoveClick = { onRemoveClick(skill) }
+                    )
+                }
+            }
+        }
+    }
+}
 
 
 @Composable
