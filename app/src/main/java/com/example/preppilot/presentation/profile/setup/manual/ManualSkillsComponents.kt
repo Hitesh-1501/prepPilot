@@ -249,3 +249,30 @@ private fun ManualSelectedSkillChip(
         }
     }
 }
+
+@Composable
+fun ManualSkillsErrorMessage(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+    if (message == null) return
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.error.copy(alpha = 0.10f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.error.copy(alpha = 0.35f)
+        )
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
