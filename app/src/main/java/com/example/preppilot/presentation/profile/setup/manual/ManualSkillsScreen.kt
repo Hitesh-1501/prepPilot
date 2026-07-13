@@ -68,7 +68,11 @@ fun ManualSkillsRoute(
             }
         },
         onBackClick = onBackClick,
-        onNextClick = onNextClick
+        onNextClick = {
+            if (viewModel.validateSkills()) {
+                onNextClick()
+            }
+        }
     )
 }
 
