@@ -7,6 +7,7 @@ data class ProfileSetupFormState(
     val highestQualification: String = "",
     val technicalSkills: List<String> = emptyList(),
     val softSkills: List<String> = emptyList(),
+    val customSkills: List<String> = emptyList(),
     val targetRole: String = "",
     val preferredDomain: String = "",
     val preferredCompanies: List<String> = emptyList(),
