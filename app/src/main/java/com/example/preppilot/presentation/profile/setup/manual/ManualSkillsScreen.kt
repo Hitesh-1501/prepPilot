@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,24 +46,24 @@ fun ManualSkillsRoute(
     onNextClick: () -> Unit,
     viewModel: ProfileSetupViewModel
 ) {
-    val selectedTechnicalSkills = remember { mutableStateListOf<String>() }
-    val selectedSoftSkills  = remember { mutableStateListOf<String>() }
+    val uiState by viewModel.uiState.collectAsState()
+    val formState = uiState.formState
 
     ManualSkillsScreen(
-        selectedTechnicalSkills = selectedTechnicalSkills,
-        selectedSoftSkills = selectedSoftSkills,
-        onTechnicalSkillClick = { skill ->
-            if (selectedTechnicalSkills.contains(skill)) {
-                selectedTechnicalSkills.remove(skill)
-            }else {
-                selectedTechnicalSkills.add(skill)
-            }
-        },
-        onSoftSkillClick = { skill ->
-            if (selectedSoftSkills.contains(skill)) {
-                selectedSoftSkills.remove(skill)
-            }else {
-                selectedSoftSkills.add(skill)
+        selectedTechnicalSkills = formState.technicalSkills,
+        selectedSoftSkills = formState.softSkills,
+        onTechnicalSkillClick = viewModel::toggleTechnicalSkill,
+        onSoftSkillClick = viewModel::toggleSoftSkill,
+        customSkills = formState.customSkills,
+        onAddCustomSkill = viewModel::addCustomSkill,
+        onRemoveSelectedSkill = { skill ->
+            when {
+                formState.technicalSkills.contains(skill) ->
+                    viewModel.toggleTechnicalSkill(skill)
+                formState.softSkills.contains(skill) ->
+                    viewModel.toggleSoftSkill(skill)
+                formState.customSkills.contains(skill) ->
+                    viewModel.removeCustomSkill(skill)
             }
         },
         onBackClick = onBackClick,
@@ -75,11 +76,18 @@ fun ManualSkillsRoute(
 private fun ManualSkillsScreen(
     selectedTechnicalSkills: List<String>,
     selectedSoftSkills: List<String>,
+    customSkills: List<String>,
     onTechnicalSkillClick: (String) -> Unit,
     onSoftSkillClick: (String) -> Unit,
+    onAddCustomSkill: (String) -> Unit,
+    onRemoveSelectedSkill: (String) -> Unit,
     onBackClick: () -> Unit,
     onNextClick: () -> Unit
 ) {
+
+    var customSkillText by remember { mutableStateOf("") }
+    val selectedSkills = selectedTechnicalSkills + selectedSoftSkills + customSkills
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,15 +95,15 @@ private fun ManualSkillsScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 18.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
-            currentStep = 2,
-            totalSteps = 4,
+            currentStep = 3,
+            totalSteps = 5,
             onBackClick = onBackClick
         )
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         ManualProfileTitleBlock(
             title = "Select your skills",
@@ -138,6 +146,29 @@ private fun ManualSkillsScreen(
                     onClick = { onSoftSkillClick(item.title) }
                 )
             }
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        ManualAddCustomSkillSection(
+            value = customSkillText,
+            onValueChange = {customSkillText = it},
+            onAddClick = {
+                val skill = customSkillText.trim()
+                if (skill.isNotEmpty()){
+                    onAddCustomSkill(skill)
+                    customSkillText = ""
+                }
+            }
+        )
+
+        if (selectedSkills.isNotEmpty()){
+            Spacer(modifier = Modifier.height(24.dp))
+
+            ManualSelectedSkillsSection(
+                selectedSkills = selectedSkills,
+                onRemoveClick = onRemoveSelectedSkill
+            )
         }
 
         Spacer(modifier = Modifier.height(42.dp))
