@@ -50,6 +50,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 technicalSkills = form.technicalSkills.toggleItem(skill)
             )
         }
+        clearSkillsError()
     }
 
     fun toggleSoftSkill(skill: String) {
@@ -58,6 +59,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                 softSkills = form.softSkills.toggleItem(skill)
             )
         }
+        clearSkillsError()
     }
 
     fun updateTargetRole(value: String) {
@@ -296,11 +298,39 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
                form.copy(customSkills = form.customSkills + cleanSkill)
            }
         }
+        clearSkillsError()
     }
 
     fun removeCustomSkill(skill: String) {
         updateForm { form ->
             form.copy(customSkills = form.customSkills.filterNot { it == skill })
+        }
+        clearSkillsError()
+    }
+
+    fun validateSkills(): Boolean {
+        val form = _uiState.value.formState
+        val totalSelectedSkills = form.technicalSkills.size + form.softSkills.size + form.customSkills.size
+        val error = if (totalSelectedSkills < 3){
+            "Please select or add at least 3 skills."
+        }else {
+            null
+        }
+        _uiState.update {
+            it.copy(
+                skillsError = error,
+                errorMessage = error
+            )
+        }
+        return error == null
+    }
+
+    private fun clearSkillsError() {
+        _uiState.update {
+            it.copy(
+                skillsError = null,
+                errorMessage = null
+            )
         }
     }
 }
