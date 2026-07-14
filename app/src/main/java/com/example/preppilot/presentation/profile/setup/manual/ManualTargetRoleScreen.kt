@@ -77,8 +77,8 @@ private fun ManualTargetRoleScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
-            currentStep = 3,
-            totalSteps = 4,
+            currentStep = 4,
+            totalSteps = 5,
             onBackClick = onBackClick
         )
 
