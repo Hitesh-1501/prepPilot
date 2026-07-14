@@ -135,5 +135,6 @@ private val targetRoleOptions = listOf(
     "Data Analyst",
     "Machine Learning Engineer",
     "DevOps Engineer",
-    "QA Engineer"
+    "QA Engineer",
+    "Other"
 )
