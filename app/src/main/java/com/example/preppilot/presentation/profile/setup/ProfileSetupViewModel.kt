@@ -64,6 +64,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
 
     fun updateTargetRole(value: String) {
         updateForm { it.copy(targetRole = value) }
+        clearTargetRoleError()
     }
 
     fun updatePreferredDomain(value: String) {
@@ -333,4 +334,30 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
             )
         }
     }
+
+    fun validTargetRole(): Boolean{
+        val targetRole = _uiState.value.formState.targetRole
+        val error = if (targetRole.isBlank()){
+            "Please select your target role."
+        } else {
+            null
+        }
+        _uiState.update {
+            it.copy(
+                targetRoleError = error,
+                errorMessage = error
+            )
+        }
+        return error == null
+    }
+
+    private fun clearTargetRoleError(){
+        _uiState.update {
+            it.copy(
+                targetRoleError = null,
+                errorMessage = null
+            )
+        }
+    }
+
 }
