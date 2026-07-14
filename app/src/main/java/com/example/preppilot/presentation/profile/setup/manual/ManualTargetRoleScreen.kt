@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.PersonSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,25 +33,23 @@ fun ManualTargetRoleRoute(
     onNextClick: () -> Unit,
     viewModel: ProfileSetupViewModel
 ){
-    var targetRole by remember { mutableStateOf("") }
-    var preferredDomain by remember { mutableStateOf("") }
-    val selectedCompanies = remember { mutableStateListOf<String>() }
+    val uiState by viewModel.uiState.collectAsState()
+    val formState = uiState.formState
 
     ManualTargetRoleScreen(
-        targetRole = targetRole,
-        onTargetRoleChange = {targetRole = it},
-        preferredDomain = preferredDomain,
-        onPreferredDomainChange = {preferredDomain = it},
-        selectedCompanies = selectedCompanies,
-        onCompanyClick = {company ->
-            if (selectedCompanies.contains(company)){
-                selectedCompanies.remove(company)
-            } else {
-                selectedCompanies.add(company)
-            }
-        },
+        targetRole = formState.targetRole,
+        onTargetRoleChange = viewModel::updateTargetRole,
+        targetRoleError = uiState.targetRoleError,
+        preferredDomain = formState.preferredDomain,
+        onPreferredDomainChange = viewModel::updatePreferredDomain,
+        selectedCompanies = formState.preferredCompanies,
+        onCompanyClick = viewModel::togglePreferredCompany,
         onBackClick = onBackClick,
-        onNextClick = onNextClick
+        onNextClick = {
+            if (viewModel.validTargetRole()) {
+                onNextClick()
+            }
+        }
     )
 
 }
@@ -59,6 +58,7 @@ fun ManualTargetRoleRoute(
 private fun ManualTargetRoleScreen(
     targetRole: String,
     onTargetRoleChange: (String) -> Unit,
+    targetRoleError: String?,
     preferredDomain: String,
     onPreferredDomainChange: (String) -> Unit,
     selectedCompanies: List<String>,
@@ -73,7 +73,7 @@ private fun ManualTargetRoleScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 18.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
@@ -82,7 +82,7 @@ private fun ManualTargetRoleScreen(
             onBackClick = onBackClick
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         ManualProfileTitleBlock(
             title = "What's your target role?",
@@ -97,7 +97,9 @@ private fun ManualTargetRoleScreen(
             label = "Target Job Role",
             placeholder = "Select your target role",
             leadingIcon = Icons.Rounded.PersonSearch,
-            options = targetRoleOptions
+            options = targetRoleOptions,
+            isError = targetRoleError != null,
+            supportingText = targetRoleError
         )
 
         ManualProfileTextField(
@@ -133,8 +135,14 @@ private val targetRoleOptions = listOf(
     "Backend Developer",
     "Full Stack Developer",
     "Data Analyst",
+    "Data Scientist",
     "Machine Learning Engineer",
+    "AI Engineer",
     "DevOps Engineer",
+    "Cloud Engineer",
     "QA Engineer",
+    "UI/UX Designer",
+    "Product Manager",
+    "Cybersecurity Analyst",
     "Other"
 )
