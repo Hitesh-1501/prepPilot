@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.TrackChanges
@@ -117,11 +118,7 @@ fun ManualCompanySelectionField(
                         DropdownMenuItem(
                             text = {Text(company.name)},
                             leadingIcon = {
-                                Image(
-                                    painter = painterResource(company.icon),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                               CompanyIcon(company = company)
                             },
                             onClick = {
                                 onCompanyClick(company.name)
@@ -153,11 +150,7 @@ private fun ManualCompanyChip(
             verticalAlignment = Alignment.CenterVertically
         ){
             if (companyInfo != null){
-                Image(
-                    painter = painterResource(companyInfo.icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
+                CompanyIcon(companyInfo)
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
@@ -176,6 +169,27 @@ private fun ManualCompanyChip(
                     .clickable(onClick = onRemove)
             )
         }
+    }
+}
+
+@Composable
+private fun CompanyIcon(
+    company: CompanyOption,
+    modifier: Modifier = Modifier
+){
+    if (company.icon != null) {
+        Image(
+            painter = painterResource(company.icon),
+            contentDescription = null,
+            modifier = modifier.size(18.dp)
+        )
+    } else {
+        Icon(
+            imageVector = Icons.Rounded.Business,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = modifier.size(18.dp)
+        )
     }
 }
 
@@ -215,11 +229,24 @@ fun ManualRoleInfoCard(
 
 private data class CompanyOption(
     val name: String,
-    val icon: Int
+    val icon: Int? = null
 )
 
 private val companyOptions = listOf(
     CompanyOption("Google", R.drawable.ic_google),
     CompanyOption("Amazon", R.drawable.amazon),
-    CompanyOption("Microsoft", R.drawable.microsoft)
+    CompanyOption("Microsoft", R.drawable.microsoft),
+    CompanyOption("Meta"),
+    CompanyOption("Apple"),
+    CompanyOption("Netflix"),
+    CompanyOption("Adobe"),
+    CompanyOption("Flipkart"),
+    CompanyOption("Swiggy"),
+    CompanyOption("Zomato"),
+    CompanyOption("TCS"),
+    CompanyOption("Infosys"),
+    CompanyOption("Wipro"),
+    CompanyOption("Accenture"),
+    CompanyOption("Deloitte"),
+    CompanyOption("Other")
 )
