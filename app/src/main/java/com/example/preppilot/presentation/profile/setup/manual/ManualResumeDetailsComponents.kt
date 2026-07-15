@@ -229,8 +229,8 @@ fun ManualAddProjectExperienceButton(
 
 @Composable
 fun ManualProjectExperienceForm(
-    entryType: String,
-    onEntryTypeChange: (String) -> Unit,
+    entryType: ProjectExperienceType,
+    onEntryTypeChange: (ProjectExperienceType) -> Unit,
     title: String,
     onTitleChange: (String) -> Unit,
     organization: String,
@@ -245,6 +245,7 @@ fun ManualProjectExperienceForm(
     onDescriptionChange: (String) -> Unit,
     achievements: String,
     onAchievementsChange: (String) -> Unit,
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -278,43 +279,42 @@ fun ManualProjectExperienceForm(
             ManualResumeSmallTextField(
                 value = title,
                 onValueChange = onTitleChange,
-                label = if (entryType == "Project") "Project Name" else "Job Title",
-                placeholder = if (entryType == "Project") "PrepPilot AI Interview App" else "Android Developer Intern",
+                label = if (entryType == ProjectExperienceType.Project) "Project Name" else "Job Title",
+                placeholder = if (entryType == ProjectExperienceType.Project) "PrepPilot AI Interview App" else "Android Developer Intern",
                 leadingIcon = Icons.Rounded.Title
             )
 
             ManualResumeSmallTextField(
                 value = organization,
                 onValueChange = onOrganizationChange,
-                label = if (entryType == "Project") "Organization / College" else "Company Name",
-                placeholder = if (entryType == "Project") "Personal / College Project" else "Company name",
+                label = if (entryType == ProjectExperienceType.Project) "Organization / College" else "Company Name",
+                placeholder = if (entryType == ProjectExperienceType.Project) "Personal / College Project" else "Company name",
                 leadingIcon = Icons.Rounded.BusinessCenter
             )
+
 
             ManualResumeSmallTextField(
                 value = roleOrTechStack,
                 onValueChange = onRoleOrTechStackChange,
-                label = if (entryType == "Project") "Tech Stack" else "Role / Responsibilities",
-                placeholder = if (entryType == "Project") "Kotlin, Compose, Firebase, Gemini API" else "software developer",
+                label = if (entryType == ProjectExperienceType.Project) "Tech Stack" else "Role / Responsibilities",
+                placeholder = if (entryType == ProjectExperienceType.Project) "Kotlin, Compose, Firebase, Gemini API" else "Built Android screens and APIs",
                 leadingIcon = Icons.Rounded.Code
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ManualResumeSmallTextField(
+                ManualMonthPickerField(
                     value = startDate,
                     onValueChange = onStartDateChange,
                     label = "Start Date",
-                    placeholder = "Jan 2026",
-                    leadingIcon = Icons.Rounded.Event,
+                    placeholder = "Select month",
                     modifier = Modifier.weight(1f)
                 )
 
-                ManualResumeSmallTextField(
+                ManualMonthPickerField(
                     value = endDate,
                     onValueChange = onEndDateChange,
                     label = "End Date",
                     placeholder = "Present",
-                    leadingIcon = Icons.Rounded.Event,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -334,9 +334,95 @@ fun ManualProjectExperienceForm(
                 placeholder = "Example: improved app performance, completed modules, solved real user problem.",
                 leadingIcon = Icons.Rounded.Check
             )
+            Button(
+                onClick = onAddClick,
+                enabled = title.isNotBlank(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.primary.copy(alpha = if (title.isNotBlank()) 1f else 0.45f),
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = if (title.isNotBlank()) 1f else 0.45f)
+                                )
+                            )
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Add ${if (entryType == ProjectExperienceType.Project) "Project" else "Experience"}",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
     }
 }
+
+@Composable
+fun ManualProjectExperienceListSection(
+    title: String,
+    items: List<ProjectExperienceForm>,
+    onRemoveClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        )
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = items.size.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items.forEach { item ->
+                    ManualProjectExperienceCard(
+                        item = item,
+                        onRemoveClick = { onRemoveClick(item.id) }
+                    )
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun ManualProjectExperienceCard(
