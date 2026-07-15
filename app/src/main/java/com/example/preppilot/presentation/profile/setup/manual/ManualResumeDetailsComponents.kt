@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BusinessCenter
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Delete
@@ -64,9 +65,10 @@ import java.util.Calendar
 
 @Composable
 fun ManualResumeUploadBox(
+    selectedResumeFileName: String?,
     onChooseFileClick: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -75,11 +77,11 @@ fun ManualResumeUploadBox(
             width = 1.dp,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
         )
-    ){
+    ) {
         Column(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
-        ){
+        ) {
             Box(
                 modifier = Modifier
                     .size(68.dp)
@@ -88,15 +90,17 @@ fun ManualResumeUploadBox(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.UploadFile,
+                    imageVector = if (selectedResumeFileName == null) Icons.Rounded.UploadFile else Icons.Rounded.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(34.dp)
                 )
             }
+
             Spacer(modifier = Modifier.height(18.dp))
+
             Text(
-                text = "Drag & drop your resume here",
+                text = selectedResumeFileName ?: "Drag & drop your resume here",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold
@@ -119,7 +123,7 @@ fun ManualResumeUploadBox(
                 contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
             ) {
                 Text(
-                    text = "Choose File",
+                    text = if (selectedResumeFileName == null) "Choose File" else "Change File",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
@@ -132,10 +136,10 @@ fun ManualResumeUploadBox(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
             )
-
         }
     }
 }
+
 
 @Composable
 fun ManualResumeTextArea(
