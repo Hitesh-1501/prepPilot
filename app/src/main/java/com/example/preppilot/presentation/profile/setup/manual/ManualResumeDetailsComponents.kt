@@ -1,5 +1,6 @@
 package com.example.preppilot.presentation.profile.setup.manual
 
+import android.view.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,11 +19,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BusinessCenter
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -55,6 +58,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.presentation.profile.setup.ProjectExperienceForm
+import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
 import java.util.Calendar
 
 @Composable
@@ -333,70 +338,73 @@ fun ManualProjectExperienceForm(
     }
 }
 
-
 @Composable
-fun ManualResumeActionButtons(
-    onSkipClick: () -> Unit,
-    onFinishClick: () -> Unit,
+private fun ManualProjectExperienceCard(
+    item: ProjectExperienceForm,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
+        )
     ) {
-        Button(
-            onClick = onSkipClick,
-            modifier = Modifier
-                .weight(0.8f)
-                .height(58.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
-        ) {
-            Text(
-                text = "Skip",
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Button(
-            onClick = onFinishClick,
-            modifier = Modifier
-                .weight(1.8f)
-                .height(58.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-            contentPadding = PaddingValues(0.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.secondary
-                            )
-                        )
+        Column(
+            modifier = Modifier.padding(14.dp)
+        ){
+            Row(verticalAlignment = Alignment.Top){
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold
                     )
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
+                    if (item.organization.isNotBlank()) {
+                        Text(
+                            text = item.organization,
+                            modifier = Modifier.padding(top = 3.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.Rounded.Delete,
+                    contentDescription = "Remove",
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .size(21.dp)
+                        .clickable(onClick = onRemoveClick)
+                )
+            }
+            if (item.roleOrTechStack.isNotBlank()) {
                 Text(
-                    text = "Finish",
-                    modifier = Modifier.weight(1f),
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
+                    text = item.roleOrTechStack,
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold
                 )
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
+            }
+            if (item.startDate.isNotBlank() || item.endDate.isNotBlank()) {
+                Text(
+                    text = listOf(item.startDate, item.endDate).filter { it.isNotBlank() }.joinToString(" - "),
+                    modifier = Modifier.padding(top = 6.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (item.description.isNotBlank()) {
+                Text(
+                    text = item.description,
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -405,16 +413,63 @@ fun ManualResumeActionButtons(
 
 
 @Composable
+fun ManualResumeNextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(58.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary,
+                            MaterialTheme.colorScheme.secondary
+                        )
+                    )
+                )
+                .padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Spacer(modifier = Modifier.size(24.dp))
+            Text(
+                text = "Next",
+                modifier = Modifier.weight(1f),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun ManualEntryTypeSelector(
-    selectedType: String,
-    onTypeClick: (String) -> Unit,
+    selectedType: ProjectExperienceType,
+    onTypeClick: (ProjectExperienceType) -> Unit,
     modifier: Modifier = Modifier
 ){
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ){
-        listOf("Project","Experience").forEach { type ->
+        ProjectExperienceType.entries.forEach { type ->
             val selected = selectedType == type
             Surface(
                 modifier = Modifier
@@ -436,7 +491,7 @@ private fun ManualEntryTypeSelector(
                 )
             ){
                 Text(
-                    text = type,
+                    text = if (type == ProjectExperienceType.Project) "Project" else "Experience",
                     modifier = Modifier.padding(vertical = 11.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -447,6 +502,7 @@ private fun ManualEntryTypeSelector(
         }
     }
 }
+
 
 @Composable
 private fun ManualMonthPickerField(
