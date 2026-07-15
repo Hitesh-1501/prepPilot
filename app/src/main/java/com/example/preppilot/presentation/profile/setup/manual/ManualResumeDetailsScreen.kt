@@ -106,8 +106,8 @@ private fun ManualResumeDetailsScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
-            currentStep = 4,
-            totalSteps = 4,
+            currentStep = 5,
+            totalSteps = 6,
             onBackClick = onBackClick
         )
         Spacer(modifier = Modifier.height(28.dp))
