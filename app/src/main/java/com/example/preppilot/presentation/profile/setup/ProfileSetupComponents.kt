@@ -164,6 +164,7 @@ fun ProfileSetupTitleBlock(
 fun ProfileResumeUploadCard(
     selectedFileName: String?,
     onChooseFileClick: () -> Unit,
+    onRemoveFileClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -213,17 +214,37 @@ fun ProfileResumeUploadCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
-                onClick = onChooseFileClick,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (selectedFileName == null) "Choose File" else "Change File",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
+                OutlinedButton(
+                    onClick = onChooseFileClick,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = if (selectedFileName == null) "Choose File" else "Change File",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (selectedFileName != null) {
+                    OutlinedButton(
+                        onClick = onRemoveFileClick,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = "Remove",
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
