@@ -12,6 +12,7 @@ data class ProfileSetupFormState(
     val preferredDomain: String = "",
     val preferredCompanies: List<String> = emptyList(),
     val selectedResumeFileName: String? = null,
+    val selectedResumeUri: String? = null,
     val resumeText: String = "",
     val projectExperiences: List<ProjectExperienceForm> = emptyList()
 )
