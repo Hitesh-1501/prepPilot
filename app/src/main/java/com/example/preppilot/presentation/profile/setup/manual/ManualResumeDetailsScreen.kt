@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
+import com.example.preppilot.presentation.profile.setup.ProjectExperienceForm
+import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
 
 @Composable
 fun ManualResumeDetailsRoute(
@@ -70,31 +72,62 @@ fun ManualResumeDetailsRoute(
     )
 }
 @Composable
-private fun ManualResumeDetailsScreen(
+internal fun ManualResumeDetailsScreen(
+    selectedResumeFileName: String?,
     resumeText: String,
     onResumeTextChange: (String) -> Unit,
-    showProjectExperienceForm: Boolean,
-    onAddProjectExperienceClick: () -> Unit,
-    entryType: String,
-    onEntryTypeChange: (String) -> Unit,
-    title: String,
-    onTitleChange: (String) -> Unit,
-    organization: String,
-    onOrganizationChange: (String) -> Unit,
-    roleOrTechStack: String,
-    onRoleOrTechStackChange: (String) -> Unit,
-    startDate: String,
-    onStartDateChange: (String) -> Unit,
-    endDate: String,
-    onEndDateChange: (String) -> Unit,
-    description: String,
-    onDescriptionChange: (String) -> Unit,
-    achievements: String,
-    onAchievementsChange: (String) -> Unit,
+    projectExperiences: List<ProjectExperienceForm>,
+    onAddProjectExperience: (ProjectExperienceForm) -> Unit,
+    onRemoveProjectExperience: (String) -> Unit,
     onBackClick: () -> Unit,
-    onSkipClick: () -> Unit,
-    onFinishClick: () -> Unit
+    onNextClick: () -> Unit
 ){
+    var showProjectExperienceForm by remember { mutableStateOf(false) }
+    var entryType by remember { mutableStateOf(ProjectExperienceType.Project) }
+
+    var title by remember { mutableStateOf("") }
+    var organization by remember { mutableStateOf("") }
+    var roleOrTechStack by remember { mutableStateOf("") }
+    var startDate by remember { mutableStateOf("") }
+    var endDate by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var achievements by remember { mutableStateOf("") }
+
+    fun clearEntryForm(){
+        entryType = ProjectExperienceType.Project
+        title = ""
+        organization = ""
+        roleOrTechStack = ""
+        startDate = ""
+        endDate = ""
+        description = ""
+        achievements = ""
+    }
+
+
+    fun addEntry() {
+        if (title.isBlank()) return
+
+        onAddProjectExperience(
+            ProjectExperienceForm(
+                id = "entry_${System.currentTimeMillis()}",
+                type = entryType,
+                title = title.trim(),
+                organization = organization.trim(),
+                roleOrTechStack = roleOrTechStack.trim(),
+                startDate = startDate,
+                endDate = endDate,
+                description = description.trim(),
+                achievements = achievements.trim()
+            )
+        )
+        clearEntryForm()
+        showProjectExperienceForm = false
+    }
+
+    val projects = projectExperiences.filter { it.type == ProjectExperienceType.Project }
+    val experiences = projectExperiences.filter { it.type == ProjectExperienceType.Experience }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -102,7 +135,7 @@ private fun ManualResumeDetailsScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 18.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ){
         ManualProfileTopBar(
@@ -110,18 +143,19 @@ private fun ManualResumeDetailsScreen(
             totalSteps = 6,
             onBackClick = onBackClick
         )
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         ManualProfileTitleBlock(
             title = "Upload your resume",
-            subtitle = "Upload your resume to help us generate better questions for you"
+            subtitle = "Upload or review your resume details before continuing"
         )
 
         Spacer(modifier = Modifier.height(22.dp))
 
         ManualResumeUploadBox(
+            selectedResumeFileName = selectedResumeFileName,
             onChooseFileClick = {
-                // File picker will be connected in a later data/logic step.
+
             }
         )
 
@@ -140,7 +174,7 @@ private fun ManualResumeDetailsScreen(
 
         ManualAddProjectExperienceButton(
             expanded = showProjectExperienceForm,
-            onClick = onAddProjectExperienceClick
+            onClick = { showProjectExperienceForm = !showProjectExperienceForm }
         )
 
         if (showProjectExperienceForm){
@@ -148,29 +182,48 @@ private fun ManualResumeDetailsScreen(
 
             ManualProjectExperienceForm(
                 entryType = entryType,
-                onEntryTypeChange = onEntryTypeChange,
+                onEntryTypeChange = { entryType = it },
                 title = title,
-                onTitleChange = onTitleChange,
+                onTitleChange = { title = it },
                 organization = organization,
-                onOrganizationChange = onOrganizationChange,
+                onOrganizationChange = { organization = it },
                 roleOrTechStack = roleOrTechStack,
-                onRoleOrTechStackChange = onRoleOrTechStackChange,
+                onRoleOrTechStackChange = { roleOrTechStack = it },
                 startDate = startDate,
-                onStartDateChange = onStartDateChange,
+                onStartDateChange = { startDate = it },
                 endDate = endDate,
-                onEndDateChange = onEndDateChange,
+                onEndDateChange = { endDate = it },
                 description = description,
-                onDescriptionChange = onDescriptionChange,
+                onDescriptionChange = { description = it },
                 achievements = achievements,
-                onAchievementsChange = onAchievementsChange
+                onAchievementsChange = { achievements = it },
+                onAddClick = ::addEntry
+            )
+
+        }
+
+        if (projects.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(18.dp))
+            ManualProjectExperienceListSection(
+                title = "Projects",
+                items = projects,
+                onRemoveClick = onRemoveProjectExperience
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        if (experiences.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(18.dp))
+            ManualProjectExperienceListSection(
+                title = "Experience",
+                items = experiences,
+                onRemoveClick = onRemoveProjectExperience
+            )
+        }
 
-        ManualResumeActionButtons(
-            onSkipClick = onSkipClick,
-            onFinishClick = onFinishClick
+        Spacer(modifier = Modifier.height(28.dp))
+
+        ManualResumeNextButton(
+            onClick = onNextClick
         )
     }
 }
