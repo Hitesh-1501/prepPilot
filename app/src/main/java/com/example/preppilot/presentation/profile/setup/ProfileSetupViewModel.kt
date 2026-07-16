@@ -107,7 +107,8 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         }
     }
     fun analyzeResume(onAnalysisComplete: () -> Unit){
-        val hasResume = _uiState.value.formState.selectedResumeFileName != null
+        val hasResume = _uiState.value.formState.selectedResumeUri != null ||
+                _uiState.value.formState.resumeText.isNotBlank()
 
         if (!hasResume){
             _uiState.update { it.copy(errorMessage = "Please choose a resume file before analyzing.") }
@@ -356,6 +357,40 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
             it.copy(
                 targetRoleError = null,
                 errorMessage = null
+            )
+        }
+    }
+
+    fun onResumeSelected(
+        uri: String,
+        fileName: String
+    ) {
+        updateForm {
+            it.copy(
+                selectedResumeUri = uri,
+                selectedResumeFileName = fileName
+            )
+        }
+
+        _uiState.update {
+            it.copy(
+                errorMessage = null,
+                successMessage = "Resume selected successfully."
+            )
+        }
+    }
+
+    fun clearSelectedResume() {
+        updateForm {
+            it.copy(
+                selectedResumeUri = null,
+                selectedResumeFileName = null
+            )
+        }
+        _uiState.update {
+            it.copy(
+                errorMessage = null,
+                successMessage = null
             )
         }
     }
