@@ -59,7 +59,9 @@ fun ProfileSetupRoute(
     ProfileSetupScreen(
         uiState = uiState,
         onBackClick = onBackClick,
-        onChooseFileClick = viewModel::onChooseFileClick,
+        onChooseFileClick = {
+           resumePickerLauncher.launch(resumeMMimeTypes)
+        },
         onRemoveFileClick = viewModel::clearSelectedResume,
         onEnterManuallyClick = onEnterManuallyClick,
         onAnalyzeResumeClick = {
