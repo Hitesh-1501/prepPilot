@@ -1,4 +1,10 @@
 package com.example.preppilot.presentation.profile.setup
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
@@ -27,12 +34,33 @@ fun ProfileSetupRoute(
     viewModel: ProfileSetupViewModel = hiltViewModel()
 ){
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
+
+
+    val resumePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+
+            viewModel.onResumeSelected(
+                uri = uri.toString(),
+                fileName = context.getDisplayName(uri) ?: "Selected resume"
+            )
+        }
+    }
 
     ProfileSetupScreen(
         uiState = uiState,
         onBackClick = onBackClick,
         onChooseFileClick = viewModel::onChooseFileClick,
+        onRemoveFileClick = viewModel::clearSelectedResume,
         onEnterManuallyClick = onEnterManuallyClick,
         onAnalyzeResumeClick = {
             viewModel.analyzeResume(onAnalysisComplete = onResumeAnalyzed)
@@ -45,6 +73,7 @@ private fun ProfileSetupScreen(
     uiState: ProfileSetupUiState,
     onBackClick: () -> Unit,
     onChooseFileClick: () -> Unit,
+    onRemoveFileClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
     onAnalyzeResumeClick: () -> Unit
 ) {
@@ -78,7 +107,8 @@ private fun ProfileSetupScreen(
 
             ProfileResumeUploadCard(
                 selectedFileName = uiState.formState.selectedResumeFileName,
-                onChooseFileClick = onChooseFileClick
+                onChooseFileClick = onChooseFileClick,
+                onRemoveFileClick = onRemoveFileClick
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -109,6 +139,24 @@ private fun ProfileSetupScreen(
                 progress = uiState.analysisProgress,
                 message = uiState.analysisMessage ?: "Analyzing your resume..."
             )
+        }
+    }
+}
+
+
+private val resumeMMimeTypes = arrayOf(
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+)
+
+private fun Context.getDisplayName(uri: Uri): String? {
+    return contentResolver.query(uri,null,null,null,null)?.use {cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if(cursor.moveToFirst() && nameIndex >= 0){
+            cursor.getString(nameIndex)
+        } else {
+            null
         }
     }
 }
