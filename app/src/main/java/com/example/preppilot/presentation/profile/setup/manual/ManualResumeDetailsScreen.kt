@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceForm
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
@@ -27,49 +29,24 @@ import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
 @Composable
 fun ManualResumeDetailsRoute(
     onBackClick: () -> Unit,
-    onSkipClick: () -> Unit,
-    onFinishClick: () -> Unit,
-    viewModel: ProfileSetupViewModel
+    onNextClick: () -> Unit,
+    viewModel: ProfileSetupViewModel = hiltViewModel()
 ){
-    var resumeText by remember { mutableStateOf("") }
-    var showProjectExperienceForm by remember { mutableStateOf(false) }
-    var entryType by remember { mutableStateOf("Project") }
-    var title by remember { mutableStateOf("") }
-    var organization by remember { mutableStateOf("") }
-    var roleOrTechStack by remember { mutableStateOf("") }
-    var startDate by remember { mutableStateOf("") }
-    var endDate by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var achievements by remember { mutableStateOf("") }
+
+    val uiState by viewModel.uiState.collectAsState()
+    val formState = uiState.formState
 
     ManualResumeDetailsScreen(
-        resumeText = resumeText,
-        onResumeTextChange = {resumeText = it},
-        showProjectExperienceForm = showProjectExperienceForm,
-        onAddProjectExperienceClick = {
-            showProjectExperienceForm = !showProjectExperienceForm
-        },
-        entryType = entryType,
-        onEntryTypeChange = { entryType = it },
-        title = title,
-        onTitleChange = { title = it },
-        organization = organization,
-        onOrganizationChange = { organization = it },
-        roleOrTechStack = roleOrTechStack,
-        onRoleOrTechStackChange = { roleOrTechStack = it },
-        startDate = startDate,
-        onStartDateChange = { startDate = it },
-        endDate = endDate,
-        onEndDateChange = { endDate = it },
-        description = description,
-        onDescriptionChange = { description = it },
-        achievements = achievements,
-        onAchievementsChange = { achievements = it },
+        selectedResumeFileName = formState.selectedResumeFileName,
+        resumeText = formState.resumeText,
+        onResumeTextChange = viewModel::updateResumeText,
+        projectExperiences = formState.projectExperiences,
+        onAddProjectExperience = viewModel::addOrUpdateProjectExperience,
+        onRemoveProjectExperience = viewModel::removeProjectExperience,
         onBackClick = onBackClick,
-        onSkipClick = onSkipClick,
-        onFinishClick = onFinishClick
-
+        onNextClick = onNextClick
     )
+
 }
 @Composable
 internal fun ManualResumeDetailsScreen(
