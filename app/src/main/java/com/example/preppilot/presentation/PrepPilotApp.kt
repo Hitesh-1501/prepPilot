@@ -218,14 +218,7 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onSkipClick = {
-                        navController.navigate(PrepPilotRoute.Dashboard.route) {
-                            popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
-                                inclusive = true
-                            }
-                        }
-                    },
-                    onFinishClick = {
+                    onNextClick = {
                         navController.navigate(PrepPilotRoute.Dashboard.route) {
                             popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
                                 inclusive = true
@@ -235,7 +228,6 @@ private fun PrepPilotNavGraph(
                     viewModel = profileSetupViewModel
                 )
             }
-
         }
     }
 }
