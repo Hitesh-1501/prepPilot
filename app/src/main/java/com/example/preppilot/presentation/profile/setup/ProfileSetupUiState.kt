@@ -5,6 +5,7 @@ data class ProfileSetupUiState(
    val basicInfoValidationErrors: BasicInfoValidationErrors = BasicInfoValidationErrors(),
    val skillsError: String? = null,
    val targetRoleError: String? = null,
+   val resumeDetailsError: String? = null,
    val isAnalyzingResume: Boolean = false,
    val analysisProgress: Float = 0f,
    val analysisMessage: String? = null,
