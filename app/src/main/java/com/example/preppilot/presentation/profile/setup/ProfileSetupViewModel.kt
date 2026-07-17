@@ -81,6 +81,8 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
 
     fun updateResumeText(value: String) {
         updateForm { it.copy(resumeText = value) }
+        clearResumeDetailsError()
+
     }
 
     fun addOrUpdateProjectExperience(projectExperience: ProjectExperienceForm){
@@ -374,6 +376,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
 
         _uiState.update {
             it.copy(
+                resumeDetailsError = null,
                 errorMessage = null,
                 successMessage = "Resume selected successfully."
             )
@@ -389,8 +392,37 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         }
         _uiState.update {
             it.copy(
+                resumeDetailsError = null,
                 errorMessage = null,
                 successMessage = null
+            )
+        }
+    }
+
+    fun validateResumeDetails(): Boolean {
+        val form = _uiState.value.formState
+        val hasResume = form.selectedResumeUri != null || form.resumeText.isNotBlank()
+        val error = if (!hasResume) {
+            "Please upload your resume or paste resume text before continuing."
+        } else {
+            null
+        }
+
+        _uiState.update {
+            it.copy(
+                resumeDetailsError = error,
+                errorMessage = error
+            )
+        }
+
+        return error == null
+    }
+
+    private fun clearResumeDetailsError() {
+        _uiState.update {
+            it.copy(
+                resumeDetailsError = null,
+                errorMessage = null
             )
         }
     }
