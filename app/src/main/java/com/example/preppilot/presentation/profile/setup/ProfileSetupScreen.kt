@@ -34,33 +34,20 @@ fun ProfileSetupRoute(
     viewModel: ProfileSetupViewModel = hiltViewModel()
 ){
     val uiState by viewModel.uiState.collectAsState()
-    val context = LocalContext.current
-
-
-
-    val resumePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            runCatching {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            }
-
+    val resumePickerLauncher = rememberResumePickerLauncher(
+        onResumeSelected = {
             viewModel.onResumeSelected(
-                uri = uri.toString(),
-                fileName = context.getDisplayName(uri) ?: "Selected resume"
+                uri = it.uri,
+                fileName = it.fileName
             )
         }
-    }
+    )
 
     ProfileSetupScreen(
         uiState = uiState,
         onBackClick = onBackClick,
         onChooseFileClick = {
-           resumePickerLauncher.launch(resumeMMimeTypes)
+           resumePickerLauncher.launch(ResumeMimeTypes)
         },
         onRemoveFileClick = viewModel::clearSelectedResume,
         onEnterManuallyClick = onEnterManuallyClick,
@@ -141,24 +128,6 @@ private fun ProfileSetupScreen(
                 progress = uiState.analysisProgress,
                 message = uiState.analysisMessage ?: "Analyzing your resume..."
             )
-        }
-    }
-}
-
-
-private val resumeMMimeTypes = arrayOf(
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-)
-
-private fun Context.getDisplayName(uri: Uri): String? {
-    return contentResolver.query(uri,null,null,null,null)?.use {cursor ->
-        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if(cursor.moveToFirst() && nameIndex >= 0){
-            cursor.getString(nameIndex)
-        } else {
-            null
         }
     }
 }
