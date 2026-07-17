@@ -16,13 +16,6 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
     val uiState: StateFlow<ProfileSetupUiState> = _uiState.asStateFlow()
 
-    fun onChooseFileClick() {
-        updateForm {
-            it.copy(selectedResumeFileName = "resume.pdf")
-        }
-        clearMessages()
-    }
-
     fun updateFullName(value: String) {
         updateForm { it.copy(fullName = value) }
         clearBasicInfoError { it.copy(fullName = null) }
@@ -109,8 +102,7 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         }
     }
     fun analyzeResume(onAnalysisComplete: () -> Unit){
-        val hasResume = _uiState.value.formState.selectedResumeUri != null ||
-                _uiState.value.formState.resumeText.isNotBlank()
+        val hasResume = _uiState.value.formState.selectedResumeUri != null
 
         if (!hasResume){
             _uiState.update { it.copy(errorMessage = "Please choose a resume file before analyzing.") }
