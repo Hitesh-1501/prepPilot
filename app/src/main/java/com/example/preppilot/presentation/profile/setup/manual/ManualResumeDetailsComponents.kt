@@ -67,6 +67,7 @@ import java.util.Calendar
 fun ManualResumeUploadBox(
     selectedResumeFileName: String?,
     onChooseFileClick: () -> Unit,
+    onRemoveFileClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -116,17 +117,37 @@ fun ManualResumeUploadBox(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            OutlinedButton(
-                onClick = onChooseFileClick,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (selectedResumeFileName == null) "Choose File" else "Change File",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
+                OutlinedButton(
+                    onClick = onChooseFileClick,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = if (selectedResumeFileName == null) "Choose File" else "Change File",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (selectedResumeFileName != null) {
+                    OutlinedButton(
+                        onClick = onRemoveFileClick,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = "Remove",
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -145,7 +166,9 @@ fun ManualResumeUploadBox(
 fun ManualResumeTextArea(
     value: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isError: Boolean = false,
+    supportingText: String? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         ManualResumeSectionLabel("Or paste your resume text")
@@ -157,7 +180,7 @@ fun ManualResumeTextArea(
             onValueChange = onValueChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(106.dp),
+                .height(if (supportingText == null) 106.dp else 130.dp),
             placeholder = {
                 Text(
                     text = "Paste your resume content here...",
@@ -166,11 +189,20 @@ fun ManualResumeTextArea(
             },
             shape = RoundedCornerShape(12.dp),
             minLines = 4,
+            isError = isError,
+            supportingText = supportingText?.let {
+                {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
             colors = manualResumeTextFieldColors()
         )
     }
 }
-
 
 @Composable
 fun ManualProjectExperienceHeader(
@@ -820,7 +852,8 @@ private fun manualResumeTextFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
     focusedContainerColor = MaterialTheme.colorScheme.surface,
     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-    cursorColor = MaterialTheme.colorScheme.primary
+    cursorColor = MaterialTheme.colorScheme.primary,
+    errorBorderColor = MaterialTheme.colorScheme.error
 )
 
 
