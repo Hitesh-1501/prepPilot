@@ -25,6 +25,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceForm
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
+import com.example.preppilot.presentation.profile.setup.ResumeMimeTypes
+import com.example.preppilot.presentation.profile.setup.rememberResumePickerLauncher
 
 @Composable
 fun ManualResumeDetailsRoute(
@@ -36,23 +38,44 @@ fun ManualResumeDetailsRoute(
     val uiState by viewModel.uiState.collectAsState()
     val formState = uiState.formState
 
+    val resumePickerLauncher = rememberResumePickerLauncher(
+        onResumeSelected = {
+            viewModel.onResumeSelected(
+                uri = it.uri,
+                fileName = it.fileName
+            )
+        }
+    )
+
     ManualResumeDetailsScreen(
         selectedResumeFileName = formState.selectedResumeFileName,
+        onChooseFileClick = {
+            resumePickerLauncher.launch(ResumeMimeTypes)
+        },
+        onRemoveFileClick = viewModel::clearSelectedResume,
         resumeText = formState.resumeText,
         onResumeTextChange = viewModel::updateResumeText,
+        resumeDetailsError = uiState.resumeDetailsError,
         projectExperiences = formState.projectExperiences,
         onAddProjectExperience = viewModel::addOrUpdateProjectExperience,
         onRemoveProjectExperience = viewModel::removeProjectExperience,
         onBackClick = onBackClick,
-        onNextClick = onNextClick
+        onNextClick = {
+            if (viewModel.validateResumeDetails()) {
+                onNextClick()
+            }
+        }
     )
 
 }
 @Composable
 internal fun ManualResumeDetailsScreen(
     selectedResumeFileName: String?,
+    onChooseFileClick: () -> Unit,
+    onRemoveFileClick: () -> Unit,
     resumeText: String,
     onResumeTextChange: (String) -> Unit,
+    resumeDetailsError: String?,
     projectExperiences: List<ProjectExperienceForm>,
     onAddProjectExperience: (ProjectExperienceForm) -> Unit,
     onRemoveProjectExperience: (String) -> Unit,
@@ -131,16 +154,17 @@ internal fun ManualResumeDetailsScreen(
 
         ManualResumeUploadBox(
             selectedResumeFileName = selectedResumeFileName,
-            onChooseFileClick = {
-
-            }
+            onChooseFileClick = onChooseFileClick,
+            onRemoveFileClick = onRemoveFileClick
         )
 
         Spacer(modifier = Modifier.height(18.dp))
 
         ManualResumeTextArea(
             value = resumeText,
-            onValueChange = onResumeTextChange
+            onValueChange = onResumeTextChange,
+            isError = resumeDetailsError != null,
+            supportingText = resumeDetailsError
         )
 
         Spacer(modifier = Modifier.height(18.dp))
