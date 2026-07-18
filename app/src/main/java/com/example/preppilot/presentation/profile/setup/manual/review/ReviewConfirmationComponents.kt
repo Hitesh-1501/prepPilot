@@ -148,13 +148,6 @@ fun ReviewInfoSection(
                     fontWeight = FontWeight.Bold
                 )
 
-                Text(
-                    text = title,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
-                )
                 TextButton(
                     onClick = onEditClick,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
