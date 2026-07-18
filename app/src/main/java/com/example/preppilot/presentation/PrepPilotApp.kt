@@ -25,6 +25,7 @@ import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.manual.info.ManualBasicInfoRoute
 import com.example.preppilot.presentation.profile.setup.manual.resumeDetails.ManualResumeDetailsRoute
+import com.example.preppilot.presentation.profile.setup.manual.review.ReviewConfirmationRoute
 import com.example.preppilot.presentation.profile.setup.manual.skill.ManualSkillsRoute
 import com.example.preppilot.presentation.profile.setup.manual.target.ManualTargetRoleRoute
 import com.example.preppilot.presentation.session.SessionUiState
@@ -219,6 +220,43 @@ private fun PrepPilotNavGraph(
                         navController.popBackStack()
                     },
                     onNextClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupReviewConfirmation.route)
+                    },
+                    viewModel = profileSetupViewModel
+                )
+            }
+
+            composable(PrepPilotRoute.ProfileSetupReviewConfirmation.route) { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.ProfileSetupGraph.route)
+                }
+                val profileSetupViewModel: ProfileSetupViewModel = hiltViewModel(parentEntry)
+
+                ReviewConfirmationRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onEditBasicInfoClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualBasicInfo.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onEditSkillsClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualSkills.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onEditTargetRoleClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualTargetRole.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onEditResumeDetailsClick = {
+                        navController.navigate(PrepPilotRoute.ProfileSetupManualResumeDetails.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onFinishClick = {
                         navController.navigate(PrepPilotRoute.Dashboard.route) {
                             popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
                                 inclusive = true
