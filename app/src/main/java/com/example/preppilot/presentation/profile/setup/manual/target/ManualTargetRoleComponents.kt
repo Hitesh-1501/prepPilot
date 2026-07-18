@@ -1,6 +1,5 @@
-package com.example.preppilot.presentation.profile.setup.manual
+package com.example.preppilot.presentation.profile.setup.manual.target
 
-import android.view.Surface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

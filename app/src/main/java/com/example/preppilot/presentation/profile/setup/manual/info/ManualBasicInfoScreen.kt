@@ -1,4 +1,4 @@
-package com.example.preppilot.presentation.profile.setup.manual
+package com.example.preppilot.presentation.profile.setup.manual.info
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.preppilot.R
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 

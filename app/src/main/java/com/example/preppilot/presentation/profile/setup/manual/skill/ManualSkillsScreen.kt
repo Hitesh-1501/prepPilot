@@ -1,4 +1,4 @@
-package com.example.preppilot.presentation.profile.setup.manual
+package com.example.preppilot.presentation.profile.setup.manual.skill
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfilePrimaryButton
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfileTitleBlock
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfileTopBar
 
 
 @Composable

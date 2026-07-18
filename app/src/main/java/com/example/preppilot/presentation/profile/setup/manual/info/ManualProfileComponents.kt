@@ -1,5 +1,4 @@
-package com.example.preppilot.presentation.profile.setup.manual
-import android.graphics.Bitmap
+package com.example.preppilot.presentation.profile.setup.manual.info
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding

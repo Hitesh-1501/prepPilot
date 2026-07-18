@@ -1,10 +1,9 @@
-package com.example.preppilot.presentation.profile.setup.manual
+package com.example.preppilot.presentation.profile.setup.manual.resumeDetails
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +25,8 @@ import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceForm
 import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
 import com.example.preppilot.presentation.profile.setup.ResumeMimeTypes
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfileTitleBlock
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfileTopBar
 import com.example.preppilot.presentation.profile.setup.rememberResumePickerLauncher
 
 @Composable

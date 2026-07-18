@@ -1,4 +1,4 @@
-package com.example.preppilot.presentation.profile.setup.manual
+package com.example.preppilot.presentation.profile.setup.manual.skill
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable

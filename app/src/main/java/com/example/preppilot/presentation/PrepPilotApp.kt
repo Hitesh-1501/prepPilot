@@ -23,10 +23,10 @@ import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
-import com.example.preppilot.presentation.profile.setup.manual.ManualBasicInfoRoute
-import com.example.preppilot.presentation.profile.setup.manual.ManualResumeDetailsRoute
-import com.example.preppilot.presentation.profile.setup.manual.ManualSkillsRoute
-import com.example.preppilot.presentation.profile.setup.manual.ManualTargetRoleRoute
+import com.example.preppilot.presentation.profile.setup.manual.info.ManualBasicInfoRoute
+import com.example.preppilot.presentation.profile.setup.manual.resumeDetails.ManualResumeDetailsRoute
+import com.example.preppilot.presentation.profile.setup.manual.skill.ManualSkillsRoute
+import com.example.preppilot.presentation.profile.setup.manual.target.ManualTargetRoleRoute
 import com.example.preppilot.presentation.session.SessionUiState
 import com.example.preppilot.presentation.session.SessionViewModel
 
