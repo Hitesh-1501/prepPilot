@@ -32,9 +32,58 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.preppilot.presentation.profile.setup.ProfileSetupFormState
+import com.example.preppilot.presentation.profile.setup.ProjectExperienceType
 
 
+data class ReviewConfirmationUiState(
+    val fullName: String,
+    val branch: String,
+    val graduationYear: String,
+    val highestQualification: String,
+    val technicalSkills: String,
+    val softSkills: String,
+    val customSkills: String,
+    val targetRole: String,
+    val preferredDomain: String,
+    val preferredCompanies: String,
+    val resumeName: String,
+    val projects: String,
+    val experience: String
+)
 
+object ReviewConfirmationUiMapper{
+    fun from(formState: ProfileSetupFormState): ReviewConfirmationUiState {
+        val projects = formState.projectExperiences
+            .filter { it.type == ProjectExperienceType.Project }
+            .map { it.title.ifBlank { "Untitled Project" } }
+
+        val experiences = formState.projectExperiences
+            .filter { it.type == ProjectExperienceType.Experience }
+            .map { it.title.ifBlank { "Untitled Experience" } }
+
+        return ReviewConfirmationUiState(
+            fullName = formState.fullName.ifBlank { "Arjun Sharma" },
+            branch = formState.branch.ifBlank { "Computer Science Engineering" },
+            graduationYear = formState.graduationYear.ifBlank { "2027" },
+            highestQualification = formState.highestQualification.ifBlank { "B.Tech" },
+            technicalSkills = formState.technicalSkills.readableList("Data Structures, Kotlin, Jetpack Compose"),
+            softSkills = formState.softSkills.readableList("Problem Solving, Communication"),
+            customSkills = formState.customSkills.readableList("Firebase, Gemini API"),
+            targetRole = formState.targetRole.ifBlank { "Android Developer" },
+            preferredDomain = formState.preferredDomain.ifBlank { "Mobile App Development" },
+            preferredCompanies = formState.preferredCompanies.readableList("Google, Microsoft"),
+            resumeName = formState.selectedResumeFileName
+                ?: if (formState.resumeText.isNotBlank()) "Resume text added" else "resume.pdf",
+            projects = projects.readableList("PrepPilot"),
+            experience = experiences.readableList("No experience added")
+        )
+    }
+
+    private fun List<String>.readableList(fallback: String): String {
+        return if(isEmpty()) fallback else joinToString(", ")
+    }
+}
 
 
 @Composable
