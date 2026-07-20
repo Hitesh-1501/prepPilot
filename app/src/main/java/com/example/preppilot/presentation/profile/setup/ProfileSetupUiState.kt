@@ -9,6 +9,8 @@ data class ProfileSetupUiState(
    val isAnalyzingResume: Boolean = false,
    val analysisProgress: Float = 0f,
    val analysisMessage: String? = null,
+   val isSavingProfile: Boolean = false,
+   val isProfileSaved: Boolean = false,
    val errorMessage: String? = null,
    val successMessage: String? = null
 )
