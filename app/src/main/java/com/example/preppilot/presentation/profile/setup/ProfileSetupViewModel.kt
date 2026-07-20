@@ -492,7 +492,6 @@ class ProfileSetupViewModel @Inject constructor(
         }
     }
 
-
     private fun Throwable.toProfileSetupMessage(): String {
         return localizedMessage ?: "Profile setup failed. Please try again."
     }
