@@ -2,6 +2,8 @@ package com.example.preppilot.presentation.profile.setup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.usecase.profile.SaveProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +14,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ProfileSetupViewModel @Inject constructor(): ViewModel() {
+class ProfileSetupViewModel @Inject constructor(
+    private val authRepository: AuthRepository,
+    private val saveProfileUseCase: SaveProfileUseCase
+): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
     val uiState: StateFlow<ProfileSetupUiState> = _uiState.asStateFlow()
 
@@ -419,4 +424,76 @@ class ProfileSetupViewModel @Inject constructor(): ViewModel() {
         }
     }
 
+
+    fun saveProfile() {
+        if(_uiState.value.isSavingProfile) return
+
+        val isValid = validateBasicInfo() && validateSkills() && validTargetRole() && validateResumeDetails()
+
+        if(!isValid) return
+
+        val userId = authRepository.currentUserId
+        if(userId.isNullOrBlank()){
+            _uiState.update {
+                it.copy(
+                    errorMessage = "User session not found. Please login again.",
+                    isSavingProfile = false,
+                    isProfileSaved = false
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isSavingProfile = true,
+                    isProfileSaved = false,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+
+            val profile = _uiState.value.formState.toUserProfile(userId = userId)
+
+            val result = saveProfileUseCase(profile)
+
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isSavingProfile = false,
+                            isProfileSaved = true,
+                            errorMessage = null,
+                            successMessage = "Profile setup completed."
+                        )
+                    }
+                },
+                onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isSavingProfile = false,
+                            isProfileSaved = false,
+                            errorMessage = exception.toProfileSetupMessage(),
+                            successMessage = null
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+
+    fun resetProfileSavedState() {
+        _uiState.update {
+            it.copy(
+                isProfileSaved = false,
+                successMessage = null
+            )
+        }
+    }
+
+
+    private fun Throwable.toProfileSetupMessage(): String {
+        return localizedMessage ?: "Profile setup failed. Please try again."
+    }
 }
