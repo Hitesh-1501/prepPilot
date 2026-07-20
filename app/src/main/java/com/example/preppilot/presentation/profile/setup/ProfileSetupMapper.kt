@@ -29,33 +29,41 @@ fun ProfileSetupFormState.toUserProfile(
         projects = projectExperiences
             .filter { it.type == ProjectExperienceType.Project }
             .map {
-                ProfileProject(
-                    id = it.id,
-                    title = it.title.trim(),
-                    organization = it.organization.trim(),
-                    techStack = it.roleOrTechStack.trim(),
-                    startDate = it.startDate,
-                    endDate = it.endDate,
-                    description = it.description.trim(),
-                    achievements = it.achievements.trim()
-                )
+               it.toProfileProject()
             },
         experiences = projectExperiences
             .filter { it.type == ProjectExperienceType.Experience }
             .map {
-                ProfileExperience(
-                    id = it.id,
-                    jobTitle = it.title.trim(),
-                    companyName = it.organization.trim(),
-                    responsibilities = it.roleOrTechStack.trim(),
-                    startDate = it.startDate,
-                    endDate = it.endDate,
-                    description = it.description.trim(),
-                    achievements = it.achievements.trim()
-                )
+               it.toProfileExperience()
             },
         isProfileCompleted = true,
         createdAt = createdAt,
         updatedAt = updatedAt
+    )
+}
+
+private fun ProjectExperienceForm.toProfileProject(): ProfileProject {
+    return ProfileProject(
+        id = id,
+        title = title,
+        organization = organization,
+        techStack = roleOrTechStack,
+        startDate = startDate,
+        endDate = endDate,
+        description = description,
+        achievements = achievements
+    )
+}
+
+private fun ProjectExperienceForm.toProfileExperience(): ProfileExperience {
+    return ProfileExperience(
+        id = id,
+        jobTitle = title,
+        companyName = organization,
+        responsibilities = roleOrTechStack,
+        startDate = startDate,
+        endDate = endDate,
+        description = description,
+        achievements = achievements
     )
 }
