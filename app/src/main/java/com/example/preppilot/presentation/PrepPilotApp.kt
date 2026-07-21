@@ -256,7 +256,7 @@ private fun PrepPilotNavGraph(
                             launchSingleTop = true
                         }
                     },
-                    onFinishClick = {
+                    onProfileSaved = {
                         navController.navigate(PrepPilotRoute.Dashboard.route) {
                             popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
                                 inclusive = true
