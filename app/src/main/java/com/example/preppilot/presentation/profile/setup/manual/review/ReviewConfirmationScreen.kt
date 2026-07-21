@@ -12,12 +12,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.preppilot.presentation.profile.setup.ProfileSetupErrorMessage
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.manual.info.ManualProfileTopBar
 
@@ -28,19 +30,28 @@ fun ReviewConfirmationRoute(
     onEditSkillsClick: () -> Unit,
     onEditTargetRoleClick: () -> Unit,
     onEditResumeDetailsClick: () -> Unit,
-    onFinishClick: () -> Unit,
+    onProfileSaved: () -> Unit,
     viewModel: ProfileSetupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState.isProfileSaved) {
+        if (uiState.isProfileSaved) {
+            onProfileSaved()
+            viewModel.resetProfileSavedState()
+        }
+    }
 
     ReviewConfirmationScreen(
         state = ReviewConfirmationUiMapper.from(uiState.formState),
         onBackClick = onBackClick,
         onEditBasicInfoClick = onEditBasicInfoClick,
+        isSavingProfile = uiState.isSavingProfile,
+        errorMessage = uiState.errorMessage,
         onEditSkillsClick = onEditSkillsClick,
         onEditTargetRoleClick = onEditTargetRoleClick,
         onEditResumeDetailsClick = onEditResumeDetailsClick,
-        onFinishClick = onFinishClick
+        onFinishClick = viewModel::saveProfile
     )
 }
 
@@ -48,6 +59,8 @@ fun ReviewConfirmationRoute(
 @Composable
 private fun ReviewConfirmationScreen(
     state: ReviewConfirmationUiState,
+    isSavingProfile: Boolean,
+    errorMessage: String?,
     onBackClick: () -> Unit,
     onEditBasicInfoClick: () -> Unit,
     onEditSkillsClick: () -> Unit,
@@ -121,8 +134,16 @@ private fun ReviewConfirmationScreen(
 
         Spacer(modifier = Modifier.height(18.dp))
 
+        if (errorMessage != null) {
+            ProfileSetupErrorMessage(
+                message = errorMessage
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
         ReviewFinishButton(
             text = "Finish",
+            isLoading = isSavingProfile,
             onClick = onFinishClick
         )
     }
