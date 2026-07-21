@@ -15,6 +15,7 @@ fun ProfileSetupFormState.toUserProfile(
         fullName = fullName.trim(),
         branch = branch,
         graduationYear = graduationYear,
+        highestQualification = highestQualification,
         technicalSkills = technicalSkills,
         softSkills = softSkills,
         customSkills = customSkills,
