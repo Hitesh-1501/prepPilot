@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.preppilot.data.repository.FirebaseAuthRepository
 import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val isProfileCompletedUseCase: IsProfileCompletedUseCase
 ): ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
@@ -84,7 +86,7 @@ class AuthViewModel @Inject constructor(
                 it.copy(
                     emailError = emailError,
                     passwordError = passwordError,
-                    isAuthenticated = false
+                    postAuthDestination = null
                 )
             }
             return
@@ -103,19 +105,13 @@ class AuthViewModel @Inject constructor(
             )
             result.fold(
                 onSuccess = {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isAuthenticated = true,
-                            errorMessage = null
-                        )
-                    }
+                    routeAfterAuthentication()
                 },
                 onFailure = {exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isAuthenticated = false,
+                            postAuthDestination = null,
                             errorMessage = exception.toUserMessage()
                         )
                     }
@@ -151,8 +147,7 @@ class AuthViewModel @Inject constructor(
                     passwordError = passwordError,
                     confirmPasswordError = confirmPasswordError,
                     termsError = termsError,
-                    isAuthenticated = false
-                )
+                    postAuthDestination = null                )
             }
             return
         }
@@ -170,19 +165,13 @@ class AuthViewModel @Inject constructor(
             )
             result.fold(
                 onSuccess = {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isAuthenticated = true,
-                            errorMessage = null
-                        )
-                    }
+                    routeAfterAuthentication()
                 },
                 onFailure = {exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isAuthenticated = false,
+                            postAuthDestination = null,
                             errorMessage = exception.toUserMessage()
                         )
                     }
@@ -284,9 +273,43 @@ class AuthViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isLoading = false,
-                isAuthenticated = false,
+                postAuthDestination = null,
                 errorMessage = null
             )
+        }
+    }
+
+    private suspend fun routeAfterAuthentication() {
+        val userId = authRepository.currentUserId
+        if (userId.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    postAuthDestination = null,
+                    errorMessage = "User session not found. Please login again."
+                )
+            }
+            return
+        }
+
+        val destination = isProfileCompletedUseCase(userId)
+            .getOrDefault(false)
+            .toAuthDestination()
+
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                postAuthDestination = destination,
+                errorMessage = null
+            )
+        }
+    }
+
+    private fun Boolean.toAuthDestination(): AuthDestination {
+        return if(this) {
+            AuthDestination.Dashboard
+        } else {
+            AuthDestination.ProfileSetup
         }
     }
 
