@@ -15,7 +15,12 @@ data class AuthUiState(
 
 
     val isLoading: Boolean = false,
-    val isAuthenticated: Boolean = false,
+    val postAuthDestination: AuthDestination? = null,
     val errorMessage: String? = null,
     val successMessage: String? = null
 )
+
+sealed interface AuthDestination {
+    data object Dashboard: AuthDestination
+    data object ProfileSetup: AuthDestination
+}
