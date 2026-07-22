@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.example.preppilot.presentation.auth.AuthDestination
 import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
@@ -46,12 +47,20 @@ fun PrepPilotApp(
                 CircularProgressIndicator()
             }
         }
-        SessionUiState.Authenticated -> {
+        SessionUiState.ProfileCompleted -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Dashboard.route,
                 onLogout = sessionViewModel::logout
             )
         }
+
+        SessionUiState.ProfileIncomplete -> {
+            PrepPilotNavGraph(
+                startDestination = PrepPilotRoute.ProfileSetupGraph.route,
+                onLogout = sessionViewModel::logout
+            )
+        }
+
         SessionUiState.Unauthenticated -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Onboarding.route,
@@ -92,8 +101,8 @@ private fun PrepPilotNavGraph(
 
         composable(PrepPilotRoute.Login.route) {
             LoginRoute(
-                onLoginSuccess = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupGraph.route) {
+                onLoginSuccess = { destination ->
+                    navController.navigate(destination.route) {
                         popUpTo(PrepPilotRoute.Login.route) {
                             inclusive = true
                         }
@@ -106,8 +115,8 @@ private fun PrepPilotNavGraph(
         }
         composable(PrepPilotRoute.Signup.route) {
             SignupRoute(
-                onSignupSuccess = {
-                    navController.navigate(PrepPilotRoute.ProfileSetupGraph.route) {
+                onSignupSuccess = { destination ->
+                    navController.navigate(destination.route) {
                         popUpTo(PrepPilotRoute.Signup.route) {
                             inclusive = true
                         }
@@ -270,22 +279,8 @@ private fun PrepPilotNavGraph(
     }
 }
 
-@Composable
-fun ProfileSetupPlaceholderScreen(
-    title: String,
-    subtitle: String
-) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium
-        )
+private val AuthDestination.route: String
+    get() = when(this) {
+        AuthDestination.Dashboard -> PrepPilotRoute.Dashboard.route
+        AuthDestination.ProfileSetup -> PrepPilotRoute.ProfileSetupGraph.route
     }
-}
