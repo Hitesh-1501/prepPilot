@@ -23,16 +23,16 @@ import com.example.preppilot.R
 
 @Composable
 fun SignupRoute(
-    onSignupSuccess: () -> Unit,
+    onSignupSuccess: (AuthDestination) -> Unit,
     onLoginClick: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(uiState.isAuthenticated) {
-        if (uiState.isAuthenticated) {
+    LaunchedEffect(uiState.postAuthDestination) {
+        uiState.postAuthDestination?.let { destination ->
             viewModel.resetAuthState()
-            onSignupSuccess()
+            onSignupSuccess(destination)
         }
     }
 
