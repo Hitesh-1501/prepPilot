@@ -3,6 +3,7 @@ package com.example.preppilot.presentation.profile.setup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.usecase.profile.GetProfileUseCase
 import com.example.preppilot.domain.usecase.profile.SaveProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
@@ -12,14 +13,54 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class ProfileSetupViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val getProfileUseCase: GetProfileUseCase,
     private val saveProfileUseCase: SaveProfileUseCase
 ): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
     val uiState: StateFlow<ProfileSetupUiState> = _uiState.asStateFlow()
+
+    init {
+        loadSavedProfile()
+    }
+
+    private fun loadSavedProfile() {
+        val userId = authRepository.currentUserId
+
+        if (userId.isNullOrBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingSavedProfile = true, errorMessage = null) }
+
+            getProfileUseCase(userId).fold(
+                onSuccess = { savedProfile ->
+                    _uiState.update { currentState ->
+                        if (savedProfile == null) {
+                            currentState.copy(isLoadingSavedProfile = false)
+                        } else {
+                            currentState.copy(
+                                formState = savedProfile.toProfileSetupFormState(),
+                                savedProfileCreatedAt = savedProfile.createdAt.takeIf { it > 0L },
+                                isLoadingSavedProfile = false
+                            )
+                        }
+                    }
+                },
+                onFailure = { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoadingSavedProfile = false,
+                            errorMessage = exception.toProfileSetupMessage()
+                        )
+                    }
+                }
+            )
+        }
+    }
 
     fun updateFullName(value: String) {
         updateForm { it.copy(fullName = value) }
@@ -124,7 +165,7 @@ class ProfileSetupViewModel @Inject constructor(
                     successMessage = null
                 )
             }
-            delay(550)
+            delay(550.milliseconds)
             _uiState.update {
                 it.copy(
                     analysisProgress = 0.48f,
@@ -132,7 +173,7 @@ class ProfileSetupViewModel @Inject constructor(
                 )
             }
 
-            delay(550)
+            delay(550.milliseconds)
 
             _uiState.update {
                 it.copy(
@@ -140,7 +181,7 @@ class ProfileSetupViewModel @Inject constructor(
                     analysisMessage = "Preparing your profile..."
                 )
             }
-            delay(550)
+            delay(550.milliseconds)
 
             applyExtractedProfileData(fakeExtractProfileData())
 
@@ -453,7 +494,10 @@ class ProfileSetupViewModel @Inject constructor(
                 )
             }
 
-            val profile = _uiState.value.formState.toUserProfile(userId = userId)
+            val profile = _uiState.value.formState.toUserProfile(
+                userId = userId,
+                createdAt = _uiState.value.savedProfileCreatedAt ?: System.currentTimeMillis()
+            )
 
             val result = saveProfileUseCase(profile)
 
