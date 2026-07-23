@@ -24,6 +24,10 @@ class SessionViewModel @Inject constructor(
         checkSession()
     }
 
+    fun refreshSession() {
+        checkSession()
+    }
+
     private fun checkSession() {
         val userId = authRepository.currentUserId
         if(userId.isNullOrBlank()) {
