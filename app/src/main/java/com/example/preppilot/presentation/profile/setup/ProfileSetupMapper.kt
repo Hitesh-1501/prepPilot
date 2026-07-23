@@ -68,3 +68,54 @@ private fun ProjectExperienceForm.toProfileExperience(): ProfileExperience {
         achievements = achievements
     )
 }
+
+fun UserProfile.toProfileSetupFormState(): ProfileSetupFormState {
+    return ProfileSetupFormState(
+        fullName = fullName,
+        branch = branch,
+        graduationYear = graduationYear,
+        highestQualification = highestQualification,
+        technicalSkills = technicalSkills,
+        softSkills = softSkills,
+        customSkills = customSkills,
+        targetRole = targetRole,
+        preferredDomain = preferredDomain,
+        preferredCompanies = preferredCompanies,
+        selectedResumeFileName = resume.fileName,
+        selectedResumeUri = resume.uri,
+        resumeText = resume.text,
+        projectExperiences = projects.map {
+            it.toProjectExperienceForm()
+        } + experiences.map {
+            it.toProjectExperienceForm()
+        }
+    )
+}
+
+private fun ProfileProject.toProjectExperienceForm(): ProjectExperienceForm {
+    return ProjectExperienceForm(
+        id = id,
+        type = ProjectExperienceType.Project,
+        title = title,
+        organization = organization,
+        roleOrTechStack = techStack,
+        startDate = startDate,
+        endDate = endDate,
+        description = description,
+        achievements = achievements
+    )
+}
+
+private fun ProfileExperience.toProjectExperienceForm(): ProjectExperienceForm {
+    return ProjectExperienceForm(
+        id = id,
+        type = ProjectExperienceType.Experience,
+        title = jobTitle,
+        organization = companyName,
+        roleOrTechStack = responsibilities,
+        startDate = startDate,
+        endDate = endDate,
+        description = description,
+        achievements = achievements
+    )
+}
