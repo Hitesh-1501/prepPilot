@@ -27,7 +27,6 @@ class ProfileSetupViewModel @Inject constructor(
     init {
         loadSavedProfile()
     }
-
     private fun loadSavedProfile() {
         val userId = authRepository.currentUserId
 
