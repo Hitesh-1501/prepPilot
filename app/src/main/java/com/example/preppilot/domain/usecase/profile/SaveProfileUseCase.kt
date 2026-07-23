@@ -1,6 +1,6 @@
 package com.example.preppilot.domain.usecase.profile
 
-import com.example.preppilot.domain.model.UserProfile
+import com.example.preppilot.domain.model.user.UserProfile
 import com.example.preppilot.domain.repository.ProfileRepository
 import javax.inject.Inject
 

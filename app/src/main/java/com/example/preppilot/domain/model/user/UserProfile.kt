@@ -1,4 +1,4 @@
-package com.example.preppilot.domain.model
+package com.example.preppilot.domain.model.user
 
 data class UserProfile(
     val userId: String = "",

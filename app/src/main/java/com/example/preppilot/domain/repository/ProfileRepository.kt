@@ -1,6 +1,6 @@
 package com.example.preppilot.domain.repository
 
-import com.example.preppilot.domain.model.UserProfile
+import com.example.preppilot.domain.model.user.UserProfile
 
 interface ProfileRepository {
     suspend fun saveProfile(profile: UserProfile): Result<Unit>

@@ -1,9 +1,9 @@
 package com.example.preppilot.data.repository
 
-import com.example.preppilot.domain.model.ProfileExperience
-import com.example.preppilot.domain.model.ProfileProject
-import com.example.preppilot.domain.model.ResumeInfo
-import com.example.preppilot.domain.model.UserProfile
+import com.example.preppilot.domain.model.user.ProfileExperience
+import com.example.preppilot.domain.model.user.ProfileProject
+import com.example.preppilot.domain.model.user.ResumeInfo
+import com.example.preppilot.domain.model.user.UserProfile
 import com.example.preppilot.domain.repository.ProfileRepository
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
