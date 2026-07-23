@@ -48,21 +48,25 @@ fun PrepPilotApp(
         SessionUiState.ProfileCompleted -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Dashboard.route,
-                onLogout = sessionViewModel::logout
+                onLogout = sessionViewModel::logout,
+                onProfileSaved = sessionViewModel::refreshSession
+
             )
         }
 
         SessionUiState.ProfileIncomplete -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.ProfileSetupGraph.route,
-                onLogout = sessionViewModel::logout
+                onLogout = sessionViewModel::logout,
+                onProfileSaved = sessionViewModel::refreshSession
             )
         }
 
         SessionUiState.Unauthenticated -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Onboarding.route,
-                onLogout = sessionViewModel::logout
+                onLogout = sessionViewModel::logout,
+                onProfileSaved = sessionViewModel::refreshSession
             )
         }
     }
@@ -71,7 +75,8 @@ fun PrepPilotApp(
 @Composable
 private fun PrepPilotNavGraph(
     startDestination: String,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onProfileSaved: () -> Unit
 ) {
     val navController = rememberNavController()
     NavHost(
@@ -264,6 +269,7 @@ private fun PrepPilotNavGraph(
                         }
                     },
                     onProfileSaved = {
+                        onProfileSaved()
                         navController.navigate(PrepPilotRoute.Dashboard.route) {
                             popUpTo(PrepPilotRoute.ProfileSetupGraph.route) {
                                 inclusive = true
