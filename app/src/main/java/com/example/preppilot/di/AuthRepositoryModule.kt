@@ -1,7 +1,7 @@
 package com.example.preppilot.di
 
 import com.example.preppilot.data.repository.FirebaseAuthRepository
-import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.repository.auth.AuthRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

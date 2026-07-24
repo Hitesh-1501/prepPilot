@@ -4,7 +4,7 @@ import com.example.preppilot.domain.model.user.ProfileExperience
 import com.example.preppilot.domain.model.user.ProfileProject
 import com.example.preppilot.domain.model.user.ResumeInfo
 import com.example.preppilot.domain.model.user.UserProfile
-import com.example.preppilot.domain.repository.ProfileRepository
+import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await

@@ -1,6 +1,6 @@
 package com.example.preppilot.data.repository
 
-import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject

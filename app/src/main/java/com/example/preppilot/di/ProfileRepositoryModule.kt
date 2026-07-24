@@ -1,7 +1,7 @@
 package com.example.preppilot.di
 
 import com.example.preppilot.data.repository.FirebaseProfileRepository
-import com.example.preppilot.domain.repository.ProfileRepository
+import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

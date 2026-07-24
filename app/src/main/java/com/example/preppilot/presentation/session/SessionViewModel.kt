@@ -2,7 +2,7 @@ package com.example.preppilot.presentation.session
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,6 +1,6 @@
 package com.example.preppilot.domain.usecase.profile
 
-import com.example.preppilot.domain.repository.ProfileRepository
+import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import javax.inject.Inject
 
 class IsProfileCompletedUseCase @Inject constructor(

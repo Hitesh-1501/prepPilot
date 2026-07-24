@@ -3,7 +3,7 @@ package com.example.preppilot.presentation.auth
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel

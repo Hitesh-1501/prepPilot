@@ -2,7 +2,7 @@ package com.example.preppilot.presentation.profile.setup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.preppilot.domain.repository.AuthRepository
+import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.example.preppilot.domain.usecase.profile.GetProfileUseCase
 import com.example.preppilot.domain.usecase.profile.SaveProfileUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
