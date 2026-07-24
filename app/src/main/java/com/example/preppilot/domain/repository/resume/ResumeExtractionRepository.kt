@@ -1,4 +1,7 @@
 package com.example.preppilot.domain.repository.resume
 
-class ResumeExtractionRepository {
+import com.example.preppilot.domain.model.resume.ResumeExtraction
+
+interface ResumeExtractionRepository {
+    suspend fun extractResume(resumeText: String): Result<ResumeExtraction>
 }
