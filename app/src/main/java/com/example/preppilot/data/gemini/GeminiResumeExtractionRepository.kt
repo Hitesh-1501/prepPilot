@@ -4,7 +4,9 @@ import com.example.preppilot.domain.model.resume.ResumeExtraction
 import com.example.preppilot.domain.model.user.ProfileExperience
 import com.example.preppilot.domain.model.user.ProfileProject
 import com.example.preppilot.domain.repository.resume.ResumeExtractionRepository
+import com.example.preppilot.domain.repository.resume.ResumeFilePayload
 import com.google.firebase.ai.GenerativeModel
+import com.google.firebase.ai.type.content
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
@@ -15,6 +17,17 @@ class GeminiResumeExtractionRepository @Inject constructor(
     override suspend fun extractResume(resumeText: String): Result<ResumeExtraction> = runCatching {
         val response = generativeModel.generateContent(
             GeminiResumeExtractionPrompt.build(resumeText)
+        )
+        val responseText = response.text.orEmpty()
+        parseExtraction(responseText)
+    }
+
+    override suspend fun extractResume(filePayload: ResumeFilePayload): Result<ResumeExtraction> = runCatching {
+        val response = generativeModel.generateContent(
+            content {
+                inlineData(filePayload.bytes, filePayload.mimeType)
+                text(GeminiResumeExtractionPrompt.buildForFile(filePayload.fileName))
+            }
         )
         val responseText = response.text.orEmpty()
         parseExtraction(responseText)
