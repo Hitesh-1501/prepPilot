@@ -2,9 +2,12 @@ package com.example.preppilot.presentation.profile.setup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.preppilot.domain.model.resume.ResumeExtraction
 import com.example.preppilot.domain.repository.auth.AuthRepository
+import com.example.preppilot.domain.repository.resume.ResumeFilePayload
 import com.example.preppilot.domain.usecase.profile.GetProfileUseCase
 import com.example.preppilot.domain.usecase.profile.SaveProfileUseCase
+import com.example.preppilot.domain.usecase.resume.ExtractResumeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +22,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class ProfileSetupViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val getProfileUseCase: GetProfileUseCase,
-    private val saveProfileUseCase: SaveProfileUseCase
+    private val saveProfileUseCase: SaveProfileUseCase,
+    private val extractResumeUseCase: ExtractResumeUseCase
 ): ViewModel() {
     private val _uiState = MutableStateFlow(ProfileSetupUiState())
     val uiState: StateFlow<ProfileSetupUiState> = _uiState.asStateFlow()
@@ -146,54 +150,59 @@ class ProfileSetupViewModel @Inject constructor(
             )
         }
     }
-    fun analyzeResume(onAnalysisComplete: () -> Unit){
-        val hasResume = _uiState.value.formState.selectedResumeUri != null
-
-        if (!hasResume){
-            _uiState.update { it.copy(errorMessage = "Please choose a resume file before analyzing.") }
-            return
-        }
+    fun analyzeResume(
+        resumeFilePayload: ResumeFilePayload,
+        onAnalysisComplete: () -> Unit
+    ){
+        if (_uiState.value.isAnalyzingResume) return
 
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isAnalyzingResume = true,
                     analysisProgress = 0.20f,
-                    analysisMessage = "Extracting resume text...",
+                    analysisMessage = "PrepPilot is reading your resume...",
                     errorMessage = null,
                     successMessage = null
                 )
             }
-            delay(550.milliseconds)
             _uiState.update {
                 it.copy(
-                    analysisProgress = 0.48f,
-                    analysisMessage = "Finding skills and experience..."
+                    analysisProgress = 0.52f,
+                    analysisMessage = "Gemini is extracting your profile details..."
                 )
             }
-
-            delay(550.milliseconds)
-
-            _uiState.update {
-                it.copy(
-                    analysisProgress = 0.76f,
-                    analysisMessage = "Preparing your profile..."
-                )
-            }
-            delay(550.milliseconds)
-
-            applyExtractedProfileData(fakeExtractProfileData())
-
-            _uiState.update {
-                it.copy(
-                    isAnalyzingResume = false,
-                    analysisProgress = 1f,
-                    analysisMessage = null,
-                    successMessage = "Resume analyzed. Review and edit your profile details."
-                )
-            }
-            onAnalysisComplete()
-
+            extractResumeUseCase(resumeFilePayload).fold(
+                onSuccess = { extraction ->
+                    _uiState.update {
+                        it.copy(
+                            analysisProgress = 0.82f,
+                            analysisMessage = "PrepPilot is pre-filling your manual screens..."
+                        )
+                    }
+                    applyExtractedProfileData(extraction.toProfileSetupFormState())
+                    _uiState.update {
+                        it.copy(
+                            isAnalyzingResume = false,
+                            analysisProgress = 1f,
+                            analysisMessage = null,
+                            successMessage = "Resume analyzed. Review and save your profile details."
+                        )
+                    }
+                    onAnalysisComplete()
+                },
+                onFailure = { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isAnalyzingResume = false,
+                            analysisProgress = 0f,
+                            analysisMessage = null,
+                            errorMessage = exception.toProfileSetupMessage(),
+                            successMessage = null
+                        )
+                    }
+                }
+            )
         }
     }
 
@@ -240,46 +249,43 @@ class ProfileSetupViewModel @Inject constructor(
         }
     }
 
-    private fun fakeExtractProfileData(): ProfileSetupFormState {
+    private fun ResumeExtraction.toProfileSetupFormState(): ProfileSetupFormState {
         return ProfileSetupFormState(
-            fullName = "Arjun Sharma",
-            branch = "Computer Science Engineering",
-            graduationYear = "2027",
-            highestQualification = "B.Tech",
-            technicalSkills = listOf(
-                "Data Structures",
-                "Algorithms",
-                "System Design",
-                "OOPS",
-                "Android",
-                "Jetpack Compose"
-            ),
-            softSkills = listOf(
-                "Problem Solving",
-                "Communication"
-            ),
-            customSkills = listOf(
-                "Kotlin",
-                "Firebase",
-                "Git"
-            ),
-            targetRole = "Android Developer",
-            preferredDomain = "Mobile App Development",
-            preferredCompanies = listOf("Google", "Microsoft"),
-            resumeText = "Experienced Android learner building PrepPilot, an AI-powered interview preparation app using Kotlin, Jetpack Compose, Firebase, and Gemini API.",
-            projectExperiences = listOf(
+            fullName = fullName,
+            branch = branch,
+            graduationYear = graduationYear,
+            highestQualification = highestQualification,
+            technicalSkills = technicalSkills,
+            softSkills = softSkills,
+            targetRole = targetRole,
+            preferredDomain = preferredDomain,
+            preferredCompanies = preferredCompanies,
+            resumeText = rawSummary,
+            projectExperiences = projects.mapIndexed { index, project ->
                 ProjectExperienceForm(
-                    id = "project_preppilot",
+                    id = project.id.ifBlank { "gemini_project_$index" },
                     type = ProjectExperienceType.Project,
-                    title = "PrepPilot",
-                    organization = "Personal Project",
-                    roleOrTechStack = "Kotlin, Jetpack Compose, Firebase, Gemini API",
-                    startDate = "Jun 2026",
-                    endDate = "Present",
-                    description = "AI interview preparation app with mock interviews, profile setup, resume analysis, and personalized feedback.",
-                    achievements = "Designed multi-step onboarding, authentication, and profile setup UI with clean architecture."
+                    title = project.title,
+                    organization = project.organization,
+                    roleOrTechStack = project.techStack,
+                    startDate = project.startDate,
+                    endDate = project.endDate,
+                    description = project.description,
+                    achievements = project.achievements
                 )
-            )
+            } + experiences.mapIndexed { index, experience ->
+                ProjectExperienceForm(
+                    id = experience.id.ifBlank { "gemini_experience_$index" },
+                    type = ProjectExperienceType.Experience,
+                    title = experience.jobTitle,
+                    organization = experience.companyName,
+                    roleOrTechStack = experience.responsibilities,
+                    startDate = experience.startDate,
+                    endDate = experience.endDate,
+                    description = experience.description,
+                    achievements = experience.achievements
+                )
+            }
         )
     }
 
@@ -417,6 +423,12 @@ class ProfileSetupViewModel @Inject constructor(
                 errorMessage = null,
                 successMessage = "Resume selected successfully."
             )
+        }
+    }
+
+    fun showResumeSelectionError(){
+        _uiState.update {
+            it.copy(errorMessage = "Please choose a readable resume file before analyzing.")
         }
     }
 
