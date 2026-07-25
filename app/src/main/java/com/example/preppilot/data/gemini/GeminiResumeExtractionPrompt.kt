@@ -2,6 +2,23 @@ package com.example.preppilot.data.gemini
 
 object GeminiResumeExtractionPrompt {
     fun build(resumeText: String): String = """
+        
+        ${baseInstructions()}
+
+        Resume text:
+        ${resumeText.take(MAX_RESUME_TEXT_LENGTH)}
+        """.trimIndent()
+
+    fun buildForFile(fileName: String): String = """
+        ${baseInstructions()}
+
+        Resume file name: $fileName
+        Read the attached resume file and extract the candidate profile information from it.
+        """.trimIndent()
+
+
+    private fun baseInstructions(): String = """
+
         You are PrepPilot's resume parser. Extract candidate profile information from the resume text.
 
         Return only valid JSON. Do not include markdown, comments, explanations, or code fences.
@@ -43,10 +60,7 @@ object GeminiResumeExtractionPrompt {
           ],
           "rawSummary": ""
         }
-
-        Resume text:
-        ${resumeText.take(MAX_RESUME_TEXT_LENGTH)}
-    """.trimIndent()
+        """.trimIndent()
 
     private const val MAX_RESUME_TEXT_LENGTH = 30_000
 }
