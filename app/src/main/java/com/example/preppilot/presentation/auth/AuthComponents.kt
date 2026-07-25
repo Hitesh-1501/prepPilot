@@ -152,6 +152,7 @@ fun AuthLabeledTextField(
     label: String,
     placeholder: String,
     @DrawableRes leadingIcon: Int,
+    modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: @Composable (() -> Unit)? = null,
@@ -174,7 +175,7 @@ fun AuthLabeledTextField(
             value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
             placeholder = { Text(placeholder, color = Color.LightGray) },
             leadingIcon = {
                 Icon(
