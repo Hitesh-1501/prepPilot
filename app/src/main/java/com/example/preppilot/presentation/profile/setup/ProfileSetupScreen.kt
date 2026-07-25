@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.preppilot.domain.repository.resume.ResumeExtractionRepository
+import com.example.preppilot.domain.repository.resume.ResumeFilePayload
+import androidx.core.net.toUri
 
 @Composable
 fun ProfileSetupRoute(
@@ -34,6 +37,7 @@ fun ProfileSetupRoute(
     viewModel: ProfileSetupViewModel = hiltViewModel()
 ){
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     val resumePickerLauncher = rememberResumePickerLauncher(
         onResumeSelected = {
             viewModel.onResumeSelected(
@@ -52,7 +56,15 @@ fun ProfileSetupRoute(
         onRemoveFileClick = viewModel::clearSelectedResume,
         onEnterManuallyClick = onEnterManuallyClick,
         onAnalyzeResumeClick = {
-            viewModel.analyzeResume(onAnalysisComplete = onResumeAnalyzed)
+           val payload = uiState.formState.toResumeFilePayload(context = context)
+            if (payload == null) {
+                viewModel.showResumeSelectionError()
+            } else {
+                viewModel.analyzeResume(
+                    resumeFilePayload = payload,
+                    onAnalysisComplete = onResumeAnalyzed
+                )
+            }
         }
     )
 }
@@ -130,4 +142,20 @@ private fun ProfileSetupScreen(
             )
         }
     }
+}
+
+private fun ProfileSetupFormState.toResumeFilePayload(context: Context): ResumeFilePayload? {
+    val resumeUri = selectedResumeUri ?: return null
+    val uri = resumeUri.toUri()
+
+    return runCatching {
+        val mimeType = context.contentResolver.getType(uri) ?: return null
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+
+        ResumeFilePayload(
+            fileName = selectedResumeFileName ?: "Selected resume",
+            mimeType = mimeType,
+            bytes = bytes
+        )
+    }.getOrNull()
 }
