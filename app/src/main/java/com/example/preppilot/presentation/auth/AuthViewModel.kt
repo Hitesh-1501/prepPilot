@@ -99,7 +99,7 @@ class AuthViewModel @Inject constructor(
             }
 
             val result = authRepository.loginWithEmailAndPassword(
-                email = state.email,
+                email = state.email.trim(),
                 password = state.password
             )
             result.fold(
@@ -159,7 +159,7 @@ class AuthViewModel @Inject constructor(
             }
 
             val result = authRepository.signupWithEmailAndPassword(
-                email = state.email,
+                email = state.email.trim(),
                 password = state.password
             )
             result.fold(
@@ -203,7 +203,7 @@ class AuthViewModel @Inject constructor(
             }
 
             val result = authRepository.sendPasswordResetEmail(
-                email = state.email
+                email = state.email.trim()
             )
 
             result.fold(
