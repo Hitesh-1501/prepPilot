@@ -207,24 +207,40 @@ class ProfileSetupViewModel @Inject constructor(
     }
 
 
-    private fun applyExtractedProfileData(formState: ProfileSetupFormState){
+    private fun applyExtractedProfileData(extracted: ProfileSetupFormState) {
         _uiState.update { currentState ->
+            val currentForm = currentState.formState
             currentState.copy(
-                formState = currentState.formState.copy(
-                    fullName = formState.fullName,
-                    branch = formState.branch,
-                    graduationYear = formState.graduationYear,
-                    highestQualification = formState.highestQualification,
-                    technicalSkills = formState.technicalSkills,
-                    softSkills = formState.softSkills,
-                    targetRole = formState.targetRole,
-                    preferredDomain = formState.preferredDomain,
-                    preferredCompanies = formState.preferredCompanies,
-                    resumeText = formState.resumeText,
-                    projectExperiences = formState.projectExperiences
+                formState = currentForm.copy(
+                    fullName = extracted.fullName.ifBlank { currentForm.fullName },
+                    branch = extracted.branch.ifBlank { currentForm.branch },
+                    graduationYear = extracted.graduationYear.ifBlank { currentForm.graduationYear },
+                    highestQualification = extracted.highestQualification.ifBlank { currentForm.highestQualification },
+                    technicalSkills = (currentForm.technicalSkills + extracted.technicalSkills).distinct(),
+                    softSkills = (currentForm.softSkills + extracted.softSkills).distinct(),
+                    targetRole = extracted.targetRole.ifBlank { currentForm.targetRole },
+                    preferredDomain = extracted.preferredDomain.ifBlank { currentForm.preferredDomain },
+                    preferredCompanies = (currentForm.preferredCompanies + extracted.preferredCompanies).distinct(),
+                    resumeText = extracted.resumeText.ifBlank { currentForm.resumeText },
+                    projectExperiences = mergeProjectExperiences(
+                        current = currentForm.projectExperiences,
+                        new = extracted.projectExperiences
+                    )
                 )
             )
         }
+    }
+
+    private fun mergeProjectExperiences(
+        current: List<ProjectExperienceForm>,
+        new: List<ProjectExperienceForm>
+    ): List<ProjectExperienceForm> {
+        // Simple merge: Avoid duplicates based on Title + Organization
+        val currentKeys = current.map { "${it.title.lowercase()}|${it.organization.lowercase()}" }.toSet()
+        val filteredNew = new.filter {
+            "${it.title.lowercase()}|${it.organization.lowercase()}" !in currentKeys
+        }
+        return current + filteredNew
     }
 
 
