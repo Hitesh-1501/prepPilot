@@ -17,18 +17,27 @@ class SessionViewModel @Inject constructor(
     private val isProfileCompletedUseCase: IsProfileCompletedUseCase
 ): ViewModel() {
 
-    private val _uiState = MutableStateFlow<SessionUiState>(SessionUiState.Unauthenticated)
+    private val _uiState = MutableStateFlow<SessionUiState>(
+        if (authRepository.isUserLoggedIn()) SessionUiState.Loading else SessionUiState.Unauthenticated
+    )
     val uiState: StateFlow<SessionUiState> = _uiState.asStateFlow()
 
     init {
-        checkSession()
+        if (_uiState.value == SessionUiState.Loading) {
+            checkProfileCompletion()
+        }
     }
 
     fun refreshSession() {
-        checkSession()
+        val isLoggedIn = authRepository.isUserLoggedIn()
+        if (isLoggedIn) {
+            checkProfileCompletion()
+        } else {
+            _uiState.value = SessionUiState.Unauthenticated
+        }
     }
 
-    private fun checkSession() {
+    private fun checkProfileCompletion() {
         val userId = authRepository.currentUserId
         if(userId.isNullOrBlank()) {
             _uiState.value = SessionUiState.Unauthenticated
