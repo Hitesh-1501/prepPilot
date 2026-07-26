@@ -17,7 +17,7 @@ class SessionViewModel @Inject constructor(
     private val isProfileCompletedUseCase: IsProfileCompletedUseCase
 ): ViewModel() {
 
-    private val _uiState = MutableStateFlow<SessionUiState>(SessionUiState.Loading)
+    private val _uiState = MutableStateFlow<SessionUiState>(SessionUiState.Unauthenticated)
     val uiState: StateFlow<SessionUiState> = _uiState.asStateFlow()
 
     init {
