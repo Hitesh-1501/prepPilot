@@ -51,10 +51,14 @@ fun ProfileSetupRoute(
         uiState = uiState,
         onBackClick = onBackClick,
         onChooseFileClick = {
+           viewModel.resetProfileSavedState()
            resumePickerLauncher.launch(ResumeMimeTypes)
         },
         onRemoveFileClick = viewModel::clearSelectedResume,
-        onEnterManuallyClick = onEnterManuallyClick,
+        onEnterManuallyClick = {
+            viewModel.resetProfileSavedState()
+            onEnterManuallyClick()
+        },
         onAnalyzeResumeClick = {
            val payload = uiState.formState.toResumeFilePayload(context = context)
             if (payload == null) {
