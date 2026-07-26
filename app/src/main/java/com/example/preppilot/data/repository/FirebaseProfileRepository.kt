@@ -120,25 +120,29 @@ class FirebaseProfileRepository @Inject constructor(
     private fun DocumentSnapshot.toUserProfileOrNull(): UserProfile? {
         if (!exists()) return null
 
-        return UserProfile(
-            userId = getString("userId").orEmpty(),
-            fullName = getString("fullName").orEmpty(),
-            branch = getString("branch").orEmpty(),
-            graduationYear = getString("graduationYear").orEmpty(),
-            highestQualification = getString("highestQualification").orEmpty(),
-            technicalSkills = getStringList("technicalSkills"),
-            softSkills = getStringList("softSkills"),
-            customSkills = getStringList("customSkills"),
-            targetRole = getString("targetRole").orEmpty(),
-            preferredDomain = getString("preferredDomain").orEmpty(),
-            preferredCompanies = getStringList("preferredCompanies"),
-            resume = getResumeInfo(),
-            projects = getProjects(),
-            experiences = getExperiences(),
-            isProfileCompleted = getBoolean(IS_PROFILE_COMPLETED_FIELD) == true,
-            createdAt = getLong("createdAt") ?: 0L,
-            updatedAt = getLong("updatedAt") ?: 0L
-        )
+        return try {
+            UserProfile(
+                userId = getString("userId") ?: id,
+                fullName = getString("fullName").orEmpty(),
+                branch = getString("branch").orEmpty(),
+                graduationYear = getString("graduationYear").orEmpty(),
+                highestQualification = getString("highestQualification").orEmpty(),
+                technicalSkills = getStringList("technicalSkills"),
+                softSkills = getStringList("softSkills"),
+                customSkills = getStringList("customSkills"),
+                targetRole = getString("targetRole").orEmpty(),
+                preferredDomain = getString("preferredDomain").orEmpty(),
+                preferredCompanies = getStringList("preferredCompanies"),
+                resume = getResumeInfo(),
+                projects = getProjects(),
+                experiences = getExperiences(),
+                isProfileCompleted = getBoolean(IS_PROFILE_COMPLETED_FIELD) ?: false,
+                createdAt = getLong("createdAt") ?: 0L,
+                updatedAt = getLong("updatedAt") ?: 0L
+            )
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun DocumentSnapshot.getResumeInfo(): ResumeInfo {
