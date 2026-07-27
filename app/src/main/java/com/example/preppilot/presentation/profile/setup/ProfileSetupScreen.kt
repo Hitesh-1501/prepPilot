@@ -1,10 +1,5 @@
 package com.example.preppilot.presentation.profile.setup
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.OpenableColumns
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.preppilot.domain.repository.resume.ResumeExtractionRepository
 import com.example.preppilot.domain.repository.resume.ResumeFilePayload
 import androidx.core.net.toUri
 

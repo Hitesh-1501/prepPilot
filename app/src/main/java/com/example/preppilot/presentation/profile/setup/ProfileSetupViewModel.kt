@@ -9,14 +9,12 @@ import com.example.preppilot.domain.usecase.profile.GetProfileUseCase
 import com.example.preppilot.domain.usecase.profile.SaveProfileUseCase
 import com.example.preppilot.domain.usecase.resume.ExtractResumeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class ProfileSetupViewModel @Inject constructor(
