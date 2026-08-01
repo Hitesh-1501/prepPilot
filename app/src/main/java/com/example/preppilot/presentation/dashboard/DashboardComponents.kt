@@ -1,6 +1,7 @@
 package com.example.preppilot.presentation.dashboard
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +34,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,7 +50,187 @@ import com.example.preppilot.presentation.theme.PrepPilotSuccess
 import com.example.preppilot.presentation.theme.PrepPilotWarning
 
 
+@Composable
+private fun DashboardProgressItem(
+    value: String,
+    label: String,
+    accentColor: Color
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            modifier = Modifier.size(44.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = accentColor.copy(alpha = 0.12f)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.BarChart,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(23.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
 
+@Composable
+private fun DashboardTipRow(
+    tip: DashboardTipUi
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        DashboardIconTile(
+            icon = tip.icon,
+            accentColor = tip.accentColor,
+            modifier = Modifier.size(52.dp)
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = tip.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = tip.subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+
+@Composable
+private fun DashboardLineChart(
+    points: List<DashboardProgressPointUi>,
+    modifier: Modifier = Modifier
+) {
+    val chartPoints = if (points.isEmpty()) {
+        listOf(
+            DashboardProgressPointUi("Mon", 20),
+            DashboardProgressPointUi("Tue", 32),
+            DashboardProgressPointUi("Wed", 28),
+            DashboardProgressPointUi("Thu", 58),
+            DashboardProgressPointUi("Fri", 50),
+            DashboardProgressPointUi("Sat", 76),
+            DashboardProgressPointUi("Sun", 68)
+        )
+    }else {
+        points
+    }
+
+    Column(modifier = modifier) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            val horizontalStep = size.width / (chartPoints.lastIndex.coerceAtLeast(1))
+            val normalizedPoints = chartPoints.mapIndexed { index, point ->
+                Offset(
+                    x = index * horizontalStep,
+                    y = size.height - (point.score.coerceIn(0, 100) / 100f * size.height)
+                )
+            }
+
+            val path = Path().apply {
+                normalizedPoints.forEachIndexed { index, offset ->
+                    if (index == 0) moveTo(offset.x, offset.y) else lineTo(offset.x, offset.y)
+                }
+            }
+            drawPath(
+                path = path,
+                color = Color(0xFF6B4EFF),
+                style = Stroke(width = 5f, cap = StrokeCap.Round)
+            )
+
+            normalizedPoints.forEach { offset ->
+                drawCircle(
+                    color = Color(0xFF6B4EFF),
+                    radius = 7f,
+                    center = offset
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            chartPoints.forEach { point ->
+                Text(
+                    text = point.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun DashboardSkillScoreRow(skill: DashboardSkillScoreUi) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = skill.skillName,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Medium
+        )
+        Box(
+            modifier = Modifier
+                .weight(1.2f)
+                .height(6.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                    shape = CircleShape
+                )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(skill.score.coerceIn(0, 100) / 100f)
+                    .height(6.dp)
+                    .background(skill.accentColor, CircleShape)
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = "${skill.score}%",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
 
 @Composable
 private fun DashboardWeakTopicRow(topic: DashboardWeakTopicUi) {
