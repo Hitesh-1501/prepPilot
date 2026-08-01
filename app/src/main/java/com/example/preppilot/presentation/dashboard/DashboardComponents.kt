@@ -1,7 +1,9 @@
 package com.example.preppilot.presentation.dashboard
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,13 +50,211 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.preppilot.presentation.theme.PrepPilotSuccess
 import com.example.preppilot.presentation.theme.PrepPilotWarning
 
 
+
+@Composable
+fun DashboardSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onActionClick: () -> Unit = {}
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+        if (actionText != null) {
+            Text(
+                text = actionText,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable(onClick = onActionClick)
+            )
+        }
+    }
+}
+
+@Composable
+fun DashboardProgressSummaryCard(
+    summary: DashboardProgressSummaryUi,
+    modifier: Modifier = Modifier,
+    onViewAllClick: () -> Unit = {}
+) {
+    DashboardCard(modifier = modifier) {
+        DashboardSectionHeader(
+            title = "Your Progress",
+            actionText = "View all",
+            onActionClick = onViewAllClick
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            DashboardProgressItem(
+                value = summary.totalInterviews.toString(),
+                label = "Interviews",
+                accentColor = MaterialTheme.colorScheme.primary
+            )
+            DashboardDivider()
+            DashboardProgressItem(
+                value = "${summary.averageScore}%",
+                label = "Avg. Score",
+                accentColor = Color(0xFF22C55E)
+            )
+            DashboardDivider()
+            DashboardProgressItem(
+                value = summary.skillsImproved.toString(),
+                label = "Skills Improved",
+                accentColor = Color(0xFF3B82F6)
+            )
+            DashboardDivider()
+            DashboardProgressItem(
+                value = summary.dayStreak.toString(),
+                label = "Day Streak",
+                accentColor = Color(0xFFFFB547)
+            )
+        }
+    }
+}
+
+@Composable
+fun DashboardEmptyHeroCard(
+    @DrawableRes illustrationRes: Int,
+    onStartInterviewClick: () -> Unit,
+    onExplorePracticeClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    DashboardCard(modifier = modifier) {
+        Image(
+            painter = painterResource(id = illustrationRes),
+            contentDescription = "Start interview illustration",
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(245.dp),
+            contentScale = ContentScale.Fit
+        )
+
+        Text(
+            text = "Ready to start?",
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "You haven't taken any mock interviews yet. Let's change that and start your journey towards success!",
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            lineHeight = 24.sp
+        )
+        Spacer(modifier = Modifier.height(26.dp))
+
+        DashboardGradientButton(
+            text = "Start Your First Interview",
+            icon = Icons.Rounded.RocketLaunch,
+            onClick = onStartInterviewClick
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        DashboardOutlinedActionButton(
+            text = "Explore Practice Modes",
+            icon = Icons.Rounded.Explore,
+            onClick = onExplorePracticeClick
+        )
+    }
+}
+
+
+@Composable
+fun DashboardTipsCard(
+    tips: List<DashboardTipUi>,
+    modifier: Modifier = Modifier,
+    onViewAllClick: () -> Unit = {}
+) {
+    DashboardCard(modifier = modifier) {
+        DashboardSectionHeader(
+            title = "Tips for You",
+            actionText = "View all",
+            onActionClick = onViewAllClick
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            tips.forEach { tip ->
+                DashboardTipRow(tip = tip)
+            }
+        }
+    }
+}
+
+@Composable
+fun DashboardMetricCard(
+    metric: DashboardMetricUi,
+    modifier: Modifier = Modifier
+) {
+    DashboardCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(18.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DashboardIconTile(
+                icon = metric.icon,
+                accentColor = metric.accentColor,
+                modifier = Modifier.size(72.dp)
+            )
+            Spacer(modifier = Modifier.width(18.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = metric.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = metric.value,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Text(
+                    text = metric.trendText ?: metric.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (metric.trendText != null) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
 
 
 @Composable
