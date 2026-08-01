@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,11 +24,15 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +54,255 @@ import androidx.compose.ui.unit.dp
 import com.example.preppilot.presentation.theme.PrepPilotSuccess
 import com.example.preppilot.presentation.theme.PrepPilotWarning
 
+
+
+
+@Composable
+fun DashboardRecommendedPracticeCard(
+    recommendedPractice: DashboardRecommendedPracticeUi,
+    modifier: Modifier = Modifier,
+    onStartPracticeClick: () -> Unit
+) {
+    DashboardCard(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            DashboardIconTile(
+                icon = Icons.Rounded.RocketLaunch,
+                accentColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(72.dp)
+            )
+            Spacer(modifier = Modifier.width(18.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Next Recommended Practice",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = recommendedPractice.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = recommendedPractice.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Button(
+                onClick = onStartPracticeClick,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Text(text = recommendedPractice.actionText)
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DashboardProgressChartCard(
+    points: List<DashboardProgressPointUi>,
+    weeklySummary: DashboardWeeklySummaryUi?,
+    modifier: Modifier = Modifier
+) {
+    DashboardCard(modifier = modifier) {
+        DashboardSectionHeader(
+            title = "Your Progress",
+            actionText = "This Week"
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        DashboardLineChart(
+            points = points,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp)
+        )
+        if (weeklySummary != null) {
+            Spacer(modifier = Modifier.height(18.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    DashboardSummaryColumn(weeklySummary.bestScore, weeklySummary.bestScoreSubtitle)
+                    DashboardDivider()
+                    DashboardSummaryColumn(weeklySummary.interviewsThisWeek, weeklySummary.interviewsThisWeekSubtitle)
+                    DashboardDivider()
+                    DashboardSummaryColumn(weeklySummary.consistency, weeklySummary.consistencySubtitle)
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun DashboardSkillScoreCard(
+    skillScores: List<DashboardSkillScoreUi>,
+    modifier: Modifier = Modifier,
+    onViewDetailsClick: () -> Unit = {}
+) {
+    DashboardCard(modifier = modifier) {
+        Text(
+            text = "Skill-wise Score",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            skillScores.forEach { skill ->
+                DashboardSkillScoreRow(skill = skill)
+            }
+        }
+        Spacer(modifier = Modifier.height(18.dp))
+        DashboardOutlinedActionButton(
+            text = "View Progress Details",
+            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            onClick = onViewDetailsClick
+        )
+    }
+}
+
+@Composable
+fun DashboardWeakTopicsCard(
+    weakTopics: List<DashboardWeakTopicUi>,
+    modifier: Modifier = Modifier,
+    onViewAllClick: () -> Unit = {}
+) {
+    DashboardCard(modifier = modifier) {
+        Text(
+            text = "Weak Topics",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            weakTopics.forEach { topic ->
+                DashboardWeakTopicRow(topic = topic)
+            }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
+        DashboardOutlinedActionButton(
+            text = "View All Weak Topics",
+            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            onClick = onViewAllClick
+        )
+    }
+}
+
+
+@Composable
+fun DashboardRecentReportsCard(
+    reports: List<DashboardInterviewReportUi>,
+    modifier: Modifier = Modifier,
+    onViewAllClick: () -> Unit = {},
+    onReportClick: (DashboardInterviewReportUi) -> Unit = {}
+) {
+    DashboardCard(modifier = modifier) {
+        DashboardSectionHeader(
+            title = "Recent Interview Reports",
+            actionText = "View All",
+            onActionClick = onViewAllClick
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            reports.forEach { report ->
+                DashboardReportRow(
+                    report = report,
+                    onClick = { onReportClick(report) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DashboardBottomBar(
+    selectedTab: DashboardTab,
+    onTabClick: (DashboardTab) -> Unit,
+    modifier: Modifier = Modifier
+){
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.10f))
+    ) {
+        NavigationBar(
+            contentColor = Color.Transparent,
+            tonalElevation = 0.dp
+        ) {
+            DashboardTab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = selectedTab == tab,
+                    onClick = {onTabClick(tab)},
+                    icon = {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = tab.label,
+                            maxLines = 1
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardCard(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(22.dp),
+    content: @Composable ColumnScope. () -> Unit
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.10f))
+    ) {
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            content = content
+        )
+    }
+}
 
 @Composable
 private fun DashboardProgressItem(
