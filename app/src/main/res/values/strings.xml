@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">prepPilot</string>
+    <string name="dashboard_hello_format">Hello, %1$s! 👋</string>
+    <string name="dashboard_ready_to_ace">Ready to ace your interviews?</string>
+    <string name="dashboard_your_progress">Your Progress</string>
+    <string name="dashboard_view_all">View all</string>
+    <string name="dashboard_interviews">Interviews</string>
+    <string name="dashboard_avg_score">Avg. Score</string>
+    <string name="dashboard_skills_improved">Skills Improved</string>
+    <string name="dashboard_day_streak">Day Streak</string>
+    <string name="dashboard_ready_to_start">Ready to start?</string>
+    <string name="dashboard_empty_state_desc">You haven’t taken any mock interviews yet. Let’s change that and start your journey towards success!</string>
+    <string name="dashboard_start_first_interview">Start Your First Interview</string>
+    <string name="dashboard_explore_practice_modes">Explore Practice Modes</string>
+    <string name="dashboard_tips_for_you">Tips for You</string>
+    <string name="dashboard_be_consistent">Be consistent</string>
+    <string name="dashboard_be_consistent_desc">Practice regularly to see improvement.</string>
+    <string name="dashboard_review_learn">Review &amp; learn</string>
+    <string name="dashboard_review_learn_desc">Analyze feedback and improve your answers.</string>
+    <string name="dashboard_stay_confident">Stay confident</string>
+    <string name="dashboard_stay_confident_desc">Confidence is key in any interview.</string>
 </resources>
