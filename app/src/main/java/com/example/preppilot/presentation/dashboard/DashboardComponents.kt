@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -126,8 +129,9 @@ fun DashboardHeader(
 
         Spacer(modifier = Modifier.height(18.dp))
 
+
         Text(
-            text = if (userName.isBlank()) "Hello!" else "Hi, $userName!",
+            text = if (userName.isBlank()) "Hello!" else "Hello, $userName! 👋",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.Bold
@@ -194,24 +198,28 @@ fun DashboardProgressSummaryCard(
             DashboardProgressItem(
                 value = summary.totalInterviews.toString(),
                 label = "Interviews",
+                icon = Icons.AutoMirrored.Rounded.Assignment,
                 accentColor = MaterialTheme.colorScheme.primary
             )
             DashboardDivider()
             DashboardProgressItem(
                 value = "${summary.averageScore}%",
                 label = "Avg. Score",
+                icon = Icons.AutoMirrored.Rounded.TrendingUp,
                 accentColor = Color(0xFF22C55E)
             )
             DashboardDivider()
             DashboardProgressItem(
                 value = summary.skillsImproved.toString(),
                 label = "Skills Improved",
+                icon = Icons.Rounded.TrackChanges,
                 accentColor = Color(0xFF3B82F6)
             )
             DashboardDivider()
             DashboardProgressItem(
                 value = summary.dayStreak.toString(),
                 label = "Day Streak",
+                icon = Icons.Rounded.Whatshot,
                 accentColor = Color(0xFFFFB547)
             )
         }
@@ -588,6 +596,7 @@ private fun DashboardCard(
 private fun DashboardProgressItem(
     value: String,
     label: String,
+    icon: ImageVector,
     accentColor: Color
 ) {
     Column(
@@ -600,7 +609,7 @@ private fun DashboardProgressItem(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Rounded.BarChart,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
                     modifier = Modifier.size(23.dp)
