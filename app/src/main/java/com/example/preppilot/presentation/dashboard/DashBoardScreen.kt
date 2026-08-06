@@ -22,19 +22,15 @@ import com.example.preppilot.R
 
 
 @Composable
-fun DashboardRoute(
-    onLogout: () -> Unit
-) {
+fun DashboardRoute() {
     DashboardScreen(
         state = DashboardSampleData.emptyState,
-        onLogout = onLogout
     )
 }
 
 @Composable
 private fun DashboardScreen(
     state: DashboardUiState.Empty,
-    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     onStartInterviewClick: () -> Unit = {},
     onExplorePracticeClick: () -> Unit = {},
