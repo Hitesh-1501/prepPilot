@@ -69,29 +69,33 @@ fun DashboardHeader(
     userName: String,
     @DrawableRes avatarRes: Int,
     modifier: Modifier = Modifier,
-    showMenu: Boolean = false,
-    onMenuClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (showMenu) {
-                IconButton(onClick = onMenuClick) {
-                    Icon(
-                        imageVector = Icons.Rounded.Menu,
-                        contentDescription = "Menu",
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-            }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
 
-            Spacer(modifier = Modifier.weight(1f))
-
-            Box {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (userName.isBlank()) "Hello!" else "Hello, $userName! 👋",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp
+                ),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Ready to ace your interviews?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 IconButton(onClick = onNotificationClick) {
                     Icon(
                         imageVector = Icons.Rounded.NotificationsNone,
@@ -103,17 +107,18 @@ fun DashboardHeader(
                 Surface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .size(9.dp),
+                        .padding(top = 8.dp, end = 8.dp)
+                        .size(8.dp),
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color(0xFF6B4EFF)
                 ) {}
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             Surface(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(52.dp)
                     .clickable(onClick = onProfileClick),
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
@@ -121,27 +126,11 @@ fun DashboardHeader(
                 Image(
                     painter = painterResource(id = avatarRes),
                     contentDescription = "Profile photo",
-                    modifier = Modifier.padding(4.dp),
+                    modifier = Modifier.padding(2.dp),
                     contentScale = ContentScale.Crop
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-
-        Text(
-            text = if (userName.isBlank()) "Hello!" else "Hello, $userName! 👋",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Ready to ace your interviews?",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
