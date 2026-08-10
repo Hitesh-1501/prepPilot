@@ -46,7 +46,8 @@ private fun DashboardScreen(
             DashboardBottomBar(
                 selectedTab = state.selectedTab,
                 onTabClick = onTabClick,
-                modifier = Modifier.padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
+                // Removed the large bottom=16.dp padding. bottom=8.dp is usually enough for a clean lift.
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
     ) { innerPadding ->
@@ -55,7 +56,7 @@ private fun DashboardScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 24.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp) // Tighter vertical padding
         ) {
             DashboardHeader(
                 userName = state.profile.userName,
@@ -63,14 +64,15 @@ private fun DashboardScreen(
                 onNotificationClick = onNotificationClick,
                 onProfileClick = onProfileClick
             )
-            Spacer(modifier = Modifier.height(28.dp))
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             DashboardProgressSummaryCard(
                 summary = state.progressSummary,
                 onViewAllClick = onViewAllProgressClick
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp)) // Refined spacing
 
             DashboardEmptyHeroCard(
                 illustrationRes = R.drawable.dashboard_illustration,
@@ -78,13 +80,14 @@ private fun DashboardScreen(
                 onExplorePracticeClick = onExplorePracticeClick
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp)) // Refined spacing
 
             DashboardTipsCard(
                 tips = state.tips,
                 onViewAllClick = onViewAllTipsClick
             )
 
+            // Bottom spacer to ensure scrolling past the bottom bar
             Spacer(modifier = Modifier.height(100.dp))
         }
     }
