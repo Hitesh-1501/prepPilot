@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,11 +22,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.preppilot.R
 
-
 @Composable
 fun DashboardRoute() {
     DashboardScreen(
-        state = DashboardSampleData.populatedState,
+        state = DashboardSampleData.populatedState
     )
 }
 
@@ -49,7 +46,7 @@ private fun DashboardScreen(
     onTabClick: (DashboardTab) -> Unit = {}
 ) {
     when (state) {
-        DashboardUiState.Loading ->   DashboardLoadingContent(modifier = modifier)
+        DashboardUiState.Loading -> DashboardLoadingContent(modifier = modifier)
         is DashboardUiState.Empty -> DashboardScaffold(
             selectedTab = state.selectedTab,
             onTabClick = onTabClick,
@@ -94,7 +91,7 @@ private fun DashboardScaffold(
     onTabClick: (DashboardTab) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
-){
+) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -174,12 +171,13 @@ private fun PopulatedDashboardContent(
 
     DashboardMetricGrid(metrics = state.metrics)
 
-    state.recommendedPractice?.let {recommendedPractice ->
+    state.recommendedPractice?.let { recommendedPractice ->
         DashboardRecommendedPracticeCard(
             recommendedPractice = recommendedPractice,
             onStartPracticeClick = onStartPracticeClick
         )
     }
+
     DashboardProgressChartCard(
         points = state.progressPoints,
         weeklySummary = state.weeklySummary,
@@ -206,7 +204,6 @@ private fun PopulatedDashboardContent(
         reports = state.recentReports,
         onViewAllClick = onViewAllReportsClick
     )
-
 }
 
 @Composable
@@ -227,6 +224,7 @@ private fun DashboardMetricGrid(
                         modifier = Modifier.weight(1f)
                     )
                 }
+
                 if (rowMetrics.size == 1) {
                     Spacer(modifier = Modifier.weight(1f))
                 }
@@ -260,9 +258,9 @@ private fun DashboardErrorContent(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
+    modifier = modifier
+        .fillMaxSize()
+        .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
