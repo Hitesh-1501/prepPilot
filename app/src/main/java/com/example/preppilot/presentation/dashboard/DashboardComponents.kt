@@ -153,6 +153,7 @@ fun DashboardSectionHeader(
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold
         )
+
         if (actionText != null) {
             Text(
                 text = actionText,
