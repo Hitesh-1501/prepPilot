@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -184,17 +185,16 @@ private fun PopulatedDashboardContent(
         modifier = Modifier.fillMaxWidth()
     )
 
-    DashboardAiCoachCard()
-
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         DashboardSkillScoreCard(
             skillScores = state.skillScores,
             onViewDetailsClick = onViewSkillDetailsClick,
             modifier = Modifier.weight(1f)
         )
+        Spacer(modifier = Modifier.width(16.dp))
         DashboardWeakTopicsCard(
             weakTopics = state.weakTopics,
             onViewAllClick = onViewWeakTopicsClick,
