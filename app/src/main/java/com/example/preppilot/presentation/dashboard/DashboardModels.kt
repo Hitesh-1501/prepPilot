@@ -14,7 +14,7 @@ data class DashboardProgressSummaryUi(
     val skillsImproved: Int = 0,
     val dayStreak: Int = 0
 ) {
-    val hashInterviewHistory: Boolean
+    val hasInterviewHistory: Boolean
         get() = totalInterviews > 0
 }
 
