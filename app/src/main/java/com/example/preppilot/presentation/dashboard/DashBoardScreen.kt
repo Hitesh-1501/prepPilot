@@ -184,6 +184,8 @@ private fun PopulatedDashboardContent(
         modifier = Modifier.fillMaxWidth()
     )
 
+    DashboardAiCoachCard()
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
