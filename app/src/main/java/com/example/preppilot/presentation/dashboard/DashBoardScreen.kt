@@ -28,29 +28,80 @@ import com.example.preppilot.R
 @Composable
 fun DashboardRoute() {
     DashboardScreen(
-        state = DashboardSampleData.emptyState,
+        state = DashboardSampleData.populatedState,
     )
 }
 
 @Composable
 private fun DashboardScreen(
-    state: DashboardUiState.Empty,
+    state: DashboardUiState,
     modifier: Modifier = Modifier,
     onStartInterviewClick: () -> Unit = {},
     onExplorePracticeClick: () -> Unit = {},
+    onStartPracticeClick: () -> Unit = {},
     onViewAllProgressClick: () -> Unit = {},
     onViewAllTipsClick: () -> Unit = {},
+    onViewAllReportsClick: () -> Unit = {},
+    onViewSkillDetailsClick: () -> Unit = {},
+    onViewWeakTopicsClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onTabClick: (DashboardTab) -> Unit = {}
 ) {
+    when (state) {
+        DashboardUiState.Loading ->   DashboardLoadingContent(modifier = modifier)
+        is DashboardUiState.Empty -> DashboardScaffold(
+            selectedTab = state.selectedTab,
+            onTabClick = onTabClick,
+            modifier = modifier
+        ) {
+            EmptyDashboardContent(
+                state = state,
+                onStartInterviewClick = onStartInterviewClick,
+                onExplorePracticeClick = onExplorePracticeClick,
+                onViewAllProgressClick = onViewAllProgressClick,
+                onViewAllTipsClick = onViewAllTipsClick,
+                onNotificationClick = onNotificationClick,
+                onProfileClick = onProfileClick
+            )
+        }
+        is DashboardUiState.Populated -> DashboardScaffold(
+            selectedTab = state.selectedTab,
+            onTabClick = onTabClick,
+            modifier = modifier
+        ) {
+            PopulatedDashboardContent(
+                state = state,
+                onStartPracticeClick = onStartPracticeClick,
+                onViewAllProgressClick = onViewAllProgressClick,
+                onViewAllReportsClick = onViewAllReportsClick,
+                onViewSkillDetailsClick = onViewSkillDetailsClick,
+                onViewWeakTopicsClick = onViewWeakTopicsClick,
+                onNotificationClick = onNotificationClick,
+                onProfileClick = onProfileClick
+            )
+        }
+        is DashboardUiState.Error -> DashboardErrorContent(
+            message = state.message,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun DashboardScaffold(
+    selectedTab: DashboardTab,
+    onTabClick: (DashboardTab) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+){
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             DashboardBottomBar(
-                selectedTab = state.selectedTab,
+                selectedTab = selectedTab,
                 onTabClick = onTabClick,
-                // Removed the large bottom=16.dp padding. bottom=8.dp is usually enough for a clean lift.
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
@@ -60,40 +111,102 @@ private fun DashboardScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp) // Tighter vertical padding
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            DashboardHeader(
-                userName = state.profile.userName,
-                avatarRes = R.drawable.profile_avtar,
-                onNotificationClick = onNotificationClick,
-                onProfileClick = onProfileClick
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            DashboardProgressSummaryCard(
-                summary = state.progressSummary,
-                onViewAllClick = onViewAllProgressClick
-            )
-
-            Spacer(modifier = Modifier.height(20.dp)) // Refined spacing
-
-            DashboardEmptyHeroCard(
-                illustrationRes = R.drawable.dashboard_illustration,
-                onStartInterviewClick = onStartInterviewClick,
-                onExplorePracticeClick = onExplorePracticeClick
-            )
-
-            Spacer(modifier = Modifier.height(20.dp)) // Refined spacing
-
-            DashboardTipsCard(
-                tips = state.tips,
-                onViewAllClick = onViewAllTipsClick
-            )
-
-            Spacer(modifier = Modifier.height(100.dp))
+            content()
+            Spacer(modifier = Modifier.height(96.dp))
         }
     }
+}
+
+@Composable
+private fun EmptyDashboardContent(
+    state: DashboardUiState.Empty,
+    onStartInterviewClick: () -> Unit,
+    onExplorePracticeClick: () -> Unit,
+    onViewAllProgressClick: () -> Unit,
+    onViewAllTipsClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+    DashboardHeader(
+        userName = state.profile.userName,
+        avatarRes = R.drawable.profile_avtar,
+        onNotificationClick = onNotificationClick,
+        onProfileClick = onProfileClick
+    )
+
+    DashboardProgressSummaryCard(
+        summary = state.progressSummary,
+        onViewAllClick = onViewAllProgressClick
+    )
+
+    DashboardEmptyHeroCard(
+        illustrationRes = R.drawable.dashboard_illustration,
+        onStartInterviewClick = onStartInterviewClick,
+        onExplorePracticeClick = onExplorePracticeClick
+    )
+
+    DashboardTipsCard(
+        tips = state.tips,
+        onViewAllClick = onViewAllTipsClick
+    )
+}
+
+@Composable
+private fun PopulatedDashboardContent(
+    state: DashboardUiState.Populated,
+    onStartPracticeClick: () -> Unit,
+    onViewAllProgressClick: () -> Unit,
+    onViewAllReportsClick: () -> Unit,
+    onViewSkillDetailsClick: () -> Unit,
+    onViewWeakTopicsClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onProfileClick: () -> Unit
+) {
+    DashboardHeader(
+        userName = state.profile.userName,
+        avatarRes = R.drawable.profile_avtar,
+        onNotificationClick = onNotificationClick,
+        onProfileClick = onProfileClick
+    )
+
+    DashboardMetricGrid(metrics = state.metrics)
+
+    state.recommendedPractice?.let {recommendedPractice ->
+        DashboardRecommendedPracticeCard(
+            recommendedPractice = recommendedPractice,
+            onStartPracticeClick = onStartPracticeClick
+        )
+    }
+    DashboardProgressChartCard(
+        points = state.progressPoints,
+        weeklySummary = state.weeklySummary,
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        DashboardSkillScoreCard(
+            skillScores = state.skillScores,
+            onViewDetailsClick = onViewSkillDetailsClick,
+            modifier = Modifier.weight(1f)
+        )
+        DashboardWeakTopicsCard(
+            weakTopics = state.weakTopics,
+            onViewAllClick = onViewWeakTopicsClick,
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    DashboardRecentReportsCard(
+        reports = state.recentReports,
+        onViewAllClick = onViewAllReportsClick
+    )
+
 }
 
 @Composable
