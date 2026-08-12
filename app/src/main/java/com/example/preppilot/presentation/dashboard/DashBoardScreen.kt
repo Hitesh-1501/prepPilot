@@ -187,14 +187,13 @@ private fun PopulatedDashboardContent(
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         DashboardSkillScoreCard(
             skillScores = state.skillScores,
             onViewDetailsClick = onViewSkillDetailsClick,
             modifier = Modifier.weight(1f)
         )
-        Spacer(modifier = Modifier.width(16.dp))
         DashboardWeakTopicsCard(
             weakTopics = state.weakTopics,
             onViewAllClick = onViewWeakTopicsClick,
@@ -213,12 +212,12 @@ private fun DashboardMetricGrid(
     metrics: List<DashboardMetricUi>
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         metrics.chunked(2).forEach { rowMetrics ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 rowMetrics.forEach { metric ->
                     DashboardMetricCard(
