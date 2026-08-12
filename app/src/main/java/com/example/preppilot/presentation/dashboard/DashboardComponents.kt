@@ -302,31 +302,31 @@ fun DashboardMetricCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.08f))
     ) {
         Column(
-            modifier = Modifier.padding(12.dp) // Slightly tighter padding
+            modifier = Modifier.padding(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 DashboardIconTile(
                     icon = metric.icon,
                     accentColor = metric.accentColor,
-                    modifier = Modifier.size(36.dp) // Smaller icon tile
+                    modifier = Modifier.size(36.dp)
                 )
                 if (metric.trendText != null) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.TrendingUp,
+                        imageVector = if (metric.trendText.contains("+")) Icons.AutoMirrored.Rounded.TrendingUp else Icons.Rounded.BarChart,
                         contentDescription = null,
-                        tint = Color(0xFF22C55E),
-                        modifier = Modifier.size(18.dp)
+                        tint = if (metric.trendText.contains("+")) Color(0xFF22C55E) else Color(0xFFFF6B6B),
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = metric.title,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), // Smaller font
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -334,7 +334,7 @@ fun DashboardMetricCard(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = metric.value,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 16.sp), // Adjusted size
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 18.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -343,8 +343,8 @@ fun DashboardMetricCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = metric.trendText ?: metric.subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), // Smaller font
-                    color = if (metric.trendText != null) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = if (metric.trendText?.contains("+") == true) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -368,27 +368,26 @@ fun DashboardRecommendedPracticeCard(
             DashboardIconTile(
                 icon = Icons.Rounded.RocketLaunch,
                 accentColor = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(48.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Next Recommended Practice",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = recommendedPractice.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = recommendedPractice.subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -397,8 +396,8 @@ fun DashboardRecommendedPracticeCard(
             Spacer(modifier = Modifier.width(12.dp))
             Button(
                 onClick = onStartPracticeClick,
-                modifier = Modifier.height(40.dp),
-                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(36.dp),
+                shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary
                 ),
@@ -406,13 +405,13 @@ fun DashboardRecommendedPracticeCard(
             ) {
                 Text(
                     text = recommendedPractice.actionText,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }
@@ -472,20 +471,19 @@ fun DashboardSkillScoreCard(
     DashboardCard(modifier = modifier) {
         Text(
             text = "Skill-wise Score",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.height(18.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             skillScores.forEach { skill ->
                 DashboardSkillScoreRow(skill = skill)
             }
         }
-        Spacer(modifier = Modifier.height(18.dp))
-        DashboardOutlinedActionButton(
+        Spacer(modifier = Modifier.height(16.dp))
+        DashboardCardAction(
             text = "View Progress Details",
-            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             onClick = onViewDetailsClick
         )
     }
@@ -500,21 +498,50 @@ fun DashboardWeakTopicsCard(
     DashboardCard(modifier = modifier) {
         Text(
             text = "Weak Topics",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.height(14.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(modifier = Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             weakTopics.forEach { topic ->
                 DashboardWeakTopicRow(topic = topic)
             }
         }
-        Spacer(modifier = Modifier.height(14.dp))
-        DashboardOutlinedActionButton(
+        Spacer(modifier = Modifier.height(12.dp))
+        DashboardCardAction(
             text = "View All Weak Topics",
-            icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             onClick = onViewAllClick
+        )
+    }
+}
+
+@Composable
+private fun DashboardCardAction(
+    text: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(14.dp)
         )
     }
 }
@@ -595,12 +622,12 @@ fun DashboardBottomBar(
 @Composable
 private fun DashboardCard(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(22.dp),
+    contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope. () -> Unit
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
         shadowElevation = 4.dp,
@@ -765,18 +792,17 @@ private fun DashboardSkillScoreRow(skill: DashboardSkillScoreUi) {
     ) {
         Text(
             text = skill.skillName,
-            modifier = Modifier.weight(1.3f), // More weight to text
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), // Tighter font
+            modifier = Modifier.weight(1.4f),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(4.dp) // Thinner progress bar
+                .height(4.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     shape = CircleShape
@@ -789,12 +815,11 @@ private fun DashboardSkillScoreRow(skill: DashboardSkillScoreUi) {
                     .background(skill.accentColor, CircleShape)
             )
         }
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = "${skill.score}%",
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -805,33 +830,33 @@ private fun DashboardWeakTopicRow(topic: DashboardWeakTopicUi) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DashboardIconTile(
             icon = Icons.Rounded.TrackChanges,
             accentColor = Color(0xFFFF6B6B),
-            modifier = Modifier.size(36.dp)
+            modifier = Modifier.size(32.dp)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = topic.title,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = "Score: ${topic.score}%",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             modifier = Modifier.size(16.dp)
         )
     }
@@ -858,7 +883,7 @@ private fun DashboardReportRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = report.title,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -867,38 +892,40 @@ private fun DashboardReportRow(
             Text(
                 text = "${report.date} • ${report.duration}",
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.End
         ) {
             Text(
                 text = "${report.score}%",
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
                 color = reportStatusColor(report.score)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Surface(
-                shape = CircleShape,
-                color = reportStatusColor(report.score).copy(alpha = 0.12f)
+                color = reportStatusColor(report.score).copy(alpha = 0.1f),
+                shape = RoundedCornerShape(6.dp)
             ) {
                 Text(
                     text = report.status,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
-                    color = reportStatusColor(report.score)
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 9.sp,
+                    color = reportStatusColor(report.score),
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.size(16.dp)
         )
     }
 }
