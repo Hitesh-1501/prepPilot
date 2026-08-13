@@ -84,7 +84,7 @@ object DashboardSampleData {
         recommendedPractice =  DashboardRecommendedPracticeUi(
             title = "System Design Interview",
             subtitle = "Based on your recent performance",
-            actionText = "Start Practice"
+            actionText = "Start Interview"
         ),
         progressPoints = listOf(
             DashboardProgressPointUi("Mon", 22),
