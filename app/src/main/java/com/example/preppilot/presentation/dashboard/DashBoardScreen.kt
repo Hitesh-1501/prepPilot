@@ -27,13 +27,37 @@ import com.example.preppilot.R
 
 @Composable
 fun DashboardRoute(
+    onStartInterviewClick: () -> Unit,
+    onExplorePracticeClick: () -> Unit,
+    onStartPracticeClick: () -> Unit,
+    onViewAllProgressClick: () -> Unit,
+    onViewAllTipsClick: () -> Unit,
+    onViewAllReportsClick: () -> Unit,
+    onViewSkillDetailsClick: () -> Unit,
+    onViewWeakTopicsClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    onTabClick: (DashboardTab) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
 
     DashboardScreen(
         state = state,
-        onTabClick = viewModel::onTabSelected
+        onStartInterviewClick = onStartInterviewClick,
+        onExplorePracticeClick = onExplorePracticeClick,
+        onStartPracticeClick = onStartPracticeClick,
+        onViewAllProgressClick = onViewAllProgressClick,
+        onViewAllTipsClick = onViewAllTipsClick,
+        onViewAllReportsClick = onViewAllReportsClick,
+        onViewSkillDetailsClick = onViewSkillDetailsClick,
+        onViewWeakTopicsClick = onViewWeakTopicsClick,
+        onNotificationClick = onNotificationClick,
+        onProfileClick = onProfileClick,
+        onTabClick = { tab ->
+            viewModel.onTabSelected(tab)
+            onTabClick(tab)
+        }
     )
 }
 
