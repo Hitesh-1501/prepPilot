@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
@@ -31,6 +32,11 @@ import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.auth.LoginRoute
+import com.example.preppilot.presentation.dashboard.DashboardTab
+import com.example.preppilot.presentation.explore.ExploreRoute
+import com.example.preppilot.presentation.interview.InterviewRoute
+import com.example.preppilot.presentation.practice.PracticeRoute
+import com.example.preppilot.presentation.profile.ProfileRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
 import com.example.preppilot.presentation.profile.setup.manual.info.ManualBasicInfoRoute
@@ -38,6 +44,7 @@ import com.example.preppilot.presentation.profile.setup.manual.resumeDetails.Man
 import com.example.preppilot.presentation.profile.setup.manual.review.ReviewConfirmationRoute
 import com.example.preppilot.presentation.profile.setup.manual.skill.ManualSkillsRoute
 import com.example.preppilot.presentation.profile.setup.manual.target.ManualTargetRoleRoute
+import com.example.preppilot.presentation.reports.ReportsRoute
 import com.example.preppilot.presentation.session.SessionUiState
 import com.example.preppilot.presentation.session.SessionViewModel
 
@@ -172,7 +179,81 @@ private fun PrepPilotNavGraph(
             )
         }
         composable(PrepPilotRoute.Dashboard.route){
-            DashboardRoute()
+            DashboardRoute(
+                onStartInterviewClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Interview.route)
+                },
+                onExplorePracticeClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Practice.route)
+                },
+                onStartPracticeClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Practice.route)
+                },
+                onViewAllProgressClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
+                },
+                onViewAllTipsClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Explore.route)
+                },
+                onViewAllReportsClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
+                },
+                onViewSkillDetailsClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
+                },
+                onViewWeakTopicsClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
+                },
+                onNotificationClick = {
+                    // Notifications module will be added after dashboard core flows.
+                },
+                onProfileClick = {
+                    navController.navigateDashboardDestination(PrepPilotRoute.Profile.route)
+                },
+                onTabClick = { tab ->
+                    navController.navigateDashboardTab(tab)
+                }
+            )
+        }
+
+        composable(PrepPilotRoute.Practice.route) {
+            PracticeRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(PrepPilotRoute.Interview.route) {
+            InterviewRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(PrepPilotRoute.Reports.route) {
+            ReportsRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(PrepPilotRoute.Explore.route) {
+            ExploreRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(PrepPilotRoute.Profile.route) {
+            ProfileRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         navigation(
@@ -311,6 +392,29 @@ private fun PrepPilotNavGraph(
                     viewModel = profileSetupViewModel
                 )
             }
+        }
+    }
+}
+
+private fun NavHostController.navigateDashboardTab(tab: DashboardTab) {
+    val route = when (tab) {
+        DashboardTab.Home -> PrepPilotRoute.Dashboard.route
+        DashboardTab.Practice -> PrepPilotRoute.Practice.route
+        DashboardTab.Reports -> PrepPilotRoute.Reports.route
+        DashboardTab.Explore -> PrepPilotRoute.Explore.route
+        DashboardTab.Profile -> PrepPilotRoute.Profile.route
+    }
+
+    navigateDashboardDestination(route)
+}
+
+
+private fun NavHostController.navigateDashboardDestination(route: String) {
+    navigate(route) {
+        launchSingleTop = true
+        restoreState = true
+        popUpTo(PrepPilotRoute.Dashboard.route) {
+            saveState = true
         }
     }
 }
