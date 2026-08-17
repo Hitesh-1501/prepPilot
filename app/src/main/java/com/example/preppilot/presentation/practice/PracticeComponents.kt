@@ -17,16 +17,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -245,53 +241,6 @@ fun PracticeModeCard(
     }
 }
 
-@Composable
-fun PracticeBottomBar(
-    selectedTab: DashboardTab,
-    onTabClick: (DashboardTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.10f))
-    ) {
-        NavigationBar(
-            containerColor = Color.Transparent,
-            tonalElevation = 0.dp
-        ) {
-            PracticeBottomTab.entries.forEach { item ->
-                NavigationBarItem(
-                    selected = selectedTab == item.tab,
-                    onClick = { onTabClick(item.tab) },
-                    icon = {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = item.label,
-                            maxLines = 1,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun PracticeLogoBadge(
@@ -374,14 +323,3 @@ private fun PracticeProgressRing(
     }
 }
 
-private enum class PracticeBottomTab(
-    val tab: DashboardTab,
-    val label: String,
-    val icon: ImageVector
-) {
-    Home(DashboardTab.Home, "Home", Icons.Rounded.Home),
-    Practice(DashboardTab.Practice, "Practice", Icons.Rounded.TrackChanges),
-    Reports(DashboardTab.Reports, "Reports", Icons.Rounded.BarChart),
-    Coach(DashboardTab.Explore, "Coach", Icons.Rounded.Explore),
-    Profile(DashboardTab.Profile, "Profile", Icons.Rounded.Person)
-}
