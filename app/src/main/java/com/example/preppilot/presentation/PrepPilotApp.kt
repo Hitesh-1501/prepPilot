@@ -222,17 +222,8 @@ private fun PrepPilotNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onHomeClick = {
-                    navController.navigateDashboardDestination(PrepPilotRoute.Dashboard.route)
-                },
-                onReportsClick = {
-                    navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
-                },
-                onCoachClick = {
-                    navController.navigateDashboardDestination(PrepPilotRoute.Explore.route)
-                },
-                onProfileClick = {
-                    navController.navigateDashboardDestination(PrepPilotRoute.Profile.route)
+                onTabClick = { tab ->
+                    navController.navigateDashboardTab(tab)
                 }
             )
 
