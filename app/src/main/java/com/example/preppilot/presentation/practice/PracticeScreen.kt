@@ -14,16 +14,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.preppilot.presentation.components.PrepPilotBottomBar
 import com.example.preppilot.presentation.dashboard.DashboardPlaceholderRoute
 import com.example.preppilot.presentation.dashboard.DashboardTab
 
 @Composable
 fun PracticeRoute(
     onBackClick: () -> Unit,
-    onHomeClick: () -> Unit = {},
-    onReportsClick: () -> Unit = {},
-    onCoachClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {},
+    onTabClick: (DashboardTab) -> Unit,
     onViewAllRecommendationsClick: () -> Unit = {},
     onRecommendationClick: (PracticeRecommendationUi) -> Unit = {},
     onPracticeModeClick: (PracticeModeUi) -> Unit = {}
@@ -32,10 +30,7 @@ fun PracticeRoute(
     PracticeScreen(
         recommendations = PracticeSampleData.recommendations,
         practiceModes = PracticeSampleData.practiceModes,
-        onHomeClick = onHomeClick,
-        onReportsClick = onReportsClick,
-        onCoachClick = onCoachClick,
-        onProfileClick = onProfileClick,
+        onTabClick = onTabClick,
         onViewAllRecommendationsClick = onViewAllRecommendationsClick,
         onRecommendationClick = onRecommendationClick,
         onPracticeModeClick = onPracticeModeClick
@@ -48,10 +43,7 @@ private fun PracticeScreen(
     recommendations: List<PracticeRecommendationUi>,
     practiceModes: List<PracticeModeUi>,
     modifier: Modifier = Modifier,
-    onHomeClick: () -> Unit,
-    onReportsClick: () -> Unit,
-    onCoachClick: () -> Unit,
-    onProfileClick: () -> Unit,
+    onTabClick: (DashboardTab) -> Unit,
     onViewAllRecommendationsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
     onPracticeModeClick: (PracticeModeUi) -> Unit
@@ -60,21 +52,14 @@ private fun PracticeScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            PracticeBottomBar(
+            PrepPilotBottomBar(
                 selectedTab = DashboardTab.Practice,
-                onTabClick = { tab ->
-                    when (tab) {
-                        DashboardTab.Home -> onHomeClick()
-                        DashboardTab.Practice -> Unit
-                        DashboardTab.Reports -> onReportsClick()
-                        DashboardTab.Explore -> onCoachClick()
-                        DashboardTab.Profile -> onProfileClick()
-                    }
-                },
+                onTabClick = onTabClick,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
-    ) { innerPadding ->
+    )
+{ innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
