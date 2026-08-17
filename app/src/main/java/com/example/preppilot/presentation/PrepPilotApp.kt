@@ -244,7 +244,6 @@ private fun PrepPilotNavGraph(
                 }
             )
         }
-
         composable(PrepPilotRoute.Explore.route) {
             ExploreRoute(
                 onBackClick = {
