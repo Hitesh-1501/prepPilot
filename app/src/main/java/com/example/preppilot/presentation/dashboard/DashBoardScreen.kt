@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.R
+import com.example.preppilot.presentation.components.PrepPilotBottomBar
 
 @Composable
 fun DashboardRoute(
@@ -128,7 +129,7 @@ private fun DashboardScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            DashboardBottomBar(
+            PrepPilotBottomBar(
                 selectedTab = selectedTab,
                 onTabClick = onTabClick,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
