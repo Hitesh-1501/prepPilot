@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -24,7 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.R
-import com.example.preppilot.presentation.components.PrepPilotBottomBar
 
 @Composable
 fun DashboardRoute(
@@ -38,7 +36,6 @@ fun DashboardRoute(
     onViewWeakTopicsClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
-    onTabClick: (DashboardTab) -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -54,11 +51,7 @@ fun DashboardRoute(
         onViewSkillDetailsClick = onViewSkillDetailsClick,
         onViewWeakTopicsClick = onViewWeakTopicsClick,
         onNotificationClick = onNotificationClick,
-        onProfileClick = onProfileClick,
-        onTabClick = { tab ->
-            viewModel.onTabSelected(tab)
-            onTabClick(tab)
-        }
+        onProfileClick = onProfileClick
     )
 }
 
@@ -75,80 +68,50 @@ private fun DashboardScreen(
     onViewSkillDetailsClick: () -> Unit = {},
     onViewWeakTopicsClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {},
-    onTabClick: (DashboardTab) -> Unit = {}
+    onProfileClick: () -> Unit = {}
 ) {
     when (state) {
         DashboardUiState.Loading -> DashboardLoadingContent(modifier = modifier)
-        is DashboardUiState.Empty -> DashboardScaffold(
-            selectedTab = state.selectedTab,
-            onTabClick = onTabClick,
-            modifier = modifier
-        ) {
-            EmptyDashboardContent(
-                state = state,
-                onStartInterviewClick = onStartInterviewClick,
-                onExplorePracticeClick = onExplorePracticeClick,
-                onViewAllProgressClick = onViewAllProgressClick,
-                onViewAllTipsClick = onViewAllTipsClick,
-                onNotificationClick = onNotificationClick,
-                onProfileClick = onProfileClick
-            )
-        }
-        is DashboardUiState.Populated -> DashboardScaffold(
-            selectedTab = state.selectedTab,
-            onTabClick = onTabClick,
-            modifier = modifier
-        ) {
-            PopulatedDashboardContent(
-                state = state,
-                onStartPracticeClick = onStartPracticeClick,
-                onViewAllProgressClick = onViewAllProgressClick,
-                onViewAllReportsClick = onViewAllReportsClick,
-                onViewSkillDetailsClick = onViewSkillDetailsClick,
-                onViewWeakTopicsClick = onViewWeakTopicsClick,
-                onNotificationClick = onNotificationClick,
-                onProfileClick = onProfileClick
-            )
-        }
         is DashboardUiState.Error -> DashboardErrorContent(
             message = state.message,
             modifier = modifier
         )
+        else -> {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                if (state is DashboardUiState.Empty) {
+                    EmptyDashboardContent(
+                        state = state,
+                        onStartInterviewClick = onStartInterviewClick,
+                        onExplorePracticeClick = onExplorePracticeClick,
+                        onViewAllProgressClick = onViewAllProgressClick,
+                        onViewAllTipsClick = onViewAllTipsClick,
+                        onNotificationClick = onNotificationClick,
+                        onProfileClick = onProfileClick
+                    )
+                } else if (state is DashboardUiState.Populated) {
+                    PopulatedDashboardContent(
+                        state = state,
+                        onStartPracticeClick = onStartPracticeClick,
+                        onViewAllProgressClick = onViewAllProgressClick,
+                        onViewAllReportsClick = onViewAllReportsClick,
+                        onViewSkillDetailsClick = onViewSkillDetailsClick,
+                        onViewWeakTopicsClick = onViewWeakTopicsClick,
+                        onNotificationClick = onNotificationClick,
+                        onProfileClick = onProfileClick
+                    )
+                }
+                Spacer(modifier = Modifier.height(100.dp))
+            }
+        }
     }
 }
 
-@Composable
-private fun DashboardScaffold(
-    selectedTab: DashboardTab,
-    onTabClick: (DashboardTab) -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            PrepPilotBottomBar(
-                selectedTab = selectedTab,
-                onTabClick = onTabClick,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            content()
-            Spacer(modifier = Modifier.height(96.dp))
-        }
-    }
-}
 
 @Composable
 private fun EmptyDashboardContent(
@@ -173,7 +136,7 @@ private fun EmptyDashboardContent(
     )
 
     DashboardEmptyHeroCard(
-        illustrationRes = R.drawable.dashboard_illustration,
+        illustrationRes = R.drawable.login_illustration,
         onStartInterviewClick = onStartInterviewClick,
         onExplorePracticeClick = onExplorePracticeClick
     )
