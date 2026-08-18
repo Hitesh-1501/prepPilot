@@ -10,18 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.preppilot.presentation.components.PrepPilotBottomBar
-import com.example.preppilot.presentation.dashboard.DashboardPlaceholderRoute
-import com.example.preppilot.presentation.dashboard.DashboardTab
 
 @Composable
 fun PracticeRoute(
     onBackClick: () -> Unit,
-    onTabClick: (DashboardTab) -> Unit,
     onViewAllRecommendationsClick: () -> Unit = {},
     onRecommendationClick: (PracticeRecommendationUi) -> Unit = {},
     onPracticeModeClick: (PracticeModeUi) -> Unit = {}
@@ -30,7 +25,6 @@ fun PracticeRoute(
     PracticeScreen(
         recommendations = PracticeSampleData.recommendations,
         practiceModes = PracticeSampleData.practiceModes,
-        onTabClick = onTabClick,
         onViewAllRecommendationsClick = onViewAllRecommendationsClick,
         onRecommendationClick = onRecommendationClick,
         onPracticeModeClick = onPracticeModeClick
@@ -43,71 +37,56 @@ private fun PracticeScreen(
     recommendations: List<PracticeRecommendationUi>,
     practiceModes: List<PracticeModeUi>,
     modifier: Modifier = Modifier,
-    onTabClick: (DashboardTab) -> Unit,
     onViewAllRecommendationsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
     onPracticeModeClick: (PracticeModeUi) -> Unit
 ){
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            PrepPilotBottomBar(
-                selectedTab = DashboardTab.Practice,
-                onTabClick = onTabClick,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-            )
-        }
-    )
-{ innerPadding ->
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        PracticeHeader()
+
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            PracticeHeader()
+            PracticeSectionHeader(
+                title = "Recommended for You",
+                actionText = "View All",
+                onActionClick = onViewAllRecommendationsClick
+            )
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PracticeSectionHeader(
-                    title = "Recommended for You",
-                    actionText = "View All",
-                    onActionClick = onViewAllRecommendationsClick
+            recommendations.forEach { recommendation ->
+                PracticeRecommendationCard(
+                    recommendation = recommendation,
+                    onClick = { onRecommendationClick(recommendation) }
                 )
-
-                recommendations.forEach { recommendation ->
-                    PracticeRecommendationCard(
-                        recommendation = recommendation,
-                        onClick = { onRecommendationClick(recommendation) }
-                    )
-                }
             }
+        }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PracticeSectionHeader(title = "Explore More")
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            PracticeSectionHeader(title = "Explore More")
 
-                practiceModes.chunked(4).forEach { rowModes ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        rowModes.forEach { mode ->
-                            PracticeModeCard(
-                                mode = mode,
-                                modifier = Modifier.weight(1f),
-                                onClick = { onPracticeModeClick(mode) }
-                            )
-                        }
+            practiceModes.chunked(4).forEach { rowModes ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    rowModes.forEach { mode ->
+                        PracticeModeCard(
+                            mode = mode,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onPracticeModeClick(mode) }
+                        )
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(84.dp))
         }
+
+        Spacer(modifier = Modifier.height(100.dp)) // Padding for floating bottom bar
     }
 }
