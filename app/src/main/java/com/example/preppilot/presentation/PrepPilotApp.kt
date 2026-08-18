@@ -27,8 +27,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.example.preppilot.presentation.components.PrepPilotBottomBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.padding
 import com.example.preppilot.R
 import com.example.preppilot.presentation.auth.AuthDestination
 import com.example.preppilot.presentation.auth.SignupRoute
@@ -127,34 +131,61 @@ private fun PrepPilotNavGraph(
     onProfileSaved: () -> Unit
 ) {
     val navController = rememberNavController()
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        enterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(250, easing = EaseOut)
-            )
-        },
-        exitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { -it },
-                animationSpec = tween(250, easing = EaseOut)
-            )
-        },
-        popEnterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { -it },
-                animationSpec = tween(250, easing = EaseOut)
-            )
-        },
-        popExitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { it },
-                animationSpec = tween(250, easing = EaseOut)
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val selectedTab = when (currentRoute) {
+        PrepPilotRoute.Dashboard.route -> DashboardTab.Home
+        PrepPilotRoute.Practice.route -> DashboardTab.Practice
+        PrepPilotRoute.Reports.route -> DashboardTab.Reports
+        PrepPilotRoute.Explore.route -> DashboardTab.Explore
+        PrepPilotRoute.Profile.route -> DashboardTab.Profile
+        else -> null
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            PrepPilotBottomBar(
+                selectedTab = selectedTab,
+                onTabClick = { tab ->
+                    navController.navigateDashboardTab(tab)
+                }
             )
         }
-    ){
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            enterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { it },
+                    animationSpec = tween(250, easing = EaseOut)
+                )
+            },
+            exitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { -it },
+                    animationSpec = tween(250, easing = EaseOut)
+                )
+            },
+            popEnterTransition = {
+                slideInHorizontally(
+                    initialOffsetX = { -it },
+                    animationSpec = tween(250, easing = EaseOut)
+                )
+            },
+            popExitTransition = {
+                slideOutHorizontally(
+                    targetOffsetX = { it },
+                    animationSpec = tween(250, easing = EaseOut)
+                )
+            }
+        ){
         composable(PrepPilotRoute.Onboarding.route){
             OnboardingRoute(
                 onCreateAccount = {
@@ -237,9 +268,6 @@ private fun PrepPilotNavGraph(
                 },
                 onProfileClick = {
                     navController.navigateDashboardDestination(PrepPilotRoute.Profile.route)
-                },
-                onTabClick = { tab ->
-                    navController.navigateDashboardTab(tab)
                 }
             )
         }
@@ -249,9 +277,6 @@ private fun PrepPilotNavGraph(
             PracticeRoute(
                 onBackClick = {
                     navController.popBackStack()
-                },
-                onTabClick = { tab ->
-                    navController.navigateDashboardTab(tab)
                 }
             )
 
@@ -425,6 +450,7 @@ private fun PrepPilotNavGraph(
             }
         }
     }
+}
 }
 
 private fun NavHostController.navigateDashboardTab(tab: DashboardTab) {
