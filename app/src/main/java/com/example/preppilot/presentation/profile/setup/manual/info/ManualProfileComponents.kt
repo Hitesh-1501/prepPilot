@@ -401,7 +401,7 @@ fun ManualAvtarPickerSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val  avtarOptions = listOf(
         R.drawable.profile_avtar,
-        R.drawable.profile_avatar_2
+        R.drawable.profile_avtar_2
     )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
