@@ -87,5 +87,6 @@ fun DashboardPlaceholderRoute(
                 textAlign = TextAlign.Center
             )
         }
+        Spacer(modifier = Modifier.height(100.dp))
     }
 }
