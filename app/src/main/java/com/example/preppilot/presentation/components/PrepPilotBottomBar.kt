@@ -5,7 +5,6 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,11 +12,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,9 +28,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,9 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,22 +45,26 @@ import com.example.preppilot.presentation.dashboard.DashboardTab
 
 @Composable
 fun PrepPilotBottomBar(
-    selectedTab: DashboardTab,
+    selectedTab: DashboardTab?,
     onTabClick: (DashboardTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (selectedTab == null) return
+
     Surface(
-        modifier = modifier.fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
             .navigationBarsPadding(),
         shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
-        shadowElevation = 14.dp,
+        tonalElevation = 3.dp,
+        shadowElevation = 16.dp,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -73,7 +72,8 @@ fun PrepPilotBottomBar(
                 PrepPilotBottomItem(
                     tab = tab,
                     isSelected = tab == selectedTab,
-                    onClick = { onTabClick(tab) }
+                    onClick = { onTabClick(tab) },
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -84,7 +84,8 @@ fun PrepPilotBottomBar(
 private fun PrepPilotBottomItem(
     tab: DashboardTab,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val label = when(tab) {
         DashboardTab.Home -> "Home"
@@ -106,27 +107,28 @@ private fun PrepPilotBottomItem(
 
     val activeColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.secondary
-    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
     val transition = updateTransition(targetState = isSelected, label = "tabTransition")
 
     val scale by transition.animateFloat(
-        transitionSpec = { tween(durationMillis = 200, easing = EaseOut) },
+        transitionSpec = { tween(durationMillis = 180, easing = EaseOut) },
         label = "itemScale"
     ) {state ->  if (state) 1.0f else 0.9f}
 
     val blobAlpha by transition.animateFloat(
+        transitionSpec = { tween(durationMillis = 220) },
         label = "blobAlpha"
     ) { state -> if (state) 1f else 0f }
 
     val labelColor by transition.animateColor(
+        transitionSpec = { tween(durationMillis = 220) },
         label = "labelColor"
     ) { state -> if (state) activeColor else inactiveColor }
 
     Column(
-        modifier = Modifier
-            .width(64.dp)
+        modifier = modifier
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -137,49 +139,51 @@ private fun PrepPilotBottomItem(
                 scaleY = scale
             },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier.size(56.dp, 44.dp),
+            modifier = Modifier.size(56.dp, 42.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 56.dp, height = 44.dp)
+                    .size(width = 52.dp, height = 38.dp)
                     .graphicsLayer {
                         alpha = blobAlpha
-                        scaleX = if (isSelected) 1f else 0.7f
-                        scaleY = if (isSelected) 1f else 0.7f
+                        scaleX = if (isSelected) 1f else 0.8f
+                        scaleY = if (isSelected) 1f else 0.8f
                     }
                     .shadow(
-                        elevation = if (isSelected) 10.dp else 0.dp,
-                        shape = RoundedCornerShape(18.dp),
-                        spotColor = activeColor.copy(alpha = 0.4f)
+                        elevation = if (isSelected) 8.dp else 0.dp,
+                        shape = RoundedCornerShape(16.dp),
+                        spotColor = activeColor.copy(alpha = 0.5f)
                     )
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(secondaryColor, activeColor)
                         ),
-                        shape = RoundedCornerShape(18.dp)
+                        shape = RoundedCornerShape(16.dp)
                     )
             )
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = if (isSelected) onPrimaryColor else inactiveColor,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.sp
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 10.sp
             ),
             color = labelColor
         )
         Box(
             modifier = Modifier
+                .padding(top = 2.dp)
                 .size(4.dp)
                 .graphicsLayer {
                     alpha = blobAlpha
