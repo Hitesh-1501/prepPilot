@@ -251,7 +251,6 @@ private fun PrepPilotNavGraph(
                 }
             )
         }
-
         composable(PrepPilotRoute.Profile.route) {
             ProfileRoute(
                 onBackClick = {
