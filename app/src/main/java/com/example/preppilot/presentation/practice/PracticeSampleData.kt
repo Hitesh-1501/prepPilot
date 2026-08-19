@@ -1,4 +1,9 @@
 package com.example.preppilot.presentation.practice
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.ui.graphics.Color
 
 object PracticeSampleData {
@@ -38,22 +43,22 @@ object PracticeSampleData {
     val practiceModes = listOf(
         PracticeModeUi(
             title = "DSA Questions",
-            iconText = "DSA",
+            icon = Icons.Rounded.Category,
             accentColor = Color(0xFF6B4EFF)
         ),
         PracticeModeUi(
             title = "System Design",
-            iconText = "SD",
+            icon = Icons.Rounded.AccountTree,
             accentColor = Color(0xFF7C3AED)
         ),
         PracticeModeUi(
             title = "Behavioral",
-            iconText = "BH",
+            icon = Icons.Rounded.Forum,
             accentColor = Color(0xFFFF8A3D)
         ),
         PracticeModeUi(
             title = "HR Interview",
-            iconText = "HR",
+            icon = Icons.Rounded.Groups,
             accentColor = Color(0xFFB14CFF)
         )
     )
