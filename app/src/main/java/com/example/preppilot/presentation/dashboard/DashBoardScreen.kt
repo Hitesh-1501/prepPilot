@@ -136,7 +136,7 @@ private fun EmptyDashboardContent(
     )
 
     DashboardEmptyHeroCard(
-        illustrationRes = R.drawable.login_illustration,
+        illustrationRes = R.drawable.dashboard_illustration,
         onStartInterviewClick = onStartInterviewClick,
         onExplorePracticeClick = onExplorePracticeClick
     )
