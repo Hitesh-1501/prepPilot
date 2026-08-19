@@ -3,6 +3,8 @@ package com.example.preppilot.presentation.practice
 import androidx.compose.ui.graphics.Color
 
 
+import androidx.compose.ui.graphics.vector.ImageVector
+
 data class PracticeRecommendationUi(
     val title: String,
     val subtitle: String,
@@ -16,7 +18,7 @@ data class PracticeRecommendationUi(
 
 data class PracticeModeUi(
     val title: String,
-    val iconText: String,
+    val icon: ImageVector,
     val accentColor: Color
 )
 
