@@ -49,7 +49,6 @@ fun PracticeRoute(
     )
 }
 
-
 @Composable
 private fun PracticeScreen(
     uiState: PracticeUiState,
