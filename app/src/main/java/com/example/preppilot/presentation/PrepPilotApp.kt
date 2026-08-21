@@ -133,26 +133,21 @@ private fun PrepPilotNavGraph(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val selectedTab = currentRoute.toTopLevelDashboardTab()
 
-    val selectedTab = when (currentRoute) {
-        PrepPilotRoute.Dashboard.route -> DashboardTab.Home
-        PrepPilotRoute.Practice.route -> DashboardTab.Practice
-        PrepPilotRoute.Reports.route -> DashboardTab.Reports
-        PrepPilotRoute.Explore.route -> DashboardTab.Explore
-        PrepPilotRoute.Profile.route -> DashboardTab.Profile
-        else -> null
-    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            PrepPilotBottomBar(
-                selectedTab = selectedTab,
-                onTabClick = { tab ->
-                    navController.navigateDashboardTab(tab)
-                }
-            )
+            selectedTab?.let { tab ->
+                PrepPilotBottomBar(
+                    selectedTab = tab,
+                    onTabClick = { selectedTab ->
+                        navController.navigateDashboardTab(selectedTab)
+                    }
+                )
+            }
         }
     ) { innerPadding ->
         NavHost(
