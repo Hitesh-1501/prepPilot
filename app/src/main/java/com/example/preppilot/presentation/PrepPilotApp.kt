@@ -453,20 +453,34 @@ private fun PrepPilotNavGraph(
 }
 }
 
-private fun NavHostController.navigateDashboardTab(tab: DashboardTab) {
-    val route = when (tab) {
+
+private fun String?.toTopLevelDashboardTab(): DashboardTab? {
+    return when (this) {
+        PrepPilotRoute.Dashboard.route -> DashboardTab.Home
+        PrepPilotRoute.Practice.route -> DashboardTab.Practice
+        PrepPilotRoute.Reports.route -> DashboardTab.Reports
+        PrepPilotRoute.Explore.route -> DashboardTab.Explore
+        PrepPilotRoute.Profile.route -> DashboardTab.Profile
+        else -> null
+    }
+}
+private fun DashboardTab.toRoute(): String {
+    return when (this) {
         DashboardTab.Home -> PrepPilotRoute.Dashboard.route
         DashboardTab.Practice -> PrepPilotRoute.Practice.route
         DashboardTab.Reports -> PrepPilotRoute.Reports.route
         DashboardTab.Explore -> PrepPilotRoute.Explore.route
         DashboardTab.Profile -> PrepPilotRoute.Profile.route
     }
+}
 
-    navigateDashboardDestination(route)
+private fun NavHostController.navigateDashboardTab(tab: DashboardTab) {
+    navigateDashboardDestination(tab.toRoute())
 }
 
 
 private fun NavHostController.navigateDashboardDestination(route: String) {
+    if (currentDestination?.route == route) return
     navigate(route) {
         launchSingleTop = true
         restoreState = true
