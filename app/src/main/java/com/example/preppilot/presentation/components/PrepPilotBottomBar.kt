@@ -45,12 +45,10 @@ import com.example.preppilot.presentation.dashboard.DashboardTab
 
 @Composable
 fun PrepPilotBottomBar(
-    selectedTab: DashboardTab?,
+    selectedTab: DashboardTab,
     onTabClick: (DashboardTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (selectedTab == null) return
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -59,7 +57,7 @@ fun PrepPilotBottomBar(
         shape = RoundedCornerShape(32.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 3.dp,
-        shadowElevation = 16.dp,
+        shadowElevation = 16.dp
     ) {
         Row(
             modifier = Modifier
@@ -87,22 +85,20 @@ private fun PrepPilotBottomItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val label = when(tab) {
+    val label = when (tab) {
         DashboardTab.Home -> "Home"
         DashboardTab.Practice -> "Practice"
         DashboardTab.Reports -> "Reports"
         DashboardTab.Explore -> "Explore"
         DashboardTab.Profile -> "Profile"
-
     }
 
-    val icon = when(tab) {
+    val icon = when (tab) {
         DashboardTab.Home -> Icons.Rounded.Home
         DashboardTab.Practice -> Icons.Rounded.TrackChanges
         DashboardTab.Reports -> Icons.Rounded.BarChart
         DashboardTab.Explore -> Icons.Rounded.Explore
         DashboardTab.Profile -> Icons.Rounded.Person
-
     }
 
     val activeColor = MaterialTheme.colorScheme.primary
@@ -115,17 +111,23 @@ private fun PrepPilotBottomItem(
     val scale by transition.animateFloat(
         transitionSpec = { tween(durationMillis = 180, easing = EaseOut) },
         label = "itemScale"
-    ) {state ->  if (state) 1.0f else 0.9f}
+    ) { state ->
+        if (state) 1.0f else 0.9f
+    }
 
     val blobAlpha by transition.animateFloat(
         transitionSpec = { tween(durationMillis = 220) },
         label = "blobAlpha"
-    ) { state -> if (state) 1f else 0f }
+    ) { state ->
+        if (state) 1f else 0f
+    }
 
     val labelColor by transition.animateColor(
         transitionSpec = { tween(durationMillis = 220) },
         label = "labelColor"
-    ) { state -> if (state) activeColor else inactiveColor }
+    ) { state ->
+        if (state) activeColor else inactiveColor
+    }
 
     Column(
         modifier = modifier
@@ -134,7 +136,7 @@ private fun PrepPilotBottomItem(
                 indication = null,
                 onClick = onClick
             )
-            .graphicsLayer{
+            .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             },
@@ -142,7 +144,7 @@ private fun PrepPilotBottomItem(
         verticalArrangement = Arrangement.Center
     ) {
         Box(
-            modifier = Modifier.size(56.dp, 42.dp),
+            modifier = Modifier.size(width = 56.dp, height = 42.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -193,4 +195,3 @@ private fun PrepPilotBottomItem(
         )
     }
 }
-
