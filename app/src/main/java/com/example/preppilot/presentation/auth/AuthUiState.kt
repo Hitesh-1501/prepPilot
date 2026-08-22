@@ -7,11 +7,19 @@ data class AuthUiState(
     val confirmPassword: String = "",
     val termsAccepted: Boolean = true,
 
+    val phoneNumber: String = "",
+    val otpCode: String = "",
+    val phoneVerificationId: String? = null,
+    val activeAuthMethod: AuthMethod? = null,
+
+
     val fullNameError: String? = null,
     val emailError: String? = null,
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
     val termsError: String? = null,
+    val phoneNumberError: String? = null,
+    val otpCodeError: String? = null,
 
 
     val isLoading: Boolean = false,
@@ -20,6 +28,12 @@ data class AuthUiState(
     val successMessage: String? = null
 )
 
+
+enum class AuthMethod {
+    Email,
+    Google,
+    Phone
+}
 sealed interface AuthDestination {
     data object Dashboard: AuthDestination
     data object ProfileSetup: AuthDestination
