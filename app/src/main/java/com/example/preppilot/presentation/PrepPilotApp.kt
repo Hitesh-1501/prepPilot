@@ -261,7 +261,8 @@ private fun PrepPilotNavGraph(
                     },
                     onProfileClick = {
                         navController.navigateDashboardDestination(PrepPilotRoute.Profile.route)
-                    }
+                    },
+                    onLogoutClick = onLogout
                 )
             }
 
