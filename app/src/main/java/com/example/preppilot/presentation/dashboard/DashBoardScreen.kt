@@ -37,6 +37,7 @@ fun DashboardRoute(
     onViewWeakTopicsClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -52,7 +53,8 @@ fun DashboardRoute(
         onViewSkillDetailsClick = onViewSkillDetailsClick,
         onViewWeakTopicsClick = onViewWeakTopicsClick,
         onNotificationClick = onNotificationClick,
-        onProfileClick = onProfileClick
+        onProfileClick = onProfileClick,
+        onLogoutClick = onLogoutClick
     )
 }
 
@@ -69,7 +71,8 @@ private fun DashboardScreen(
     onViewSkillDetailsClick: () -> Unit = {},
     onViewWeakTopicsClick: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    onProfileClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {}
 ) {
     when (state) {
         DashboardUiState.Loading -> DashboardLoadingContent(modifier = modifier)
@@ -104,7 +107,8 @@ private fun DashboardScreen(
                         onViewSkillDetailsClick = onViewSkillDetailsClick,
                         onViewWeakTopicsClick = onViewWeakTopicsClick,
                         onNotificationClick = onNotificationClick,
-                        onProfileClick = onProfileClick
+                        onProfileClick = onProfileClick,
+                        onLogoutClick = onLogoutClick
                     )
                 }
                 Spacer(modifier = Modifier.height(100.dp))
@@ -157,13 +161,15 @@ private fun PopulatedDashboardContent(
     onViewSkillDetailsClick: () -> Unit,
     onViewWeakTopicsClick: () -> Unit,
     onNotificationClick: () -> Unit,
-    onProfileClick: () -> Unit
+    onProfileClick: () -> Unit,
+    onLogoutClick : () -> Unit
 ) {
     DashboardHeader(
         userName = state.profile.userName,
         avatarRes = R.drawable.profile_avtar,
         onNotificationClick = onNotificationClick,
-        onProfileClick = onProfileClick
+        onProfileClick = onProfileClick,
+        onLogoutClick = onLogoutClick
     )
 
     DashboardMetricGrid(metrics = state.metrics)
