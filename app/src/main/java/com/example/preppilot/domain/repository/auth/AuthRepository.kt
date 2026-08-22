@@ -18,6 +18,16 @@ interface AuthRepository {
     suspend fun sendPasswordResetEmail(
         email: String
     ): Result<Unit>
+
+    suspend fun signInWithGoogleIdToken(
+        idToken: String
+    ): Result<Unit>
+
+    suspend fun signWithPhoneOtp(
+        verificationId: String,
+        otp: String
+    ): Result<Unit>
+
     fun logout()
 
 }
