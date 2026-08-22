@@ -2,6 +2,8 @@ package com.example.preppilot.data.repository
 
 import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.PhoneAuthProvider
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -42,6 +44,36 @@ class FirebaseAuthRepository @Inject constructor(
         return try {
             firebaseAuth
                 .sendPasswordResetEmail(email.trim())
+                .await()
+            Result.success(Unit)
+        } catch (exception: Exception) {
+            Result.failure(exception)
+        }
+    }
+
+    override suspend fun signInWithGoogleIdToken(idToken: String): Result<Unit> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken,null)
+            firebaseAuth
+                .signInWithCredential(credential)
+                .await()
+            Result.success(Unit)
+        } catch (exception: Exception) {
+            Result.failure(exception)
+        }
+    }
+
+    override suspend fun signWithPhoneOtp(
+        verificationId: String,
+        otp: String
+    ): Result<Unit> {
+        return try {
+            val credential = PhoneAuthProvider.getCredential(
+                verificationId.trim(),
+                otp.trim()
+            )
+            firebaseAuth
+                .signInWithCredential(credential)
                 .await()
             Result.success(Unit)
         } catch (exception: Exception) {
