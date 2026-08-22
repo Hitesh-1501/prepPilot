@@ -32,6 +32,11 @@ fun SignupRoute(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val launchGoogleSignIn = rememberGoogleSignInLauncher(
+        onIdTokenReceived = viewModel::submitGoogleSignIn,
+        onError = viewModel::onExternalAuthError
+    )
+
     LaunchedEffect(uiState.postAuthDestination) {
         uiState.postAuthDestination?.let { destination ->
             viewModel.resetAuthState()
@@ -46,6 +51,10 @@ fun SignupRoute(
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
         onSubmitSignup = viewModel::submitSignup,
+        onGoogleClick = launchGoogleSignIn,
+        onPhoneClick = {
+            viewModel.onExternalAuthError("Phone authentication will be connected in the next step.")
+        },
         onLoginClick = onLoginClick,
         onTermsAcceptedChange = viewModel::onTermsAcceptedChange
     )
@@ -59,6 +68,8 @@ private fun SignupScreen(
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
     onSubmitSignup: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onPhoneClick: () -> Unit,
     onLoginClick: () -> Unit,
     onTermsAcceptedChange: (Boolean) -> Unit,
 ) {
@@ -166,7 +177,7 @@ private fun SignupScreen(
             AuthOptionButton(
                 text = "Continue with Phone Number",
                 icon = R.drawable.ic_phone,
-                onClick = { /* TODO: Phone Auth */ },
+                onClick = onPhoneClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !uiState.isLoading
             )
@@ -177,7 +188,7 @@ private fun SignupScreen(
             AuthOptionButton(
                 text = "Continue with Google",
                 icon = R.drawable.ic_google,
-                onClick = { /* TODO: Google Auth */ },
+                onClick = onGoogleClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !uiState.isLoading
             )
