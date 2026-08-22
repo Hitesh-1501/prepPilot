@@ -75,6 +75,40 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun onPhoneNumberChange(value: String) {
+        _uiState.update {
+            it.copy(
+                phoneNumber = value,
+                phoneNumberError = null,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
+    }
+
+    fun onOtpCodeChange(value: String) {
+        _uiState.update {
+            it.copy(
+                otpCode = value,
+                otpCodeError = null,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
+    }
+
+    fun onVerificationIdReceived(verificationId: String) {
+        _uiState.update {
+            it.copy(
+                phoneVerificationId = verificationId,
+                activeAuthMethod = AuthMethod.Phone,
+                isLoading = false,
+                errorMessage = null,
+                successMessage = "OTP sent successfully"
+            )
+        }
+    }
+
     fun submitLogin() {
         val state = _uiState.value
         val emailError = validateEmail(state.email)
@@ -93,6 +127,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
+                    activeAuthMethod = AuthMethod.Email,
                     isLoading = true,
                     errorMessage = null
                 )
@@ -153,6 +188,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
+                    activeAuthMethod = AuthMethod.Email,
                     isLoading = true,
                     errorMessage = null
                 )
@@ -167,6 +203,91 @@ class AuthViewModel @Inject constructor(
                     routeAfterAuthentication()
                 },
                 onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            postAuthDestination = null,
+                            errorMessage = exception.toUserMessage()
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun submitGoogleSignIn(idToken: String?) {
+        if (idToken.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    activeAuthMethod = AuthMethod.Google,
+                    postAuthDestination = null,
+                    errorMessage = "Google sign-in token not found. Please try again."
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    activeAuthMethod = AuthMethod.Google,
+                    isLoading = true,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+            val result = authRepository.signInWithGoogleIdToken(idToken)
+            result.fold(
+                onSuccess = {
+                    routeAfterAuthentication()
+                },
+                onFailure = {exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            postAuthDestination = null,
+                            errorMessage = exception.toUserMessage()
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun submitPhoneOtp() {
+        val state = _uiState.value
+        val verificationId = state.phoneVerificationId
+        val otpError = validateOtpCode(state.otpCode)
+
+        if (verificationId.isNullOrBlank() || otpError != null) {
+            _uiState.update {
+                it.copy(
+                    otpCodeError = otpError ?: "Please request OTP again",
+                    postAuthDestination = null,
+                    errorMessage = null
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    activeAuthMethod = AuthMethod.Phone,
+                    isLoading = true,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+
+            val result = authRepository.signWithPhoneOtp(
+                verificationId = verificationId,
+                otp = state.otpCode
+            )
+            result.fold(
+                onSuccess = {
+                    routeAfterAuthentication()
+                },
+                onFailure =  { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -273,7 +394,8 @@ class AuthViewModel @Inject constructor(
             it.copy(
                 isLoading = false,
                 postAuthDestination = null,
-                errorMessage = null
+                errorMessage = null,
+                successMessage = null
             )
         }
     }
@@ -304,6 +426,14 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    private fun validateOtpCode(value: String): String? {
+        return when {
+            value.trim().isEmpty() -> "OTP is required"
+            value.trim().length < 6 -> "Enter a valid 6 digit OTP"
+            else -> null
+        }
+    }
+
     private fun Boolean.toAuthDestination(): AuthDestination {
         return if(this) {
             AuthDestination.Dashboard
@@ -321,6 +451,10 @@ class AuthViewModel @Inject constructor(
             "ERROR_WRONG_PASSWORD" -> "Incorrect password"
             "ERROR_INVALID_CREDENTIAL" -> "Invalid email or password"
             "ERROR_NETWORK_REQUEST_FAILED" -> "Please check your internet connection"
+            "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" -> "An account already exists with another sign-in method"
+            "ERROR_INVALID_VERIFICATION_CODE" -> "Invalid OTP. Please check and try again"
+            "ERROR_SESSION_EXPIRED" -> "OTP expired. Please request a new code"
+            "ERROR_TOO_MANY_REQUESTS" -> "Too many attempts. Please try again later"
             else -> localizedMessage ?: "Authentication failed. Please try again"
         }
     }
