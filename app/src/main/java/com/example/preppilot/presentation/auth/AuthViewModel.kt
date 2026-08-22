@@ -109,6 +109,17 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun onExternalAuthError(message: String) {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                postAuthDestination = null,
+                errorMessage = message,
+                successMessage = null
+            )
+        }
+    }
+
     fun submitLogin() {
         val state = _uiState.value
         val emailError = validateEmail(state.email)
