@@ -41,6 +41,11 @@ fun LoginRoute(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    val launchGoogleSignIn = rememberGoogleSignInLauncher(
+        onIdTokenReceived = viewModel::submitGoogleSignIn,
+        onError = viewModel::onExternalAuthError
+    )
+
     LaunchedEffect(uiState.postAuthDestination) {
         uiState.postAuthDestination?.let { destination ->
             viewModel.resetAuthState()
@@ -54,6 +59,10 @@ fun LoginRoute(
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = viewModel::submitLogin,
         onForgotPasswordClick = viewModel::sendPasswordResetEmail,
+        onGoogleClick = launchGoogleSignIn,
+        onPhoneClick = {
+            viewModel.onExternalAuthError("Phone authentication will be connected in the next step.")
+        },
         onSignupClick = onSignupClick
     )
 }
@@ -65,6 +74,8 @@ private fun LoginScreen(
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
     onForgotPasswordClick: () -> Unit,
+    onGoogleClick: () -> Unit,
+    onPhoneClick: () -> Unit,
     onSignupClick: () -> Unit
 ) {
     var isPasswordVisible by remember { mutableStateOf(false) }
@@ -155,14 +166,14 @@ private fun LoginScreen(
                 AuthOptionButton(
                     text = "Google",
                     icon = R.drawable.ic_google,
-                    onClick = { /* TODO */ },
+                    onClick = onGoogleClick,
                     modifier = Modifier.weight(1f),
                     enabled = !uiState.isLoading
                 )
                 AuthOptionButton(
                     text = "Phone",
                     icon = R.drawable.ic_phone,
-                    onClick = { /* TODO */ },
+                    onClick = onPhoneClick,
                     modifier = Modifier.weight(1f),
                     enabled = !uiState.isLoading
 
