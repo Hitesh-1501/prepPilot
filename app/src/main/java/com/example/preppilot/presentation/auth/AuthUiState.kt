@@ -7,6 +7,8 @@ data class AuthUiState(
     val confirmPassword: String = "",
     val termsAccepted: Boolean = true,
 
+
+    val countryCode: String = "+91",
     val phoneNumber: String = "",
     val otpCode: String = "",
     val phoneVerificationId: String? = null,
@@ -27,6 +29,10 @@ data class AuthUiState(
     val errorMessage: String? = null,
     val successMessage: String? = null
 )
+
+fun AuthUiState.fullPhoneNumber(): String {
+    return countryCode + phoneNumber.filter(Char::isDigit)
+}
 
 
 enum class AuthMethod {
