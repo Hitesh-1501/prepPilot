@@ -78,7 +78,7 @@ class AuthViewModel @Inject constructor(
     fun onPhoneNumberChange(value: String) {
         _uiState.update {
             it.copy(
-                phoneNumber = value,
+                phoneNumber =  value.filter(Char::isDigit).take(10),
                 phoneNumberError = null,
                 errorMessage = null,
                 successMessage = null
@@ -89,7 +89,7 @@ class AuthViewModel @Inject constructor(
     fun onOtpCodeChange(value: String) {
         _uiState.update {
             it.copy(
-                otpCode = value,
+                otpCode = value.filter(Char::isDigit).take(6),
                 otpCodeError = null,
                 errorMessage = null,
                 successMessage = null
@@ -97,10 +97,64 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun submitPhoneNumberForOtp(
+        onValidPhoneNumber: (String) -> Unit
+    ) {
+        val state = _uiState.value
+        val phoneError = validatePhoneNumber(state.phoneNumber)
+        val termsError = if (!state.termsAccepted) {
+            "Please accept the terms and privacy policy"
+        } else {
+            null
+        }
+
+        if (phoneError != null || termsError != null) {
+            _uiState.update {
+                it.copy(
+                    phoneNumberError = phoneError,
+                    termsError = termsError,
+                    postAuthDestination = null,
+                    errorMessage = null,
+                    successMessage = null
+                )
+            }
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                activeAuthMethod = AuthMethod.Phone,
+                isLoading = true,
+                phoneNumberError = null,
+                termsError = null,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
+        onValidPhoneNumber(state.fullPhoneNumber())
+    }
+
+
     fun onVerificationIdReceived(verificationId: String) {
         _uiState.update {
             it.copy(
                 phoneVerificationId = verificationId,
+                activeAuthMethod = AuthMethod.Phone,
+                isLoading = false,
+                errorMessage = null,
+                successMessage = "OTP sent successfully"
+            )
+        }
+    }
+
+    fun startPhoneOtpVerification(
+        verificationId: String,
+        phoneNumber: String
+    ) {
+        _uiState.update {
+            it.copy(
+                phoneVerificationId = verificationId,
+                phoneNumber = phoneNumber,
                 activeAuthMethod = AuthMethod.Phone,
                 isLoading = false,
                 errorMessage = null,
@@ -434,6 +488,15 @@ class AuthViewModel @Inject constructor(
                 postAuthDestination = destination,
                 errorMessage = null
             )
+        }
+    }
+
+    private fun validatePhoneNumber(value: String): String? {
+        val digits = value.filter(Char::isDigit)
+        return when {
+            digits.isEmpty() -> "Phone number is required"
+            digits.length != 10 -> "Enter a valid 10 digit phone number"
+            else -> null
         }
     }
 
