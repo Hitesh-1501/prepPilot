@@ -429,7 +429,6 @@ fun VerifyingOtpContent(
         ),
         label = "ring_alpha"
     )
-
     Column(
         modifier = modifier
             .fillMaxSize()
