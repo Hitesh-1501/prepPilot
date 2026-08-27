@@ -28,6 +28,7 @@ import com.example.preppilot.R
 fun SignupRoute(
     onSignupSuccess: (AuthDestination) -> Unit,
     onLoginClick: () -> Unit,
+    onPhoneClick: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -52,9 +53,7 @@ fun SignupRoute(
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
         onSubmitSignup = viewModel::submitSignup,
         onGoogleClick = launchGoogleSignIn,
-        onPhoneClick = {
-            viewModel.onExternalAuthError("Phone authentication will be connected in the next step.")
-        },
+        onPhoneClick = onPhoneClick,
         onLoginClick = onLoginClick,
         onTermsAcceptedChange = viewModel::onTermsAcceptedChange
     )
