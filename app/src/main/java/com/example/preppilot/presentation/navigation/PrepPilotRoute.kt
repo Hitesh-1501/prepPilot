@@ -1,10 +1,26 @@
 package com.example.preppilot.presentation.navigation
 
+import android.net.Uri
+
 sealed class PrepPilotRoute(val route: String) {
     data object Onboarding: PrepPilotRoute("onboarding")
 
     data object Login : PrepPilotRoute("login")
     data object Signup : PrepPilotRoute("signup")
+
+    data object PhoneAuth : PrepPilotRoute("phone_auth")
+
+    data object PhoneOtp: PrepPilotRoute("phone_otp/{verificationId}/{phoneNumber}"){
+        const val VERIFICATION_ID_ARG = "verificationId"
+        const val PHONE_NUMBER_ARG = "phoneNumber"
+
+        fun createRoute(
+            verificationId: String,
+            phoneNumber: String
+        ): String {
+            return "phone_otp/${Uri.encode(verificationId)}/${Uri.encode(phoneNumber)}"
+        }
+    }
     data object Dashboard : PrepPilotRoute("dashboard")
 
     data object Practice : PrepPilotRoute("practice")
