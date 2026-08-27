@@ -27,14 +27,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.preppilot.R
 import com.example.preppilot.presentation.auth.AuthDestination
 import com.example.preppilot.presentation.auth.LoginRoute
+import com.example.preppilot.presentation.auth.PhoneAuthRoute
+import com.example.preppilot.presentation.auth.PhoneOtpRoute
 import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.components.PrepPilotBottomBar
 import com.example.preppilot.presentation.dashboard.DashboardRoute
@@ -207,6 +211,9 @@ private fun PrepPilotNavGraph(
                     },
                     onSignupClick = {
                         navController.navigate(PrepPilotRoute.Signup.route)
+                    },
+                    onPhoneClick = {
+                        navController.navigate(PrepPilotRoute.PhoneAuth.route)
                     }
                 )
             }
@@ -223,6 +230,78 @@ private fun PrepPilotNavGraph(
                     onLoginClick = {
                         navController.navigate(PrepPilotRoute.Login.route) {
                             popUpTo(PrepPilotRoute.Signup.route) {
+                                inclusive = true
+                            }
+                        }
+                    },
+                    onPhoneClick = {
+                        navController.navigate(PrepPilotRoute.PhoneAuth.route)
+                    }
+                )
+            }
+
+            composable(PrepPilotRoute.PhoneAuth.route) {
+                PhoneAuthRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onOtpSent = { verificationId, phoneNumber ->
+                        navController.navigate(
+                            PrepPilotRoute.PhoneOtp.createRoute(
+                                verificationId = verificationId,
+                                phoneNumber = phoneNumber
+                            )
+                        )
+                    },
+                    onEmailClick = {
+                        navController.navigate(PrepPilotRoute.Login.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onSignupClick = {
+                        navController.navigate(PrepPilotRoute.Signup.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onVerificationSuccess = { destination ->
+                        navController.navigate(destination.route) {
+                            popUpTo(PrepPilotRoute.PhoneAuth.route) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = PrepPilotRoute.PhoneOtp.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PhoneOtp.VERIFICATION_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PhoneOtp.PHONE_NUMBER_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+                val verificationId = backStackEntry.arguments
+                    ?.getString(PrepPilotRoute.PhoneOtp.VERIFICATION_ID_ARG)
+                    .orEmpty()
+                val phoneNumber = backStackEntry.arguments
+                    ?.getString(PrepPilotRoute.PhoneOtp.PHONE_NUMBER_ARG)
+                    .orEmpty()
+                PhoneOtpRoute(
+                    verificationId = verificationId,
+                    phoneNumber = phoneNumber,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onEditPhoneClick =  {
+                       navController.popBackStack(PrepPilotRoute.PhoneAuth.route, inclusive = false)
+                    },
+                    onVerificationSuccess = { destination ->
+                        navController.navigate(destination.route) {
+                            popUpTo(PrepPilotRoute.PhoneOtp.route) {
                                 inclusive = true
                             }
                         }
