@@ -34,10 +34,10 @@ import com.example.preppilot.R
 @Composable
 fun PhoneAuthRoute(
     onBackClick: () -> Unit,
-    onOtpSent: (verificationId: String, phoneNumber: String) -> String,
+    onOtpSent: (verificationId: String, phoneNumber: String) -> Unit,
     onEmailClick: () -> Unit,
     onSignupClick: () -> Unit,
-    onGoogleSuccess: (AuthDestination) -> Unit,
+    onVerificationSuccess: (AuthDestination) -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 
 ) {
@@ -61,7 +61,7 @@ fun PhoneAuthRoute(
     LaunchedEffect(uiState.postAuthDestination) {
         uiState.postAuthDestination?.let { destination ->
             viewModel.resetAuthState()
-            onGoogleSuccess(destination)
+            onVerificationSuccess(destination)
         }
     }
     PhoneAuthScreen(
