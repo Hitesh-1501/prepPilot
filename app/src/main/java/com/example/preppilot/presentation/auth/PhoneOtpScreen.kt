@@ -140,7 +140,7 @@ private fun PhoneOtpScreen(
 
         Spacer(modifier = Modifier.height(28.dp))
         Text(
-            text = "Resend OTP in 00:28",
+            text = "Resend OTP will be available soon",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Medium
