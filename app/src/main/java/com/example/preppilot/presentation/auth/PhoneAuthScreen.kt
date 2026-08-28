@@ -18,9 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -30,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.R
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun PhoneAuthRoute(
@@ -42,20 +41,12 @@ fun PhoneAuthRoute(
 
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var requestedPhoneNumber by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
 
     val launchGoogleSignIn = rememberGoogleSignInLauncher(
         onIdTokenReceived = viewModel::submitGoogleSignIn,
         onError = viewModel::onExternalAuthError
-    )
-
-    val launchPhoneVerification  = rememberPhoneVerificationLauncher(
-        onCodeSent = { verificationId ->
-            viewModel.onVerificationIdReceived(verificationId)
-            onOtpSent(verificationId, requestedPhoneNumber)
-        },
-        onVerificationFailed = viewModel::onExternalAuthError,
-        onAutoCodeRetrieved = viewModel::onOtpCodeChange
     )
 
     LaunchedEffect(uiState.postAuthDestination) {
@@ -70,10 +61,10 @@ fun PhoneAuthRoute(
         onPhoneNumberChange = viewModel::onPhoneNumberChange,
         onTermsAcceptedChange = viewModel::onTermsAcceptedChange,
         onSendOtpClick = {
-            viewModel.submitPhoneNumberForOtp { phoneNumber ->
-                requestedPhoneNumber = phoneNumber
-                launchPhoneVerification(phoneNumber)
-            }
+           viewModel.submitPhoneNumberForOtp(
+               activity = activity,
+               onOtpSent = onOtpSent
+           )
         },
         onGoogleClick = launchGoogleSignIn,
         onEmailClick = onEmailClick,
