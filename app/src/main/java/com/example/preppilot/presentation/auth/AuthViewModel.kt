@@ -1,9 +1,12 @@
 package com.example.preppilot.presentation.auth
 
+import android.app.Activity
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.preppilot.domain.repository.auth.AuthRepository
+import com.example.preppilot.domain.repository.auth.PhoneAuthCallbacks
+import com.example.preppilot.domain.repository.auth.PhoneAuthRepository
 import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val phoneAuthRepository: PhoneAuthRepository,
     private val isProfileCompletedUseCase: IsProfileCompletedUseCase
 ): ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -98,7 +102,8 @@ class AuthViewModel @Inject constructor(
     }
 
     fun submitPhoneNumberForOtp(
-        onValidPhoneNumber: (String) -> Unit
+        activity: Activity?,
+        onOtpSent: (verificationId: String, phoneNumber: String) -> Unit
     ) {
         val state = _uiState.value
         val phoneError = validatePhoneNumber(state.phoneNumber)
@@ -106,6 +111,16 @@ class AuthViewModel @Inject constructor(
             "Please accept the terms and privacy policy"
         } else {
             null
+        }
+
+        if (activity == null) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = "Unable to start phone verification. Please reopen the app and try again."
+                )
+            }
+            return
         }
 
         if (phoneError != null || termsError != null) {
@@ -121,6 +136,8 @@ class AuthViewModel @Inject constructor(
             return
         }
 
+        val formattedPhoneNumber = state.fullPhoneNumber()
+
         _uiState.update {
             it.copy(
                 activeAuthMethod = AuthMethod.Phone,
@@ -131,7 +148,48 @@ class AuthViewModel @Inject constructor(
                 successMessage = null
             )
         }
-        onValidPhoneNumber(state.fullPhoneNumber())
+
+        phoneAuthRepository.sendOtp(
+            activity = activity,
+            phoneNumber = formattedPhoneNumber,
+            callbacks = object : PhoneAuthCallbacks {
+                override fun onCodeSent(verificationId: String) {
+                    _uiState.update {
+                        it.copy(
+                            phoneVerificationId = verificationId,
+                            activeAuthMethod = AuthMethod.Phone,
+                            isLoading = false,
+                            errorMessage = null,
+                            successMessage = "OTP sent successfully"
+                        )
+                    }
+                    onOtpSent(verificationId, formattedPhoneNumber)
+                }
+
+                override fun onVerificationCompleted(otpCode: String?) {
+                    _uiState.update {
+                        it.copy(
+                            otpCode = otpCode.orEmpty(),
+                            activeAuthMethod = AuthMethod.Phone,
+                            isLoading = false,
+                            errorMessage = null,
+                            successMessage = "OTP detected automatically"
+                        )
+                    }
+                }
+
+                override fun onVerificationFailed(message: String) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            postAuthDestination = null,
+                            errorMessage = message,
+                            successMessage = null
+                        )
+                    }
+                }
+            }
+        )
     }
 
 
@@ -344,7 +402,7 @@ class AuthViewModel @Inject constructor(
                 )
             }
 
-            val result = authRepository.signWithPhoneOtp(
+            val result = phoneAuthRepository.verifyOtp(
                 verificationId = verificationId,
                 otp = state.otpCode
             )
