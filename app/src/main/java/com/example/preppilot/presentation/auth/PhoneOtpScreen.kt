@@ -14,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +37,8 @@ fun PhoneOtpRoute(
     viewModel: AuthViewModel = hiltViewModel()
 ){
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
     LaunchedEffect(verificationId,phoneNumber) {
         viewModel.startPhoneOtpVerification(
             verificationId = verificationId,
@@ -55,17 +59,14 @@ fun PhoneOtpRoute(
             phoneNumber = phoneNumber,
             onBackClick = onBackClick,
             onEditPhoneClick = onEditPhoneClick,
+            onResendClick = {
+                viewModel.resendPhoneOtp(activity)
+            },
             onOtpChange = viewModel::onOtpCodeChange,
             onVerifyClick = viewModel::submitPhoneOtp
         )
     }
-
 }
-
-
-
-
-
 
 @Composable
 private fun PhoneOtpScreen(
@@ -74,6 +75,7 @@ private fun PhoneOtpScreen(
     onBackClick: () -> Unit,
     onEditPhoneClick: () -> Unit,
     onOtpChange: (String) -> Unit,
+    onResendClick: () -> Unit,
     onVerifyClick: () -> Unit
 ) {
     Column(
@@ -140,9 +142,22 @@ private fun PhoneOtpScreen(
 
         Spacer(modifier = Modifier.height(28.dp))
         Text(
-            text = "Resend OTP will be available soon",
+            text = if (uiState.canResendOtp) {
+                "Resend OTP"
+            } else {
+                "Resend OTP in 00:${uiState.resendCountdownSeconds.toString().padStart(2, '0')}"
+            },
+            modifier = Modifier.clickable(
+                enabled = uiState.canResendOtp && !uiState.isLoading
+            ) {
+                onResendClick()
+            },
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = if (uiState.canResendOtp) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
             fontWeight = FontWeight.Medium
         )
 
