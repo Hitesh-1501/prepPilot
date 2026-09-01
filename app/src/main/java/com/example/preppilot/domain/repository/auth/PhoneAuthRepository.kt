@@ -6,6 +6,7 @@ interface PhoneAuthRepository {
     fun sendOtp(
         activity: Activity,
         phoneNumber: String,
+        resendToken: Any? = null,
         callbacks: PhoneAuthCallbacks
     )
 
@@ -16,7 +17,7 @@ interface PhoneAuthRepository {
 }
 
 interface PhoneAuthCallbacks {
-    fun onCodeSent(verificationId: String)
+    fun onCodeSent(verificationId: String, resendToken: Any?)
     fun onVerificationCompleted(otpCode: String?)
     fun onVerificationFailed(message: String)
 }
