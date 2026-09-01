@@ -41,7 +41,6 @@ fun PhoneAuthRoute(
     onSignupClick: () -> Unit,
     onVerificationSuccess: (AuthDestination) -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
-
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -79,7 +78,7 @@ fun PhoneAuthRoute(
 @Composable
 private fun PhoneAuthScreen(
     uiState: AuthUiState,
-    onBackClick: () -> Unit,
+    onBackClick: (() -> Unit)? = null,
     onPhoneNumberChange: (String) -> Unit,
     onTermsAcceptedChange: (Boolean) -> Unit,
     onSendOtpClick: () -> Unit,
@@ -91,89 +90,97 @@ private fun PhoneAuthScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PhoneAuthTopBar(onBackClick = onBackClick)
-
-        Spacer(modifier = Modifier.height(4.dp))
+        PhoneAuthTopBar(
+            onBackClick = onBackClick,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+        )
 
         Image(
             painter = painterResource(id = R.drawable.login_illustration),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(170.dp),
-            contentScale = ContentScale.Fit
+                .height(240.dp),
+            contentScale = ContentScale.Crop,
+            alignment = androidx.compose.ui.BiasAlignment(horizontalBias = 0f, verticalBias = -0.4f)
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Welcome Back!",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Login to continue your learning journey",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+            Text(
+                text = "Welcome Back!",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Login to continue your learning journey",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
 
-        Spacer(modifier = Modifier.height(14.dp))
-        AuthErrorMessage(message = uiState.errorMessage)
-        AuthSuccessMessage(message = uiState.successMessage)
+            Spacer(modifier = Modifier.height(20.dp))
+            AuthErrorMessage(message = uiState.errorMessage)
+            AuthSuccessMessage(message = uiState.successMessage)
 
-        PhoneNumberInputField(
-            value = uiState.phoneNumber,
-            onValueChange = onPhoneNumberChange,
-            errorText = uiState.phoneNumberError,
-            enabled = !uiState.isLoading
-        )
+            PhoneNumberInputField(
+                value = uiState.phoneNumber,
+                onValueChange = onPhoneNumberChange,
+                errorText = uiState.phoneNumberError,
+                enabled = !uiState.isLoading
+            )
 
-        Spacer(modifier = Modifier.height(6.dp))
-        PhoneTermsRow(
-            checked = uiState.termsAccepted,
-            onCheckedChange = onTermsAcceptedChange,
-            errorText = uiState.termsError,
-            enabled = !uiState.isLoading
-        )
+            Spacer(modifier = Modifier.height(10.dp))
+            PhoneTermsRow(
+                checked = uiState.termsAccepted,
+                onCheckedChange = onTermsAcceptedChange,
+                errorText = uiState.termsError,
+                enabled = !uiState.isLoading
+            )
 
-        Spacer(modifier = Modifier.height(12.dp))
-        PhoneAuthPrimaryButton(
-            text = "Send OTP",
-            onClick = onSendOtpClick,
-            isLoading = uiState.isLoading,
-            enabled = !uiState.isLoading
-        )
+            Spacer(modifier = Modifier.height(16.dp))
+            PhoneAuthPrimaryButton(
+                text = "Send OTP",
+                onClick = onSendOtpClick,
+                isLoading = uiState.isLoading,
+                enabled = !uiState.isLoading
+            )
 
-        AuthDivider()
+            AuthDivider()
 
-        PhoneAuthOutlinedAction(
-            text = "Continue with Google",
-            iconRes = R.drawable.ic_google,
-            onClick = onGoogleClick,
-            enabled = !uiState.isLoading
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        PhoneAuthOutlinedAction(
-            text = "Continue with Email",
-            vectorIcon = Icons.Filled.Email,
-            onClick = onEmailClick,
-            enabled = !uiState.isLoading
-        )
+            PhoneAuthOutlinedAction(
+                text = "Continue with Google",
+                iconRes = R.drawable.ic_google,
+                onClick = onGoogleClick,
+                enabled = !uiState.isLoading
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            PhoneAuthOutlinedAction(
+                text = "Continue with Email",
+                vectorIcon = Icons.Filled.Email,
+                onClick = onEmailClick,
+                enabled = !uiState.isLoading
+            )
 
-        Spacer(modifier = Modifier.height(10.dp))
-        AuthFooterLink(
-            normalText = "New here?",
-            actionText = "Sign up",
-            onClick = onSignupClick
-        )
-        Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+            AuthFooterLink(
+                normalText = "New here?",
+                actionText = "Sign up",
+                onClick = onSignupClick
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 
