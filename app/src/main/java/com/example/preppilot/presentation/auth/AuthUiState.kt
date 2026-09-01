@@ -12,6 +12,9 @@ data class AuthUiState(
     val phoneNumber: String = "",
     val otpCode: String = "",
     val phoneVerificationId: String? = null,
+    val phoneResendToken: Any? = null,
+    val resendCountdownSeconds: Int = 0,
+    val canResendOtp: Boolean = false,
     val activeAuthMethod: AuthMethod? = null,
 
 
