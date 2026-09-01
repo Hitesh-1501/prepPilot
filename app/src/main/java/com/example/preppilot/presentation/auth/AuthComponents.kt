@@ -279,7 +279,7 @@ fun AuthDivider() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 28.dp),
+            .padding(vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         HorizontalDivider(
