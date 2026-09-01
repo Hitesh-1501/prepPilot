@@ -203,11 +203,10 @@ private fun PrepPilotNavGraph(
             composable(PrepPilotRoute.Login.route) {
                 LoginRoute(
                     onLoginSuccess = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(PrepPilotRoute.Login.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigateAfterAuthSuccess(
+                            destination = destination,
+                            popUpRoute = PrepPilotRoute.Login.route
+                        )
                     },
                     onSignupClick = {
                         navController.navigate(PrepPilotRoute.Signup.route)
@@ -221,11 +220,10 @@ private fun PrepPilotNavGraph(
             composable(PrepPilotRoute.Signup.route) {
                 SignupRoute(
                     onSignupSuccess = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(PrepPilotRoute.Signup.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigateAfterAuthSuccess(
+                            destination = destination,
+                            popUpRoute = PrepPilotRoute.Signup.route
+                        )
                     },
                     onLoginClick = {
                         navController.navigate(PrepPilotRoute.Login.route) {
@@ -264,11 +262,10 @@ private fun PrepPilotNavGraph(
                         }
                     },
                     onVerificationSuccess = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(PrepPilotRoute.PhoneAuth.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigateAfterAuthSuccess(
+                            destination = destination,
+                            popUpRoute = PrepPilotRoute.PhoneAuth.route
+                        )
                     }
                 )
             }
@@ -300,11 +297,10 @@ private fun PrepPilotNavGraph(
                        navController.popBackStack(PrepPilotRoute.PhoneAuth.route, inclusive = false)
                     },
                     onVerificationSuccess = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(PrepPilotRoute.PhoneOtp.route) {
-                                inclusive = true
-                            }
-                        }
+                        navController.navigateAfterAuthSuccess(
+                            destination = destination,
+                            popUpRoute = PrepPilotRoute.PhoneAuth.route
+                        )
                     }
                 )
             }
@@ -560,6 +556,19 @@ private fun NavHostController.navigateDashboardDestination(route: String) {
         }
     }
 }
+
+private fun NavHostController.navigateAfterAuthSuccess(
+    destination: AuthDestination,
+    popUpRoute: String
+) {
+    navigate(destination.route) {
+        launchSingleTop = true
+        popUpTo(popUpRoute) {
+            inclusive = true
+        }
+    }
+}
+
 
 private val AuthDestination.route: String
     get() = when (this) {
