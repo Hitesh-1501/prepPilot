@@ -36,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.preppilot.R
 import com.example.preppilot.presentation.auth.AuthDestination
+import com.example.preppilot.presentation.auth.AuthViewModel
 import com.example.preppilot.presentation.auth.LoginRoute
 import com.example.preppilot.presentation.auth.PhoneAuthRoute
 import com.example.preppilot.presentation.auth.PhoneOtpRoute
@@ -294,6 +295,12 @@ private fun PrepPilotNavGraph(
                 val phoneNumber = backStackEntry.arguments
                     ?.getString(PrepPilotRoute.PhoneOtp.PHONE_NUMBER_ARG)
                     .orEmpty()
+                val phoneAuthEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(PrepPilotRoute.PhoneAuth.route)
+                }
+
+                val authViewModel: AuthViewModel = hiltViewModel(phoneAuthEntry)
+
                 PhoneOtpRoute(
                     verificationId = verificationId,
                     phoneNumber = phoneNumber,
@@ -309,7 +316,8 @@ private fun PrepPilotNavGraph(
                             destination = destination,
                             popUpRoute = PrepPilotRoute.PhoneAuth.route
                         )
-                    }
+                    },
+                    viewModel = authViewModel
                 )
             }
 
