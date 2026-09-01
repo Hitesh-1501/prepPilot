@@ -10,12 +10,15 @@ import com.example.preppilot.domain.repository.auth.PhoneAuthRepository
 import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 
 @HiltViewModel
@@ -26,6 +29,7 @@ class AuthViewModel @Inject constructor(
 ): ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+    private var resendOtpTimeJob: Job?  = null
 
     fun onFullNameChange(value: String) {
         _uiState.update {
@@ -148,48 +152,13 @@ class AuthViewModel @Inject constructor(
                 successMessage = null
             )
         }
-
-        phoneAuthRepository.sendOtp(
+        sendPhoneOtp(
             activity = activity,
             phoneNumber = formattedPhoneNumber,
-            callbacks = object : PhoneAuthCallbacks {
-                override fun onCodeSent(verificationId: String) {
-                    _uiState.update {
-                        it.copy(
-                            phoneVerificationId = verificationId,
-                            activeAuthMethod = AuthMethod.Phone,
-                            isLoading = false,
-                            errorMessage = null,
-                            successMessage = "OTP sent successfully"
-                        )
-                    }
-                    onOtpSent(verificationId, formattedPhoneNumber)
-                }
-
-                override fun onVerificationCompleted(otpCode: String?) {
-                    _uiState.update {
-                        it.copy(
-                            otpCode = otpCode.orEmpty(),
-                            activeAuthMethod = AuthMethod.Phone,
-                            isLoading = false,
-                            errorMessage = null,
-                            successMessage = "OTP detected automatically"
-                        )
-                    }
-                }
-
-                override fun onVerificationFailed(message: String) {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            postAuthDestination = null,
-                            errorMessage = message,
-                            successMessage = null
-                        )
-                    }
-                }
-            }
+            resendToken = null,
+            onOtpSent = onOtpSent
         )
+
     }
 
 
@@ -212,7 +181,7 @@ class AuthViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 phoneVerificationId = verificationId,
-                phoneNumber = phoneNumber,
+                phoneNumber = phoneNumber.filter(Char::isDigit).takeLast(10),
                 activeAuthMethod = AuthMethod.Phone,
                 isLoading = false,
                 errorMessage = null,
@@ -408,6 +377,7 @@ class AuthViewModel @Inject constructor(
             )
             result.fold(
                 onSuccess = {
+                    resendOtpTimeJob?.cancel()
                     routeAfterAuthentication()
                 },
                 onFailure =  { exception ->
@@ -471,6 +441,107 @@ class AuthViewModel @Inject constructor(
                 }
             )
         }
+    }
+
+    private fun startOtpResendTimer() {
+        resendOtpTimeJob?.cancel()
+        resendOtpTimeJob = viewModelScope.launch {
+            for (seconds in OTP_RESEND_SECONDS downTo 1) {
+                _uiState.update {
+                    it.copy(
+                        resendCountdownSeconds = seconds,
+                        canResendOtp = false
+                    )
+                }
+                delay(1000L.milliseconds)
+            }
+            _uiState.update {
+                it.copy(
+                    resendCountdownSeconds = 0,
+                    canResendOtp = true
+                )
+            }
+        }
+    }
+
+    fun resendPhoneOtp(activity: Activity?) {
+        val state = _uiState.value
+        if (!state.canResendOtp) return
+        if (activity == null) {
+            _uiState.update {
+                it.copy(errorMessage = "Unable to resend OTP. Please reopen the app and try again.")
+            }
+            return
+        }
+        val formattedPhoneNumber = state.countryCode + state.phoneNumber.filter(Char::isDigit).takeLast(10)
+        _uiState.update {
+            it.copy(
+                activeAuthMethod = AuthMethod.Phone,
+                isLoading = true,
+                errorMessage = null,
+                successMessage = null
+            )
+        }
+        sendPhoneOtp(
+            activity = activity,
+            phoneNumber = formattedPhoneNumber,
+            resendToken = state.phoneResendToken,
+            onOtpSent = {_,_ -> }
+        )
+    }
+
+    private fun sendPhoneOtp(
+        activity: Activity,
+        phoneNumber: String,
+        resendToken: Any?,
+        onOtpSent: (verificationId: String, phoneNumber: String) -> Unit
+    ){
+        phoneAuthRepository.sendOtp(
+            activity = activity,
+            phoneNumber = phoneNumber,
+            resendToken = resendToken,
+            callbacks =  object : PhoneAuthCallbacks {
+                override fun onCodeSent(verificationId: String, resendToken: Any?) {
+                    _uiState.update {
+                        it.copy(
+                            phoneVerificationId = verificationId,
+                            phoneResendToken = resendToken,
+                            phoneNumber = phoneNumber.filter(Char::isDigit).takeLast(10),
+                            activeAuthMethod = AuthMethod.Phone,
+                            isLoading = false,
+                            errorMessage = null,
+                            successMessage = "OTP sent successfully"
+
+                        )
+                    }
+                    startOtpResendTimer()
+                    onOtpSent(verificationId, phoneNumber)
+                }
+
+                override fun onVerificationCompleted(otpCode: String?) {
+                    _uiState.update {
+                        it.copy(
+                            otpCode = otpCode.orEmpty(),
+                            activeAuthMethod = AuthMethod.Phone,
+                            isLoading = false,
+                            errorMessage = null,
+                            successMessage = "OTP detected automatically"
+                        )
+                    }
+                }
+
+                override fun onVerificationFailed(message: String) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            postAuthDestination = null,
+                            errorMessage = message,
+                            successMessage = null
+                        )
+                    }
+                }
+            }
+        )
     }
 
     private fun validateFullName(value: String): String? {
@@ -589,5 +660,13 @@ class AuthViewModel @Inject constructor(
             "ERROR_TOO_MANY_REQUESTS" -> "Too many attempts. Please try again later"
             else -> localizedMessage ?: "Authentication failed. Please try again"
         }
+    }
+
+    override fun onCleared() {
+        resendOtpTimeJob?.cancel()
+        super.onCleared()
+    }
+    private companion object {
+        const val OTP_RESEND_SECONDS = 30
     }
 }
