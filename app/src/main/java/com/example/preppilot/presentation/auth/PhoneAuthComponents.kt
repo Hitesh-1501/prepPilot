@@ -40,8 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,32 +83,34 @@ fun PhoneAuthBackButton(
 
 @Composable
 fun PhoneAuthTopBar(
-    onBackClick: () -> Unit,
+    onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp),
+            .height(56.dp),
         contentAlignment = Alignment.Center
     ) {
-        IconButton(
-            onClick = onBackClick,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .size(40.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onBackground
-            )
+        if (onBackClick != null) {
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(44.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
         }
 
         Image(
             painter = painterResource(id = R.drawable.preppilot_horizontal_logo),
             contentDescription = "PrepPilot Logo",
-            modifier = Modifier.height(28.dp),
+            modifier = Modifier.height(44.dp),
             contentScale = ContentScale.Fit
         )
     }
@@ -128,7 +128,7 @@ fun PhoneAuthBrandHeader(
         Image(
             painter = painterResource(id = R.drawable.preppilot_horizontal_logo),
             contentDescription = "PrepPilot Logo",
-            modifier = Modifier.height(32.dp),
+            modifier = Modifier.height(44.dp),
             contentScale = ContentScale.Fit
         )
     }
@@ -150,25 +150,34 @@ fun PhoneNumberInputField(
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(
+                width = if (errorText != null) 1.5.dp else 1.dp,
+                color = when {
+                    errorText != null -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                }
+            )
         ) {
-            Surface(
-                modifier = Modifier.height(48.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(end = 10.dp)
                 ) {
                     Text(
                         text = "🇮🇳",
-                        fontSize = 16.sp
+                        fontSize = 18.sp
                     )
                     Text(
                         text = "+91",
@@ -179,40 +188,47 @@ fun PhoneNumberInputField(
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
                         contentDescription = "Select Country",
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
 
-            OutlinedTextField(
-                value = value,
-                onValueChange = { input ->
-                    onValueChange(input.filter(Char::isDigit).take(10))
-                },
-                enabled = enabled,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp),
-                singleLine = true,
-                placeholder = {
-                    Text(
-                        text = "Enter mobile number",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                isError = errorText != null,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    errorBorderColor = MaterialTheme.colorScheme.error
+                Box(
+                    modifier = Modifier
+                        .height(24.dp)
+                        .width(1.dp)
+                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
                 )
-            )
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                BasicTextField(
+                    value = value,
+                    onValueChange = { input ->
+                        onValueChange(input.filter(Char::isDigit).take(10))
+                    },
+                    enabled = enabled,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    decorationBox = { innerTextField ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = "Enter mobile number",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                )
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+            }
         }
         if (errorText != null) {
             Text(
@@ -250,6 +266,7 @@ fun PhoneTermsRow(
                     }
                 )
             )
+            Spacer(modifier = Modifier.width(2.dp))
             Text(
                 text = buildAnnotatedString {
                     append("I agree to the ")
@@ -271,7 +288,7 @@ fun PhoneTermsRow(
                         append("Privacy Policy")
                     }
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = if (errorText != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -300,7 +317,7 @@ fun PhoneAuthPrimaryButton(
         enabled = enabled && !isLoading,
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(50.dp),
         shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(),
         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
@@ -350,7 +367,7 @@ fun PhoneAuthOutlinedAction(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(50.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -366,7 +383,7 @@ fun PhoneAuthOutlinedAction(
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -375,7 +392,7 @@ fun PhoneAuthOutlinedAction(
                 Icon(
                     imageVector = vectorIcon,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(10.dp))
