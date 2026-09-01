@@ -55,7 +55,7 @@ fun PhoneOtpRoute(
         }
     }
     if (uiState.isLoading && uiState.activeAuthMethod == AuthMethod.Phone) {
-        VerifyingOtpContent()
+        VerifyingOtpContent(onBackClick = onBackClick)
     } else {
         PhoneOtpScreen(
             uiState = uiState,
@@ -205,12 +205,28 @@ private fun PhoneOtpScreenDarkPreview() {
                 resendCountdownSeconds = 30,
                 canResendOtp = false
             ),
-            phoneNumber = "+91 9876543210",
+            phoneNumber = "+91 98765 43210",
             onBackClick = {},
             onEditPhoneClick = {},
             onOtpChange = {},
             onResendClick = {},
             onVerifyClick = {}
         )
+    }
+}
+
+@Preview(name = "Verifying OTP - Light", showBackground = true)
+@Composable
+private fun VerifyingOtpContentLightPreview() {
+    PrepPilotTheme(darkTheme = false) {
+        VerifyingOtpContent(onBackClick = {})
+    }
+}
+
+@Preview(name = "Verifying OTP - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun VerifyingOtpContentDarkPreview() {
+    PrepPilotTheme(darkTheme = true) {
+        VerifyingOtpContent(onBackClick = {})
     }
 }
