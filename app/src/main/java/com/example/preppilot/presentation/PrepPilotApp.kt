@@ -74,21 +74,24 @@ fun PrepPilotApp(
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Dashboard.route,
                 onLogout = sessionViewModel::logout,
-                onProfileSaved = sessionViewModel::refreshSession
+                onProfileSaved = sessionViewModel::refreshSession,
+                onAuthSuccess = sessionViewModel::refreshSession
             )
         }
         SessionUiState.ProfileIncomplete -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.ProfileSetupGraph.route,
                 onLogout = sessionViewModel::logout,
-                onProfileSaved = sessionViewModel::refreshSession
+                onProfileSaved = sessionViewModel::refreshSession,
+                onAuthSuccess = sessionViewModel::refreshSession
             )
         }
         SessionUiState.Unauthenticated -> {
             PrepPilotNavGraph(
                 startDestination = PrepPilotRoute.Onboarding.route,
                 onLogout = sessionViewModel::logout,
-                onProfileSaved = sessionViewModel::refreshSession
+                onProfileSaved = sessionViewModel::refreshSession,
+                onAuthSuccess = sessionViewModel::refreshSession
             )
         }
     }
@@ -129,7 +132,8 @@ private fun PrepPilotSplashScreen() {
 private fun PrepPilotNavGraph(
     startDestination: String,
     onLogout: () -> Unit,
-    onProfileSaved: () -> Unit
+    onProfileSaved: () -> Unit,
+    onAuthSuccess: () -> Unit
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -203,6 +207,7 @@ private fun PrepPilotNavGraph(
             composable(PrepPilotRoute.Login.route) {
                 LoginRoute(
                     onLoginSuccess = { destination ->
+                        onAuthSuccess()
                         navController.navigateAfterAuthSuccess(
                             destination = destination,
                             popUpRoute = PrepPilotRoute.Login.route
@@ -220,6 +225,7 @@ private fun PrepPilotNavGraph(
             composable(PrepPilotRoute.Signup.route) {
                 SignupRoute(
                     onSignupSuccess = { destination ->
+                        onAuthSuccess()
                         navController.navigateAfterAuthSuccess(
                             destination = destination,
                             popUpRoute = PrepPilotRoute.Signup.route
@@ -262,6 +268,7 @@ private fun PrepPilotNavGraph(
                         }
                     },
                     onVerificationSuccess = { destination ->
+                        onAuthSuccess()
                         navController.navigateAfterAuthSuccess(
                             destination = destination,
                             popUpRoute = PrepPilotRoute.PhoneAuth.route
@@ -297,6 +304,7 @@ private fun PrepPilotNavGraph(
                        navController.popBackStack(PrepPilotRoute.PhoneAuth.route, inclusive = false)
                     },
                     onVerificationSuccess = { destination ->
+                        onAuthSuccess()
                         navController.navigateAfterAuthSuccess(
                             destination = destination,
                             popUpRoute = PrepPilotRoute.PhoneAuth.route
