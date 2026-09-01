@@ -18,6 +18,7 @@ class FirebasePhoneAuthRepository @Inject constructor(
     override fun sendOtp(
         activity: Activity,
         phoneNumber: String,
+        resendToken: Any?,
         callbacks: PhoneAuthCallbacks
     ) {
         val firebaseCallbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
@@ -33,17 +34,23 @@ class FirebasePhoneAuthRepository @Inject constructor(
             }
 
             override fun onCodeSent(verificationId: String, token: PhoneAuthProvider.ForceResendingToken) {
-                callbacks.onCodeSent(verificationId)
+                callbacks.onCodeSent(
+                    verificationId =  verificationId,
+                    resendToken = token
+                )
             }
         }
-        val options = PhoneAuthOptions.newBuilder(firebaseAuth)
+        val optionsBuilder = PhoneAuthOptions.newBuilder(firebaseAuth)
             .setPhoneNumber(phoneNumber.trim())
             .setTimeout(60L, TimeUnit.SECONDS)
             .setActivity(activity)
             .setCallbacks(firebaseCallbacks)
-            .build()
 
-        PhoneAuthProvider.verifyPhoneNumber(options)
+        (resendToken as? PhoneAuthProvider.ForceResendingToken)?.let { token ->
+            optionsBuilder.setForceResendingToken(token)
+        }
+
+        PhoneAuthProvider.verifyPhoneNumber(optionsBuilder.build())
     }
 
     override suspend fun verifyOtp(
