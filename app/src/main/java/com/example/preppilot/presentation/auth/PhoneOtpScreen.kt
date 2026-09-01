@@ -1,5 +1,6 @@
 package com.example.preppilot.presentation.auth
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.preppilot.presentation.theme.PrepPilotTheme
 
 
 @Composable
@@ -169,5 +172,45 @@ private fun PhoneOtpScreen(
         )
         Spacer(modifier = Modifier.height(28.dp))
 
+    }
+}
+
+@Preview(name = "Light Theme", showBackground = true)
+@Composable
+private fun PhoneOtpScreenLightPreview() {
+    PrepPilotTheme(darkTheme = false) {
+        PhoneOtpScreen(
+            uiState = AuthUiState(
+                otpCode = "1234",
+                resendCountdownSeconds = 30,
+                canResendOtp = false
+            ),
+            phoneNumber = "+91 9876543210",
+            onBackClick = {},
+            onEditPhoneClick = {},
+            onOtpChange = {},
+            onResendClick = {},
+            onVerifyClick = {}
+        )
+    }
+}
+
+@Preview(name = "Dark Theme", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PhoneOtpScreenDarkPreview() {
+    PrepPilotTheme(darkTheme = true) {
+        PhoneOtpScreen(
+            uiState = AuthUiState(
+                otpCode = "1234",
+                resendCountdownSeconds = 30,
+                canResendOtp = false
+            ),
+            phoneNumber = "+91 9876543210",
+            onBackClick = {},
+            onEditPhoneClick = {},
+            onOtpChange = {},
+            onResendClick = {},
+            onVerifyClick = {}
+        )
     }
 }
