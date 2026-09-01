@@ -1,5 +1,6 @@
 package com.example.preppilot.presentation.auth
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -22,13 +23,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.preppilot.R
-import androidx.compose.ui.platform.LocalContext
+import com.example.preppilot.presentation.theme.PrepPilotTheme
 
 @Composable
 fun PhoneAuthRoute(
@@ -76,7 +79,7 @@ fun PhoneAuthRoute(
 @Composable
 private fun PhoneAuthScreen(
     uiState: AuthUiState,
-    onBackClick: () ->  Unit,
+    onBackClick: () -> Unit,
     onPhoneNumberChange: (String) -> Unit,
     onTermsAcceptedChange: (Boolean) -> Unit,
     onSendOtpClick: () -> Unit,
@@ -89,31 +92,31 @@ private fun PhoneAuthScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PhoneAuthBackButton(
-            onClick = onBackClick,
-            modifier = Modifier.align(Alignment.Start)
-        )
-        PhoneAuthBrandHeader(modifier = Modifier.padding(top = 4.dp))
+        PhoneAuthTopBar(onBackClick = onBackClick)
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         Image(
             painter = painterResource(id = R.drawable.login_illustration),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(230.dp)
-                .padding(top = 10.dp),
-            contentScale = ContentScale.Crop
+                .height(170.dp),
+            contentScale = ContentScale.Fit
         )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
         Text(
             text = "Welcome Back!",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.ExtraBold
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Login to continue your learning journey",
             style = MaterialTheme.typography.bodyMedium,
@@ -121,7 +124,7 @@ private fun PhoneAuthScreen(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(14.dp))
         AuthErrorMessage(message = uiState.errorMessage)
         AuthSuccessMessage(message = uiState.successMessage)
 
@@ -132,7 +135,7 @@ private fun PhoneAuthScreen(
             enabled = !uiState.isLoading
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         PhoneTermsRow(
             checked = uiState.termsAccepted,
             onCheckedChange = onTermsAcceptedChange,
@@ -156,7 +159,7 @@ private fun PhoneAuthScreen(
             onClick = onGoogleClick,
             enabled = !uiState.isLoading
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         PhoneAuthOutlinedAction(
             text = "Continue with Email",
             vectorIcon = Icons.Filled.Email,
@@ -164,12 +167,52 @@ private fun PhoneAuthScreen(
             enabled = !uiState.isLoading
         )
 
+        Spacer(modifier = Modifier.height(10.dp))
         AuthFooterLink(
             normalText = "New here?",
             actionText = "Sign up",
             onClick = onSignupClick
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+    }
+}
 
+@Preview(name = "Phone Auth Screen - Light", showBackground = true)
+@Composable
+private fun PhoneAuthScreenLightPreview() {
+    PrepPilotTheme(darkTheme = false) {
+        PhoneAuthScreen(
+            uiState = AuthUiState(
+                phoneNumber = "9876543210",
+                termsAccepted = true
+            ),
+            onBackClick = {},
+            onPhoneNumberChange = {},
+            onTermsAcceptedChange = {},
+            onSendOtpClick = {},
+            onGoogleClick = {},
+            onEmailClick = {},
+            onSignupClick = {}
+        )
+    }
+}
+
+@Preview(name = "Phone Auth Screen - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PhoneAuthScreenDarkPreview() {
+    PrepPilotTheme(darkTheme = true) {
+        PhoneAuthScreen(
+            uiState = AuthUiState(
+                phoneNumber = "9876543210",
+                termsAccepted = true
+            ),
+            onBackClick = {},
+            onPhoneNumberChange = {},
+            onTermsAcceptedChange = {},
+            onSendOtpClick = {},
+            onGoogleClick = {},
+            onEmailClick = {},
+            onSignupClick = {}
+        )
     }
 }
