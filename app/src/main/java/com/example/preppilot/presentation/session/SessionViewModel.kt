@@ -36,6 +36,10 @@ class SessionViewModel @Inject constructor(
         refreshSession(showLoading = _uiState.value == SessionUiState.Loading)
     }
 
+    fun refreshSession() {
+        refreshSession(showLoading = _uiState.value == SessionUiState.Loading)
+    }
+
     fun refreshSession(showLoading: Boolean) {
         val isLoggedIn = authRepository.isUserLoggedIn()
         if (isLoggedIn) {
