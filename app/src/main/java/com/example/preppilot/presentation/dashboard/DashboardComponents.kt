@@ -56,6 +56,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.preppilot.domain.model.dashboard.DashboardInterviewReportUi
+import com.example.preppilot.domain.model.dashboard.DashboardMetricUi
+import com.example.preppilot.domain.model.dashboard.DashboardProgressPointUi
+import com.example.preppilot.domain.model.dashboard.DashboardProgressSummaryUi
+import com.example.preppilot.domain.model.dashboard.DashboardRecommendedPracticeUi
+import com.example.preppilot.domain.model.dashboard.DashboardSkillScoreUi
+import com.example.preppilot.domain.model.dashboard.DashboardTipUi
+import com.example.preppilot.domain.model.dashboard.DashboardWeakTopicUi
+import com.example.preppilot.domain.model.dashboard.DashboardWeeklySummaryUi
 import com.example.preppilot.presentation.theme.PrepPilotSuccess
 import com.example.preppilot.presentation.theme.PrepPilotWarning
 

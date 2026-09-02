@@ -41,7 +41,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.preppilot.presentation.dashboard.DashboardTab
+import com.example.preppilot.domain.model.dashboard.DashboardTab
 
 @Composable
 fun PrepPilotBottomBar(

@@ -1,4 +1,4 @@
-package com.example.preppilot.presentation.dashboard
+package com.example.preppilot.domain.model.dashboard
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector

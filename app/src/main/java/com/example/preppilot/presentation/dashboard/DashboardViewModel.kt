@@ -1,6 +1,7 @@
 package com.example.preppilot.presentation.dashboard
 
 import androidx.lifecycle.ViewModel
+import com.example.preppilot.domain.model.dashboard.DashboardTab
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

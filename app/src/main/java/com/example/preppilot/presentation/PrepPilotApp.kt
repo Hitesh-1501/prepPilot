@@ -43,7 +43,7 @@ import com.example.preppilot.presentation.auth.PhoneOtpRoute
 import com.example.preppilot.presentation.auth.SignupRoute
 import com.example.preppilot.presentation.components.PrepPilotBottomBar
 import com.example.preppilot.presentation.dashboard.DashboardRoute
-import com.example.preppilot.presentation.dashboard.DashboardTab
+import com.example.preppilot.domain.model.dashboard.DashboardTab
 import com.example.preppilot.presentation.explore.ExploreRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute

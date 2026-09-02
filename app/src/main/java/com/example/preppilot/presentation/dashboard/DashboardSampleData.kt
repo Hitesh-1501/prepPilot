@@ -7,6 +7,17 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.ui.graphics.Color
+import com.example.preppilot.domain.model.dashboard.DashboardInterviewReportUi
+import com.example.preppilot.domain.model.dashboard.DashboardMetricUi
+import com.example.preppilot.domain.model.dashboard.DashboardProfileUi
+import com.example.preppilot.domain.model.dashboard.DashboardProgressPointUi
+import com.example.preppilot.domain.model.dashboard.DashboardProgressSummaryUi
+import com.example.preppilot.domain.model.dashboard.DashboardRecommendedPracticeUi
+import com.example.preppilot.domain.model.dashboard.DashboardSkillScoreUi
+import com.example.preppilot.domain.model.dashboard.DashboardTab
+import com.example.preppilot.domain.model.dashboard.DashboardTipUi
+import com.example.preppilot.domain.model.dashboard.DashboardWeakTopicUi
+import com.example.preppilot.domain.model.dashboard.DashboardWeeklySummaryUi
 
 object DashboardSampleData {
     val profile = DashboardProfileUi(
@@ -81,7 +92,7 @@ object DashboardSampleData {
                 accentColor = Color(0xFFFF6B6B)
             )
         ),
-        recommendedPractice =  DashboardRecommendedPracticeUi(
+        recommendedPractice = DashboardRecommendedPracticeUi(
             title = "System Design Interview",
             subtitle = "Based on your recent performance",
             actionText = "Start Interview"
