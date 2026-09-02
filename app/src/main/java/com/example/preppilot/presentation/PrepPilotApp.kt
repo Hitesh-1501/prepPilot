@@ -69,12 +69,7 @@ fun PrepPilotApp(
 
     when (sessionUiState) {
         SessionUiState.Loading -> {
-            PrepPilotNavGraph(
-                startDestination = PrepPilotRoute.Dashboard.route,
-                onLogout = sessionViewModel::logout,
-                onProfileSaved = sessionViewModel::refreshSession,
-                onAuthSuccess = sessionViewModel::refreshSession
-            )
+            PrepPilotSplashScreen()
         }
         SessionUiState.ProfileCompleted -> {
             PrepPilotNavGraph(
