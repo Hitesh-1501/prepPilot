@@ -26,10 +26,10 @@ class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val phoneAuthRepository: PhoneAuthRepository,
     private val isProfileCompletedUseCase: IsProfileCompletedUseCase
-): ViewModel() {
+) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
-    private var resendOtpTimeJob: Job?  = null
+    private var resendOtpTimeJob: Job? = null
 
     fun onFullNameChange(value: String) {
         _uiState.update {
@@ -86,7 +86,7 @@ class AuthViewModel @Inject constructor(
     fun onPhoneNumberChange(value: String) {
         _uiState.update {
             it.copy(
-                phoneNumber =  value.filter(Char::isDigit).take(10),
+                phoneNumber = value.filter(Char::isDigit).take(10),
                 phoneNumberError = null,
                 errorMessage = null,
                 successMessage = null
@@ -233,7 +233,7 @@ class AuthViewModel @Inject constructor(
                 onSuccess = {
                     routeAfterAuthentication()
                 },
-                onFailure = {exception ->
+                onFailure = { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -259,12 +259,13 @@ class AuthViewModel @Inject constructor(
             null
         }
 
-        if(
+        if (
             fullNameError != null ||
             emailError != null ||
             passwordError != null ||
             confirmPasswordError != null ||
-            termsError != null ) {
+            termsError != null
+        ) {
 
             _uiState.update {
                 it.copy(
@@ -273,7 +274,8 @@ class AuthViewModel @Inject constructor(
                     passwordError = passwordError,
                     confirmPasswordError = confirmPasswordError,
                     termsError = termsError,
-                    postAuthDestination = null                )
+                    postAuthDestination = null
+                )
             }
             return
         }
@@ -294,7 +296,7 @@ class AuthViewModel @Inject constructor(
                 onSuccess = {
                     routeAfterAuthentication()
                 },
-                onFailure = {exception ->
+                onFailure = { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -333,7 +335,7 @@ class AuthViewModel @Inject constructor(
                 onSuccess = {
                     routeAfterAuthentication()
                 },
-                onFailure = {exception ->
+                onFailure = { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -380,7 +382,7 @@ class AuthViewModel @Inject constructor(
                     resendOtpTimeJob?.cancel()
                     routeAfterAuthentication()
                 },
-                onFailure =  { exception ->
+                onFailure = { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -397,7 +399,7 @@ class AuthViewModel @Inject constructor(
         val state = _uiState.value
         val emailError = validateEmail(state.email)
 
-        if (emailError != null){
+        if (emailError != null) {
             _uiState.update {
                 it.copy(
                     emailError = emailError,
@@ -430,7 +432,7 @@ class AuthViewModel @Inject constructor(
                         )
                     }
                 },
-                onFailure = {exception ->
+                onFailure = { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -473,7 +475,8 @@ class AuthViewModel @Inject constructor(
             }
             return
         }
-        val formattedPhoneNumber = state.countryCode + state.phoneNumber.filter(Char::isDigit).takeLast(10)
+        val formattedPhoneNumber =
+            state.countryCode + state.phoneNumber.filter(Char::isDigit).takeLast(10)
         _uiState.update {
             it.copy(
                 activeAuthMethod = AuthMethod.Phone,
@@ -486,7 +489,7 @@ class AuthViewModel @Inject constructor(
             activity = activity,
             phoneNumber = formattedPhoneNumber,
             resendToken = state.phoneResendToken,
-            onOtpSent = {_,_ -> }
+            onOtpSent = { _, _ -> }
         )
     }
 
@@ -495,12 +498,12 @@ class AuthViewModel @Inject constructor(
         phoneNumber: String,
         resendToken: Any?,
         onOtpSent: (verificationId: String, phoneNumber: String) -> Unit
-    ){
+    ) {
         phoneAuthRepository.sendOtp(
             activity = activity,
             phoneNumber = phoneNumber,
             resendToken = resendToken,
-            callbacks =  object : PhoneAuthCallbacks {
+            callbacks = object : PhoneAuthCallbacks {
                 override fun onCodeSent(verificationId: String, resendToken: Any?) {
                     _uiState.update {
                         it.copy(
@@ -638,7 +641,7 @@ class AuthViewModel @Inject constructor(
     }
 
     private fun Boolean.toAuthDestination(): AuthDestination {
-        return if(this) {
+        return if (this) {
             AuthDestination.Dashboard
         } else {
             AuthDestination.ProfileSetup
@@ -666,6 +669,7 @@ class AuthViewModel @Inject constructor(
         resendOtpTimeJob?.cancel()
         super.onCleared()
     }
+
     private companion object {
         const val OTP_RESEND_SECONDS = 30
     }
