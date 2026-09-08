@@ -48,6 +48,7 @@ import com.example.preppilot.presentation.explore.ExploreRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
+import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
 import com.example.preppilot.presentation.profile.ProfileRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
@@ -361,9 +362,47 @@ private fun PrepPilotNavGraph(
                 PracticeRoute(
                     onBackClick = {
                         navController.popBackStack()
+                    },
+                    onRecommendationClick = { recommendation ->
+                        navController.navigate(
+                            PrepPilotRoute.PracticeCategoryOverview.createRoute(
+                                categoryId = recommendation.id,
+                                categoryTitle = recommendation.title
+                            )
+                        )
+                    },
+                    onPracticeModeClick = { mode ->
+                        navController.navigate(
+                            PrepPilotRoute.PracticeCategoryOverview.createRoute(
+                                categoryId = mode.id,
+                                categoryTitle = mode.title
+                            )
+                        )
                     }
                 )
             }
+
+            composable(
+                route = PrepPilotRoute.PracticeCategoryOverview.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.CATEGORY_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.CATEGORY_TITLE_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                PracticeCategoryOverviewRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onTopicClick = {
+                        // Step 69 will navigate from a topic to its question list.
+                    }
+                )
+            }
+
 
             composable(PrepPilotRoute.Interview.route) {
                 InterviewRoute(
