@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 object PracticeSampleData {
     val recommendations = listOf(
         PracticeRecommendationUi(
+            id = "1",
             title = "Kotlin Interview Questions",
             subtitle = "Kotlin, Coroutines, Collections, OOPs, and more",
             priority = PracticePriority.High,
@@ -19,6 +20,7 @@ object PracticeSampleData {
             progressColor = Color(0xFF6B4EFF)
         ),
         PracticeRecommendationUi(
+            id = "2",
             title = "Android Development",
             subtitle = "Android Basics, Architecture, Components, API",
             priority = PracticePriority.Medium,
@@ -29,6 +31,7 @@ object PracticeSampleData {
             progressColor = Color(0xFF28C76F)
         ),
         PracticeRecommendationUi(
+            id = "3",
             title = "Jetpack Compose",
             subtitle = "UI, State, Navigation, Layouts, and more",
             priority = PracticePriority.Medium,
@@ -42,21 +45,25 @@ object PracticeSampleData {
 
     val practiceModes = listOf(
         PracticeModeUi(
+            id = "1",
             title = "DSA Questions",
             icon = Icons.Rounded.Category,
             accentColor = Color(0xFF6B4EFF)
         ),
         PracticeModeUi(
+            id = "2",
             title = "System Design",
             icon = Icons.Rounded.AccountTree,
             accentColor = Color(0xFF7C3AED)
         ),
         PracticeModeUi(
+            id = "3",
             title = "Behavioral",
             icon = Icons.Rounded.Forum,
             accentColor = Color(0xFFFF8A3D)
         ),
         PracticeModeUi(
+            id = "4",
             title = "HR Interview",
             icon = Icons.Rounded.Groups,
             accentColor = Color(0xFFB14CFF)
