@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 data class PracticeRecommendationUi(
+    val id: String,
     val title: String,
     val subtitle: String,
     val priority: PracticePriority,
@@ -17,6 +18,7 @@ data class PracticeRecommendationUi(
 )
 
 data class PracticeModeUi(
+    val id: String,
     val title: String,
     val icon: ImageVector,
     val accentColor: Color
@@ -27,6 +29,13 @@ enum class PracticePriority(
     val badgeColor: Color,
     val textColor: Color
 ) {
+
+    Low(
+        label = "Low Priority",
+        badgeColor = Color(0xFFE8F7EE),
+        textColor = Color(0xFF248A4A)
+    ),
+
     High(
         label = "High Priority",
         badgeColor = Color(0xFFEDE7FF),
