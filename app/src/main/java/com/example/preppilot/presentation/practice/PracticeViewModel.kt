@@ -90,7 +90,6 @@ class PracticeViewModel @Inject constructor(
     fun retry() {
         loadPracticeHome()
     }
-
     private fun PracticeCategory.toRecommendationUi(): PracticeRecommendationUi {
         return PracticeRecommendationUi(
             id = id,
