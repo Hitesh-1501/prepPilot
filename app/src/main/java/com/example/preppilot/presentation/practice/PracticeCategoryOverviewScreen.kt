@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,6 +55,9 @@ fun PracticeCategoryOverviewRoute(
         onBackClick = onBackClick,
         onDifficultySelected = viewModel::selectDifficulty,
         onTopicClick = onTopicClick,
+        onStartPracticingClick = {
+            viewModel.getSmartPracticeTopic()?.let(onTopicClick)
+        },
         onRetryClick = viewModel::loadTopics
     )
 }
@@ -64,6 +68,7 @@ private fun PracticeCategoryOverviewScreen(
     onBackClick: () -> Unit,
     onDifficultySelected: (PracticeTopicDifficultyFilter) -> Unit,
     onTopicClick: (PracticeTopicUi) -> Unit,
+    onStartPracticingClick: () -> Unit,
     onRetryClick: () -> Unit
 ) {
     when (uiState) {
@@ -83,7 +88,8 @@ private fun PracticeCategoryOverviewScreen(
                 state = uiState,
                 onBackClick = onBackClick,
                 onDifficultySelected = onDifficultySelected,
-                onTopicClick = onTopicClick
+                onTopicClick = onTopicClick,
+                onStartPracticingClick = onStartPracticingClick
             )
         }
     }
@@ -95,7 +101,8 @@ private fun CategoryOverviewContent(
     state: PracticeCategoryUiState.Content,
     onBackClick: () -> Unit,
     onDifficultySelected: (PracticeTopicDifficultyFilter) -> Unit,
-    onTopicClick: (PracticeTopicUi) -> Unit
+    onTopicClick: (PracticeTopicUi) -> Unit,
+    onStartPracticingClick: () -> Unit
 ) {
     val filteredTopics = state.topics.filter { topic ->
         state.selectedDifficulty == PracticeTopicDifficultyFilter.All ||
@@ -167,6 +174,24 @@ private fun CategoryOverviewContent(
                     )
                 }
             }
+        }
+
+        val hasStartedPractice = state.topics.any { it.completedQuestionCount > 0 }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onStartPracticingClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(
+                text = if (hasStartedPractice) "Continue Practicing" else "Start Practicing",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Spacer(modifier = Modifier.height(28.dp))
