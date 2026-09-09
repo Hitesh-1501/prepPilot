@@ -66,6 +66,15 @@ class PracticeCategoryViewModel @Inject constructor(
         }
     }
 
+    fun getSmartPracticeTopic(): PracticeTopicUi? {
+        val content = _uiState.value as? PracticeCategoryUiState.Content ?: return null
+
+        return content.topics
+            .filter { it.completedQuestionCount < it.questionCount }
+            .minByOrNull { it.progressPercent }
+            ?: content.topics.minByOrNull { it.progressPercent }
+    }
+
     private fun PracticeTopic.toUiModel(): PracticeTopicUi {
         return PracticeTopicUi(
             id = id,
