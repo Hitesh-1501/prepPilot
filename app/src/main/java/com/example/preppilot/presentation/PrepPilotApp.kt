@@ -50,6 +50,7 @@ import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
+import com.example.preppilot.presentation.practice.TopicQuestionsListRoute
 import com.example.preppilot.presentation.profile.ProfileRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupViewModel
@@ -397,12 +398,37 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onTopicClick = {
-                        // Step 69 will navigate from a topic to its question list.
+                    onTopicClick = { topic ->
+                        navController.navigate(
+                            PrepPilotRoute.PracticeTopicQuestions.createRoute(
+                                topicId = topic.id,
+                                topicTitle = topic.title
+                            )
+                        )
                     }
                 )
             }
 
+            composable(
+                route = PrepPilotRoute.PracticeTopicQuestions.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeTopicQuestions.TOPIC_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeTopicQuestions.TOPIC_TITLE_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                TopicQuestionsListRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onQuestionClick = {
+                        // Step 70: Navigate to Question Detail screen.
+                    }
+                )
+            }
 
             composable(PrepPilotRoute.Interview.route) {
                 InterviewRoute(
