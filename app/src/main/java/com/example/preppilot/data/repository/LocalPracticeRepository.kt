@@ -278,6 +278,12 @@ class LocalPracticeRepository @Inject constructor(
                     questionType = PracticeQuestionType.MultipleChoice,
                     difficulty = PracticeDifficulty.Beginner,
                     expectedAnswer = "val is read-only after assignment, while var can be reassigned.",
+                    options = listOf(
+                        "var is used for functions and val is used for variables.",
+                        "var can be reassigned while val is read-only.",
+                        "val is used for inheritance and var is used for polymorphism.",
+                        "There is no difference between var and val."
+                    ),
                     hints = listOf("Think about mutability", "One keyword allows reassignment"),
                     tags = listOf("kotlin", "basics")
                 ),
