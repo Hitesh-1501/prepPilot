@@ -50,6 +50,7 @@ import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
+import com.example.preppilot.presentation.practice.QuestionDetailRoute
 import com.example.preppilot.presentation.practice.TopicQuestionsListRoute
 import com.example.preppilot.presentation.profile.ProfileRoute
 import com.example.preppilot.presentation.profile.setup.ProfileSetupRoute
@@ -424,8 +425,33 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onQuestionClick = {
-                        // Step 70: Navigate to Question Detail screen.
+                    onQuestionClick = { question ->
+                        navController.navigate(
+                            PrepPilotRoute.PracticeQuestionDetail.createRoute(
+                                topicId = question.topicId,
+                                questionId = question.id
+                            )
+                        )
+                    }
+                )
+            }
+            composable(
+                route = PrepPilotRoute.PracticeQuestionDetail.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeQuestionDetail.TOPIC_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeQuestionDetail.QUESTION_ID_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                QuestionDetailRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onSubmitAnswer = {
+                        // Step 71 will save and evaluate this answer.
                     }
                 )
             }
