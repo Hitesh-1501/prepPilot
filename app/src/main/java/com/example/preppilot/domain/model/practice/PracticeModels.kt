@@ -30,6 +30,7 @@ data class PracticeQuestion(
     val questionType: PracticeQuestionType = PracticeQuestionType.Text,
     val difficulty: PracticeDifficulty = PracticeDifficulty.Beginner,
     val expectedAnswer: String = "",
+    val options: List<String> = emptyList(),
     val hints: List<String> = emptyList(),
     val tags: List<String> = emptyList()
 )
