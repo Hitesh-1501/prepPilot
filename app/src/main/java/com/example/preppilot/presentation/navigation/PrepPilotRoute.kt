@@ -36,6 +36,21 @@ sealed class PrepPilotRoute(val route: String) {
             return "practice_category/${Uri.encode(categoryId)}/${Uri.encode(categoryTitle)}"
         }
     }
+
+    data object PracticeTopicQuestions :
+        PrepPilotRoute("practice_topic_questions/{topicId}/{topicTitle}") {
+
+        const val TOPIC_ID_ARG = "topicId"
+        const val TOPIC_TITLE_ARG = "topicTitle"
+
+        fun createRoute(
+            topicId: String,
+            topicTitle: String
+        ): String {
+            return "practice_topic_questions/${Uri.encode(topicId)}/${Uri.encode(topicTitle)}"
+        }
+    }
+
     data object Interview : PrepPilotRoute("interview")
     data object Reports : PrepPilotRoute("reports")
     data object Explore : PrepPilotRoute("explore")
