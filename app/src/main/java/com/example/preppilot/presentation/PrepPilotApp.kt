@@ -450,8 +450,8 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onSubmitAnswer = {
-                        // Step 71 will save and evaluate this answer.
+                    onAnswerSubmitted = { question, answer ->
+                        // Step 72 will navigate to the AI evaluation screen.
                     }
                 )
             }
