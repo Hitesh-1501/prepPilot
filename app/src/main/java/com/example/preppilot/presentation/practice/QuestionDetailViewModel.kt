@@ -69,6 +69,33 @@ class QuestionDetailViewModel @Inject constructor(
         }
     }
 
+
+    fun submitAnswer() {
+        _uiState.update { state ->
+            if (
+                state is QuestionDetailUiState.Content &&
+                state.canSubmit &&
+                state.submissionState == AnswerSubmissionState.Idle
+            ) {
+                state.copy(submissionState = AnswerSubmissionState.Submitted)
+            } else {
+                state
+            }
+        }
+    }
+
+    fun clearSubmissionState() {
+        _uiState.update { state ->
+            if (state is QuestionDetailUiState.Content) {
+                state.copy(
+                    submissionState = AnswerSubmissionState.Idle
+                )
+            } else {
+                state
+            }
+        }
+    }
+
     fun updateAnswer(answer: String) {
         _uiState.update { state ->
             if (state is QuestionDetailUiState.Content) {
