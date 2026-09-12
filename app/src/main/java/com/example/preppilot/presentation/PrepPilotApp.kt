@@ -48,6 +48,7 @@ import com.example.preppilot.presentation.explore.ExploreRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
+import com.example.preppilot.presentation.practice.AnswerEvaluationRoute
 import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
 import com.example.preppilot.presentation.practice.QuestionDetailRoute
@@ -450,8 +451,34 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onAnswerSubmitted = { question, answer ->
-                        // Step 72 will navigate to the AI evaluation screen.
+                    onAnswerSubmitted = { question, _ ->
+                        navController.navigate(
+                            PrepPilotRoute.PracticeAnswerEvaluation.createRoute(
+                                topicId = question.topicId,
+                                questionId = question.id
+                            )
+                        )
+                    }
+                )
+            }
+
+            composable(
+                route = PrepPilotRoute.PracticeAnswerEvaluation.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeAnswerEvaluation.TOPIC_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeAnswerEvaluation.QUESTION_ID_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                AnswerEvaluationRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onFeedbackClick = {
+
                     }
                 )
             }
