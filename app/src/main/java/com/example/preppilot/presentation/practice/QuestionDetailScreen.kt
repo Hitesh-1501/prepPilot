@@ -31,9 +31,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -41,22 +41,40 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun QuestionDetailRoute(
     onBackClick: () -> Unit,
-    onSubmitAnswer: (String) -> Unit,
+    onAnswerSubmitted: (PracticeQuestionDetailUi, String) -> Unit,
     viewModel: QuestionDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(uiState) {
+        val state = uiState as? QuestionDetailUiState.Content ?: return@LaunchedEffect
+        if (state.submissionState == AnswerSubmissionState.Submitted){
+            delay(1_300L.milliseconds)
+            val question = state.question
+            val answer = state.answer
+
+            viewModel.clearSubmissionState()
+            onAnswerSubmitted(question, answer)
+        }
+    }
 
     QuestionDetailScreen(
         uiState = uiState,
         onBackClick = onBackClick,
         onAnswerChange = viewModel::updateAnswer,
-        onSubmitAnswer = onSubmitAnswer,
+        onSubmitClick = viewModel::submitAnswer,
         onRetryClick = viewModel::loadQuestion
     )
+
 }
 
 @Composable
@@ -64,7 +82,7 @@ private fun QuestionDetailScreen(
     uiState: QuestionDetailUiState,
     onBackClick: () -> Unit,
     onAnswerChange: (String) -> Unit,
-    onSubmitAnswer: (String) -> Unit,
+    onSubmitClick: () -> Unit,
     onRetryClick: () -> Unit
 ) {
     when (uiState) {
@@ -75,12 +93,20 @@ private fun QuestionDetailScreen(
             onRetryClick = onRetryClick
         )
 
-        is QuestionDetailUiState.Content -> QuestionDetailContent(
-            state = uiState,
-            onBackClick = onBackClick,
-            onAnswerChange = onAnswerChange,
-            onSubmitAnswer = onSubmitAnswer
-        )
+        is QuestionDetailUiState.Content -> {
+            Box(modifier = Modifier.fillMaxSize()) {
+                QuestionDetailContent(
+                    state = uiState,
+                    onBackClick = onBackClick,
+                    onAnswerChange = onAnswerChange,
+                    onSubmitClick = onSubmitClick
+                )
+
+                if (uiState.submissionState == AnswerSubmissionState.Submitted) {
+                    AnswerSubmittedOverlay()
+                }
+            }
+        }
     }
 }
 
@@ -89,7 +115,7 @@ private fun QuestionDetailContent(
     state: QuestionDetailUiState.Content,
     onBackClick: () -> Unit,
     onAnswerChange: (String) -> Unit,
-    onSubmitAnswer: (String) -> Unit
+    onSubmitClick: () -> Unit
 ) {
     val question = state.question
 
@@ -231,7 +257,7 @@ private fun QuestionDetailContent(
             }
 
             Button(
-                onClick = { onSubmitAnswer(state.answer) },
+                onClick = onSubmitClick ,
                 enabled = state.canSubmit,
                 modifier = Modifier
                     .weight(1.35f)
@@ -434,6 +460,68 @@ private fun QuestionDetailErrorContent(
             shape = RoundedCornerShape(10.dp)
         ) {
             Text("Try Again")
+        }
+    }
+}
+@Composable
+private fun AnswerSubmittedOverlay() {
+    Dialog(
+        onDismissRequest = {}
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 8.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = 28.dp,
+                    vertical = 32.dp
+                ),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Surface(
+                    modifier = Modifier.size(76.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(46.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text(
+                    text = "Answer Submitted!",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "AI is preparing your feedback...",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(20.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                )
+            }
         }
     }
 }
