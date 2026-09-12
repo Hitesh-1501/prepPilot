@@ -6,7 +6,8 @@ sealed interface QuestionDetailUiState {
 
     data class Content(
         val question: PracticeQuestionDetailUi,
-        val answer: String = ""
+        val answer: String = "",
+        val submissionState: AnswerSubmissionState = AnswerSubmissionState.Idle
     ) : QuestionDetailUiState {
         val canSubmit: Boolean
             get() = answer.isNotBlank()
@@ -30,4 +31,9 @@ data class PracticeQuestionDetailUi(
 ) {
     val isMultipleChoice: Boolean
         get() = options.isNotEmpty()
+}
+
+enum class AnswerSubmissionState {
+    Idle,
+    Submitted
 }
