@@ -54,7 +54,8 @@ class PracticeFeedbackViewModel @Inject constructor(
                     _uiState.value = PracticeFeedbackUiState.Content(
                         feedback = questions[questionIndex].toTemporaryFeedback(
                             questionNumber = questionIndex + 1,
-                            totalQuestions = questions.size
+                            totalQuestions = questions.size,
+                            nextQuestionId = questions.getOrNull(questionIndex + 1)?.id
                         )
                     )
                 }
@@ -68,11 +69,14 @@ class PracticeFeedbackViewModel @Inject constructor(
 
     private fun PracticeQuestion.toTemporaryFeedback(
         questionNumber: Int,
-        totalQuestions: Int
+        totalQuestions: Int,
+        nextQuestionId: String?
     ): PracticeFeedbackUi {
         val selectedAnswer = options.getOrNull(1) ?: expectedAnswer
 
         return PracticeFeedbackUi(
+            topicId = topicId,
+            nextQuestionId = nextQuestionId,
             questionNumber = questionNumber,
             totalQuestions = totalQuestions,
             isCorrect = true,
