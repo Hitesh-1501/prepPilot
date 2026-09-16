@@ -14,6 +14,8 @@ sealed interface PracticeFeedbackUiState {
 }
 
 data class PracticeFeedbackUi(
+    val topicId: String,
+    val nextQuestionId: String?,
     val questionNumber: Int,
     val totalQuestions: Int,
     val isCorrect: Boolean,
