@@ -36,7 +36,6 @@ sealed class PrepPilotRoute(val route: String) {
             return "practice_category/${Uri.encode(categoryId)}/${Uri.encode(categoryTitle)}"
         }
     }
-
     data object PracticeTopicQuestions :
         PrepPilotRoute("practice_topic_questions/{topicId}/{topicTitle}") {
 
