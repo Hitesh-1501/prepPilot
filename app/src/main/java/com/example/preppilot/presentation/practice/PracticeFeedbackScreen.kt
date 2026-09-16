@@ -44,7 +44,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun PracticeFeedbackRoute(
     onBackClick: () -> Unit,
-    onNextQuestionClick: () -> Unit,
+    onNextQuestionClick: (PracticeFeedbackUi) -> Unit,
     onViewNotesClick: () -> Unit,
     viewModel: PracticeFeedbackViewModel = hiltViewModel()
 ) {
@@ -63,7 +63,7 @@ fun PracticeFeedbackRoute(
 private fun PracticeFeedbackScreen(
     uiState: PracticeFeedbackUiState,
     onBackClick: () -> Unit,
-    onNextQuestionClick: () -> Unit,
+    onNextQuestionClick: (PracticeFeedbackUi) -> Unit,
     onViewNotesClick: () -> Unit,
     onRetryClick: () -> Unit
 ) {
@@ -78,7 +78,9 @@ private fun PracticeFeedbackScreen(
         is PracticeFeedbackUiState.Content -> FeedbackContent(
             feedback = uiState.feedback,
             onBackClick = onBackClick,
-            onNextQuestionClick = onNextQuestionClick,
+            onNextQuestionClick = {
+                onNextQuestionClick(uiState.feedback)
+            },
             onViewNotesClick = onViewNotesClick
         )
     }
@@ -189,7 +191,11 @@ private fun FeedbackContent(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "Next Question",
+                    text = if (feedback.nextQuestionId == null) {
+                        "Topic Complete"
+                    } else {
+                        "Next Question"
+                    },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
