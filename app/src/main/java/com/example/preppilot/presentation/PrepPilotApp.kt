@@ -50,6 +50,7 @@ import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.practice.AnswerEvaluationRoute
 import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
+import com.example.preppilot.presentation.practice.PracticeFeedbackRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
 import com.example.preppilot.presentation.practice.QuestionDetailRoute
 import com.example.preppilot.presentation.practice.TopicQuestionsListRoute
@@ -472,13 +473,50 @@ private fun PrepPilotNavGraph(
                         type = NavType.StringType
                     }
                 )
-            ) {
+            ) { backStackEntry ->
+                val topicId = backStackEntry.arguments
+                    ?.getString(PrepPilotRoute.PracticeAnswerEvaluation.TOPIC_ID_ARG)
+                    .orEmpty()
+
+                val questionId = backStackEntry.arguments
+                    ?.getString(PrepPilotRoute.PracticeAnswerEvaluation.QUESTION_ID_ARG)
+                    .orEmpty()
+
                 AnswerEvaluationRoute(
                     onBackClick = {
                         navController.popBackStack()
                     },
                     onFeedbackClick = {
+                        navController.navigate(
+                            PrepPilotRoute.PracticeAnswerFeedback.createRoute(
+                                topicId = topicId,
+                                questionId = questionId
+                            )
+                        )
+                    }
+                )
+            }
 
+            composable(
+                route = PrepPilotRoute.PracticeAnswerFeedback.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeAnswerFeedback.TOPIC_ID_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeAnswerFeedback.QUESTION_ID_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                PracticeFeedbackRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onNextQuestionClick = {
+                        // Step 74 will load the next question.
+                    },
+                    onViewNotesClick = {
+                        // Notes feature will be added later.
                     }
                 )
             }
