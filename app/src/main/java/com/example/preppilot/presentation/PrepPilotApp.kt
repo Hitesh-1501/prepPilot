@@ -512,8 +512,26 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onNextQuestionClick = {
-                        // Step 74 will load the next question.
+                    onNextQuestionClick = { feedback ->
+                        val nextQuestionId = feedback.nextQuestionId
+
+                        if (nextQuestionId != null) {
+                            navController.navigate(
+                                PrepPilotRoute.PracticeQuestionDetail.createRoute(
+                                    topicId = feedback.topicId,
+                                    questionId = nextQuestionId
+                                )
+                            ) {
+                                popUpTo(PrepPilotRoute.PracticeTopicQuestions.route) {
+                                    inclusive = false
+                                }
+                            }
+                        } else {
+                            navController.popBackStack(
+                                PrepPilotRoute.PracticeTopicQuestions.route,
+                                inclusive = false
+                            )
+                        }
                     },
                     onViewNotesClick = {
                         // Notes feature will be added later.
