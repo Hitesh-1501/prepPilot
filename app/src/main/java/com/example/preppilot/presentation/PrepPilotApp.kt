@@ -52,6 +52,7 @@ import com.example.preppilot.presentation.practice.AnswerEvaluationRoute
 import com.example.preppilot.presentation.practice.PracticeCategoryOverviewRoute
 import com.example.preppilot.presentation.practice.PracticeFeedbackRoute
 import com.example.preppilot.presentation.practice.PracticeRoute
+import com.example.preppilot.presentation.practice.PracticeSessionSummaryRoute
 import com.example.preppilot.presentation.practice.QuestionDetailRoute
 import com.example.preppilot.presentation.practice.TopicQuestionsListRoute
 import com.example.preppilot.presentation.profile.ProfileRoute
@@ -540,6 +541,29 @@ private fun PrepPilotNavGraph(
                     },
                     onViewNotesClick = {
                         // Notes feature will be added later.
+                    }
+                )
+            }
+
+            composable(
+                route = PrepPilotRoute.PracticeSessionSummary.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.PracticeSessionSummary.TOPIC_ID_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                PracticeSessionSummaryRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onBackToPracticeClick = {
+                        navController.navigate(PrepPilotRoute.Practice.route) {
+                            popUpTo(PrepPilotRoute.Practice.route) {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
