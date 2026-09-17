@@ -527,10 +527,15 @@ private fun PrepPilotNavGraph(
                                 }
                             }
                         } else {
-                            navController.popBackStack(
-                                PrepPilotRoute.PracticeTopicQuestions.route,
-                                inclusive = false
-                            )
+                            navController.navigate(
+                                PrepPilotRoute.PracticeSessionSummary.createRoute(
+                                    topicId = feedback.topicId
+                                )
+                            ) {
+                                popUpTo(PrepPilotRoute.PracticeTopicQuestions.route) {
+                                    inclusive = false
+                                }
+                            }
                         }
                     },
                     onViewNotesClick = {
