@@ -7,9 +7,10 @@ import com.example.preppilot.presentation.dashboard.DashboardPlaceholderRoute
 fun InterviewRoute(
     onBackClick: () -> Unit
 ) {
-    DashboardPlaceholderRoute(
-        title = "Start Interview",
-        subtitle = "Role selection, interview mode, and AI question flow will come here.",
-        onBackClick = onBackClick
+    InterviewTypeSelectionRoute(
+        onBackClick = onBackClick,
+        onContinueClick = {
+
+        }
     )
 }
