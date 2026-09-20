@@ -335,9 +335,6 @@ private fun PrepPilotNavGraph(
                     onExplorePracticeClick = {
                         navController.navigateDashboardDestination(PrepPilotRoute.Practice.route)
                     },
-                    onStartPracticeClick = {
-                        navController.navigateDashboardDestination(PrepPilotRoute.Practice.route)
-                    },
                     onViewAllProgressClick = {
                         navController.navigateDashboardDestination(PrepPilotRoute.Reports.route)
                     },
