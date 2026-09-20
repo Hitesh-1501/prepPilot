@@ -40,13 +40,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-
+import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun InterviewTypeSelectionRoute(
     onBackClick: () -> Unit,
     onContinueClick: (InterviewType) -> Unit,
-    viewModel: InterviewTypeViewModel = viewModel()
+    viewModel: InterviewTypeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
