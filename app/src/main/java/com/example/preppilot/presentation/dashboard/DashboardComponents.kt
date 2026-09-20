@@ -370,7 +370,7 @@ fun DashboardMetricCard(
 fun DashboardRecommendedPracticeCard(
     recommendedPractice: DashboardRecommendedPracticeUi,
     modifier: Modifier = Modifier,
-    onStartPracticeClick: () -> Unit
+    onStartInterviewClick: () -> Unit,
 ) {
     DashboardCard(modifier = modifier) {
         Row(
@@ -407,7 +407,7 @@ fun DashboardRecommendedPracticeCard(
             }
             Spacer(modifier = Modifier.width(12.dp))
             Button(
-                onClick = onStartPracticeClick,
+                onClick = onStartInterviewClick,
                 modifier = Modifier.height(36.dp),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
