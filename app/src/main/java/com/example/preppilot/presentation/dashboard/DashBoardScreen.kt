@@ -30,7 +30,6 @@ import com.example.preppilot.domain.model.dashboard.DashboardMetricUi
 fun DashboardRoute(
     onStartInterviewClick: () -> Unit,
     onExplorePracticeClick: () -> Unit,
-    onStartPracticeClick: () -> Unit,
     onViewAllProgressClick: () -> Unit,
     onViewAllTipsClick: () -> Unit,
     onViewAllReportsClick: () -> Unit,
@@ -47,7 +46,6 @@ fun DashboardRoute(
         state = state,
         onStartInterviewClick = onStartInterviewClick,
         onExplorePracticeClick = onExplorePracticeClick,
-        onStartPracticeClick = onStartPracticeClick,
         onViewAllProgressClick = onViewAllProgressClick,
         onViewAllTipsClick = onViewAllTipsClick,
         onViewAllReportsClick = onViewAllReportsClick,
@@ -65,7 +63,6 @@ private fun DashboardScreen(
     modifier: Modifier = Modifier,
     onStartInterviewClick: () -> Unit = {},
     onExplorePracticeClick: () -> Unit = {},
-    onStartPracticeClick: () -> Unit = {},
     onViewAllProgressClick: () -> Unit = {},
     onViewAllTipsClick: () -> Unit = {},
     onViewAllReportsClick: () -> Unit = {},
@@ -102,8 +99,7 @@ private fun DashboardScreen(
                 } else if (state is DashboardUiState.Populated) {
                     PopulatedDashboardContent(
                         state = state,
-                        onStartPracticeClick = onStartPracticeClick,
-                        onViewAllProgressClick = onViewAllProgressClick,
+                        onStartInterviewClick = onStartInterviewClick,
                         onViewAllReportsClick = onViewAllReportsClick,
                         onViewSkillDetailsClick = onViewSkillDetailsClick,
                         onViewWeakTopicsClick = onViewWeakTopicsClick,
@@ -156,8 +152,7 @@ private fun EmptyDashboardContent(
 @Composable
 private fun PopulatedDashboardContent(
     state: DashboardUiState.Populated,
-    onStartPracticeClick: () -> Unit,
-    onViewAllProgressClick: () -> Unit,
+    onStartInterviewClick: () -> Unit,
     onViewAllReportsClick: () -> Unit,
     onViewSkillDetailsClick: () -> Unit,
     onViewWeakTopicsClick: () -> Unit,
@@ -178,7 +173,7 @@ private fun PopulatedDashboardContent(
     state.recommendedPractice?.let { recommendedPractice ->
         DashboardRecommendedPracticeCard(
             recommendedPractice = recommendedPractice,
-            onStartPracticeClick = onStartPracticeClick
+            onStartInterviewClick = onStartInterviewClick
         )
     }
 
