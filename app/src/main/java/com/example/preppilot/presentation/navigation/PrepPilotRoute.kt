@@ -103,6 +103,12 @@ sealed class PrepPilotRoute(val route: String) {
     }
 
     data object Interview : PrepPilotRoute("interview")
+    data object InterviewSetup: PrepPilotRoute("interview_setup/{interviewType}"){
+        const val INTERVIEW_TYPE_ARG = "interviewType"
+        fun createRoute(interviewType: String): String {
+            return "interview_setup/${Uri.encode(interviewType)}"
+        }
+    }
     data object Reports : PrepPilotRoute("reports")
     data object Explore : PrepPilotRoute("explore")
     data object Profile : PrepPilotRoute("profile")
