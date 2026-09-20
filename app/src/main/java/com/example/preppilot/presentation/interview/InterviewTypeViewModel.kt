@@ -1,11 +1,14 @@
 package com.example.preppilot.presentation.interview
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
 
-class InterviewTypeViewModel : ViewModel()  {
+@HiltViewModel
+class InterviewTypeViewModel @Inject constructor() : ViewModel()  {
     private val _uiState = MutableStateFlow(InterviewTypeUiState())
     val uiState: StateFlow<InterviewTypeUiState> = _uiState.asStateFlow()
 
