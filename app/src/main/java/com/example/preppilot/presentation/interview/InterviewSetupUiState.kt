@@ -20,5 +20,7 @@ data class InterviewSetupUiState(
     val selectedFocusAreas: Set<String> = emptySet(),
     val answerMode: InterviewAnswerMode = InterviewAnswerMode.Text,
     val durationMinutes: Int = 15,
+    val isAddingFocusArea: Boolean = false,
+    val focusAreaDraft: String = "",
     val saveSession: Boolean = true
 )
