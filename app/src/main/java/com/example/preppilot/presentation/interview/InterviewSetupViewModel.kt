@@ -28,6 +28,7 @@ class InterviewSetupViewModel @Inject constructor(
 
     val uiState: StateFlow<InterviewSetupUiState> = _uiState.asStateFlow()
 
+
     fun updateTargetRole(role: String) {
         _uiState.value = _uiState.value.copy(targetJobRole = role)
     }
@@ -44,17 +45,42 @@ class InterviewSetupViewModel @Inject constructor(
             questionCount = (_uiState.value.questionCount - 5).coerceAtLeast(5)
         )
     }
-    fun toggleFocusArea(area: String) {
-        val updatedAreas = _uiState.value.selectedFocusAreas.toMutableSet()
 
-        if (area in updatedAreas) {
-            updatedAreas.remove(area)
-        } else {
-            updatedAreas.add(area)
-        }
-
-        _uiState.value = _uiState.value.copy(selectedFocusAreas = updatedAreas)
+    fun startAddingFocusArea() {
+        _uiState.value = _uiState.value.copy(
+            isAddingFocusArea = true,
+            focusAreaDraft = ""
+        )
     }
+
+    fun updateFocusAreaDraft(value: String) {
+        _uiState.value = _uiState.value.copy(focusAreaDraft = value)
+    }
+
+    fun addFocusArea() {
+        val topic = _uiState.value.focusAreaDraft.trim()
+        if (topic.isBlank()) return
+        val updatedAddress = _uiState.value.selectedFocusAreas.toMutableSet()
+        updatedAddress.add(topic)
+        _uiState.value = _uiState.value.copy(
+            selectedFocusAreas = updatedAddress,
+            isAddingFocusArea = false,
+            focusAreaDraft = ""
+        )
+    }
+    fun removeFocusArea(area: String) {
+        _uiState.value = _uiState.value.copy(
+            selectedFocusAreas = _uiState.value.selectedFocusAreas - area
+        )
+    }
+
+    fun cancelAddingFocusArea() {
+        _uiState.value = _uiState.value.copy(
+            isAddingFocusArea = false,
+            focusAreaDraft = ""
+        )
+    }
+
     fun selectAnswerMode(mode: InterviewAnswerMode) {
         _uiState.value = _uiState.value.copy(answerMode = mode)
     }
