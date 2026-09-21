@@ -46,6 +46,7 @@ import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.domain.model.dashboard.DashboardTab
 import com.example.preppilot.presentation.explore.ExploreRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
+import com.example.preppilot.presentation.interview.InterviewSetupRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.practice.AnswerEvaluationRoute
@@ -569,6 +570,29 @@ private fun PrepPilotNavGraph(
                 InterviewRoute(
                     onBackClick = {
                         navController.popBackStack()
+                    },
+                    onTypeSelected = { type ->
+                        navController.navigate(
+                            PrepPilotRoute.InterviewSetup.createRoute(type.name)
+                        )
+                    }
+                )
+            }
+
+            composable(
+                route = PrepPilotRoute.InterviewSetup.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.InterviewSetup.INTERVIEW_TYPE_ARG) {
+                        type = NavType.StringType
+                    }
+                )
+            ) {
+                InterviewSetupRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onContinueClick = {
+
                     }
                 )
             }
