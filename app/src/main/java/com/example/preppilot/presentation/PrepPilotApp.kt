@@ -45,6 +45,7 @@ import com.example.preppilot.presentation.components.PrepPilotBottomBar
 import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.domain.model.dashboard.DashboardTab
 import com.example.preppilot.presentation.explore.ExploreRoute
+import com.example.preppilot.presentation.interview.InterviewReadyRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.interview.InterviewSetupRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
@@ -591,8 +592,48 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onContinueClick = {
+                    onContinueClick = { setup ->
+                        navController.navigate(
+                            PrepPilotRoute.InterviewReady.createRoute(setup)
+                        )
+                    }
+                )
+            }
 
+            composable(
+                route = PrepPilotRoute.InterviewReady.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.InterviewReady.INTERVIEW_TYPE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.TARGET_ROLE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.DIFFICULTY_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.QUESTION_COUNT_ARG) {
+                        type = NavType.IntType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.FOCUS_AREAS_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.ANSWER_MODE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.DURATION_ARG) {
+                        type = NavType.IntType
+                    },
+                    navArgument(PrepPilotRoute.InterviewReady.SAVE_SESSION_ARG) {
+                        type = NavType.BoolType
+                    }
+                )
+            ) {
+                InterviewReadyRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onStartInterviewClick = {
                     }
                 )
             }
