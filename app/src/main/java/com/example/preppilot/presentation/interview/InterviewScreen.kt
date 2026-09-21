@@ -5,12 +5,11 @@ import com.example.preppilot.presentation.dashboard.DashboardPlaceholderRoute
 
 @Composable
 fun InterviewRoute(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onTypeSelected: (InterviewType) -> Unit
 ) {
     InterviewTypeSelectionRoute(
         onBackClick = onBackClick,
-        onContinueClick = {
-
-        }
+        onContinueClick = onTypeSelected
     )
 }
