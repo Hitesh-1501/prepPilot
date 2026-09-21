@@ -40,11 +40,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-
+import androidx.hilt.navigation.compose.hiltViewModel
 private val focusAreas = listOf(
     "Communication",
     "Leadership",
@@ -57,7 +55,7 @@ private val focusAreas = listOf(
 fun InterviewSetupRoute(
     onBackClick: () -> Unit,
     onContinueClick: (InterviewSetupUiState) -> Unit,
-    viewModel: InterviewSetupViewModel = viewModel()
+    viewModel: InterviewSetupViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
