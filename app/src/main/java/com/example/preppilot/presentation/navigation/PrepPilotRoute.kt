@@ -1,6 +1,7 @@
 package com.example.preppilot.presentation.navigation
 
 import android.net.Uri
+import com.example.preppilot.presentation.interview.InterviewSetupUiState
 
 sealed class PrepPilotRoute(val route: String) {
     data object Onboarding: PrepPilotRoute("onboarding")
@@ -107,6 +108,33 @@ sealed class PrepPilotRoute(val route: String) {
         const val INTERVIEW_TYPE_ARG = "interviewType"
         fun createRoute(interviewType: String): String {
             return "interview_setup/${Uri.encode(interviewType)}"
+        }
+    }
+    data object InterviewReady :
+        PrepPilotRoute(
+            "interview_ready/{interviewType}/{targetRole}/{difficulty}/" +
+                    "{questionCount}/{focusAreas}/{answerMode}/{duration}/{saveSession}"
+        ){
+
+        const val INTERVIEW_TYPE_ARG = "interviewType"
+        const val TARGET_ROLE_ARG = "targetRole"
+        const val DIFFICULTY_ARG = "difficulty"
+        const val QUESTION_COUNT_ARG = "questionCount"
+        const val FOCUS_AREAS_ARG = "focusAreas"
+        const val ANSWER_MODE_ARG = "answerMode"
+        const val DURATION_ARG = "duration"
+        const val SAVE_SESSION_ARG = "saveSession"
+
+        fun createRoute(setup: InterviewSetupUiState): String {
+            return "interview_ready/" +
+                    "${Uri.encode(setup.interviewType.name)}/" +
+                    "${Uri.encode(setup.targetJobRole)}/" +
+                    "${Uri.encode(setup.difficulty.name)}/" +
+                    "${setup.questionCount}/" +
+                    "${Uri.encode(setup.selectedFocusAreas.joinToString("|"))}/" +
+                    "${Uri.encode(setup.answerMode.name)}/" +
+                    "${setup.durationMinutes}/" +
+                    "${setup.saveSession}"
         }
     }
     data object Reports : PrepPilotRoute("reports")
