@@ -22,12 +22,17 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardVoice
 import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,17 +43,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-private val focusAreas = listOf(
-    "Communication",
-    "Leadership",
-    "Teamwork",
-    "Problem Solving",
-    "Confidence"
+
+
+private val commonTargetRoles = listOf(
+    "Android Developer",
+    "Software Engineer",
+    "Backend Developer",
+    "Frontend Developer",
+    "Full Stack Developer",
+    "Mobile App Developer",
+    "Data Analyst",
+    "Data Scientist",
+    "Machine Learning Engineer",
+    "DevOps Engineer",
+    "QA Engineer",
+    "UI/UX Designer",
+    "Product Manager"
 )
 
 @Composable
@@ -66,7 +84,11 @@ fun InterviewSetupRoute(
         onDifficultyClick = viewModel::selectDifficulty,
         onIncreaseQuestions = viewModel::increaseQuestionCount,
         onDecreaseQuestions = viewModel::decreaseQuestionCount,
-        onFocusAreaClick = viewModel::toggleFocusArea,
+        onStartAddingFocusArea = viewModel::startAddingFocusArea,
+        onFocusAreaDraftChange = viewModel::updateFocusAreaDraft,
+        onAddFocusArea = viewModel::addFocusArea,
+        onRemoveFocusArea = viewModel::removeFocusArea,
+        onCancelFocusArea = viewModel::cancelAddingFocusArea,
         onAnswerModeClick = viewModel::selectAnswerMode,
         onSaveSessionClick = viewModel::toggleSaveSession,
         onContinueClick = { onContinueClick(uiState) }
@@ -81,7 +103,11 @@ private fun InterviewSetupScreen(
     onDifficultyClick: (InterviewDifficulty) -> Unit,
     onIncreaseQuestions: () -> Unit,
     onDecreaseQuestions: () -> Unit,
-    onFocusAreaClick: (String) -> Unit,
+    onStartAddingFocusArea: () -> Unit,
+    onFocusAreaDraftChange: (String) -> Unit,
+    onAddFocusArea: () -> Unit,
+    onRemoveFocusArea: (String) -> Unit,
+    onCancelFocusArea: () -> Unit,
     onAnswerModeClick: (InterviewAnswerMode) -> Unit,
     onSaveSessionClick: () -> Unit,
     onContinueClick: () -> Unit
@@ -133,13 +159,9 @@ private fun InterviewSetupScreen(
             }
 
             SetupSection(title = "Target Job Role") {
-                OutlinedTextField(
-                    value = uiState.targetJobRole,
-                    onValueChange = onRoleChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    placeholder = { Text("e.g. Android Developer") },
-                    shape = RoundedCornerShape(12.dp)
+                RoleAutocompleteField(
+                    role = uiState.targetJobRole,
+                    onRoleChange = onRoleChange
                 )
             }
 
@@ -161,7 +183,13 @@ private fun InterviewSetupScreen(
             SetupSection(title = "Focus Areas (Optional)") {
                 FocusAreaSelector(
                     selectedAreas = uiState.selectedFocusAreas,
-                    onAreaClick = onFocusAreaClick
+                    isAddingFocusArea = uiState.isAddingFocusArea,
+                    draft = uiState.focusAreaDraft,
+                    onStartAddingFocusArea = onStartAddingFocusArea,
+                    onDraftChange = onFocusAreaDraftChange,
+                    onAddFocusArea = onAddFocusArea,
+                    onRemoveFocusArea = onRemoveFocusArea,
+                    onCancel = onCancelFocusArea
                 )
             }
 
@@ -218,6 +246,58 @@ private fun SetupSection(
         )
         Spacer(modifier = Modifier.height(8.dp))
         content()
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RoleAutocompleteField(
+    role: String,
+    onRoleChange: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    val filteredRoles = commonTargetRoles.filter {
+        it.contains(role, ignoreCase = true)
+    }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it }
+    ) {
+        OutlinedTextField(
+            value = role,
+            onValueChange = {
+                onRoleChange(it)
+                expanded = true
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(),
+            singleLine = true,
+            placeholder = { Text("Select or enter target role") },
+            trailingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Show roles"
+                )
+            },
+            shape = RoundedCornerShape(12.dp)
+        )
+
+        ExposedDropdownMenu(
+            expanded = expanded && filteredRoles.isNotEmpty(),
+            onDismissRequest = { expanded = false }
+        ) {
+            filteredRoles.forEach { suggestedRole ->
+                DropdownMenuItem(
+                    text = { Text(suggestedRole) },
+                    onClick = {
+                        onRoleChange(suggestedRole)
+                        expanded = false
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -354,48 +434,119 @@ private fun QuestionCountSelector(
 @Composable
 private fun FocusAreaSelector(
     selectedAreas: Set<String>,
-    onAreaClick: (String) -> Unit
+    isAddingFocusArea: Boolean,
+    draft: String,
+    onStartAddingFocusArea: () -> Unit,
+    onDraftChange: (String) -> Unit,
+    onAddFocusArea: () -> Unit,
+    onRemoveFocusArea: (String) -> Unit,
+    onCancel: () -> Unit
 ) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        focusAreas.forEach { area ->
-            val selected = area in selectedAreas
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            selectedAreas.forEach { area ->
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 10.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = area,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium
+                        )
+
+                        IconButton(
+                            onClick = { onRemoveFocusArea(area) },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Remove $area",
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
 
             Surface(
-                modifier = Modifier.clickable { onAreaClick(area) },
+                modifier = Modifier.clickable(onClick = onStartAddingFocusArea),
                 shape = RoundedCornerShape(8.dp),
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
-                } else {
-                    MaterialTheme.colorScheme.surface
-                },
+                color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                     width = 1.dp,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                    } else {
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)
-                    }
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                 )
             ) {
-                Text(
-                    text = area,
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    fontWeight = FontWeight.Medium
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Text(
+                        text = "Add Topic",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+
+        if (isAddingFocusArea) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = onDraftChange,
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    placeholder = { Text("Enter a focus topic") },
+                    shape = RoundedCornerShape(10.dp)
                 )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(
+                    onClick = onAddFocusArea,
+                    enabled = draft.isNotBlank(),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Add")
+                }
+
+                IconButton(onClick = onCancel) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Cancel"
+                    )
+                }
             }
         }
     }
 }
-
 @Composable
 private fun AnswerModeSelector(
     selectedMode: InterviewAnswerMode,
