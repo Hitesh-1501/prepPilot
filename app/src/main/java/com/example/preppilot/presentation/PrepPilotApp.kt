@@ -48,6 +48,7 @@ import com.example.preppilot.presentation.explore.ExploreRoute
 import com.example.preppilot.presentation.interview.InterviewReadyRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.interview.InterviewSetupRoute
+import com.example.preppilot.presentation.interview.LiveTextInterviewRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
 import com.example.preppilot.presentation.practice.AnswerEvaluationRoute
@@ -633,7 +634,40 @@ private fun PrepPilotNavGraph(
                     onBackClick = {
                         navController.popBackStack()
                     },
-                    onStartInterviewClick = {
+                    onStartInterviewClick = { readyState ->
+                        navController.navigate(
+                            PrepPilotRoute.InterviewLive.createRoute(readyState)
+                        )
+                    }
+                )
+            }
+
+            composable(
+                route = PrepPilotRoute.InterviewLive.route,
+                arguments = listOf(
+                    navArgument(PrepPilotRoute.InterviewLive.INTERVIEW_TYPE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewLive.TARGET_ROLE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewLive.QUESTION_COUNT_ARG) {
+                        type = NavType.IntType
+                    },
+                    navArgument(PrepPilotRoute.InterviewLive.ANSWER_MODE_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.InterviewLive.DURATION_ARG) {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                LiveTextInterviewRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onInterviewComplete = {
+
                     }
                 )
             }
