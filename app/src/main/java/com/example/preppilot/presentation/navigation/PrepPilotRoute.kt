@@ -1,6 +1,7 @@
 package com.example.preppilot.presentation.navigation
 
 import android.net.Uri
+import com.example.preppilot.presentation.interview.InterviewReadyUiState
 import com.example.preppilot.presentation.interview.InterviewSetupUiState
 
 sealed class PrepPilotRoute(val route: String) {
@@ -135,6 +136,28 @@ sealed class PrepPilotRoute(val route: String) {
                     "${Uri.encode(setup.answerMode.name)}/" +
                     "${setup.durationMinutes}/" +
                     "${setup.saveSession}"
+        }
+    }
+
+    data object InterviewLive:
+        PrepPilotRoute(
+            "interview_live/{interviewType}/{targetRole}/" +
+                    "{questionCount}/{answerMode}/{duration}"
+        ) {
+
+        const val INTERVIEW_TYPE_ARG = "interviewType"
+        const val TARGET_ROLE_ARG = "targetRole"
+        const val QUESTION_COUNT_ARG = "questionCount"
+        const val ANSWER_MODE_ARG = "answerMode"
+        const val DURATION_ARG = "duration"
+
+        fun createRoute(readyState: InterviewReadyUiState): String {
+            return "interview_live/" +
+                    "${Uri.encode(readyState.interviewType.name)}/" +
+                    "${Uri.encode(readyState.targetJobRole)}/" +
+                    "${readyState.questionCount}/" +
+                    "${Uri.encode(readyState.answerMode.name)}/" +
+                    "${readyState.durationMinutes}"
         }
     }
     data object Reports : PrepPilotRoute("reports")
