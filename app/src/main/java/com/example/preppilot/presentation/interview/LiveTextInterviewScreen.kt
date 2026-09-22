@@ -36,6 +36,171 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
 
+@Composable
+fun LiveTextInterviewRoute(
+    onBackClick: () -> Unit,
+    onInterviewComplete: () -> Unit,
+    viewModel: LiveTextInterviewViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    LiveTextInterviewScreen(
+        uiState = uiState,
+        onBackClick = onBackClick,
+        onAnswerChange = viewModel::updateAnswer,
+        onPreviousClick = viewModel::previousQuestion,
+        onNextClick = {
+            if (viewModel.nextQuestion()) {
+                onInterviewComplete()
+            }
+        }
+    )
+}
+
+@Composable
+private fun LiveTextInterviewScreen(
+    uiState: LiveTextInterviewUiState,
+    onBackClick: () -> Unit,
+    onAnswerChange: (String) -> Unit,
+    onPreviousClick: () -> Unit,
+    onNextClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 14.dp)
+    ) {
+        LiveInterviewTopBar(
+            interviewTitle = uiState.interviewType.title,
+            time = uiState.formattedTime,
+            onBackClick = onBackClick
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Text(
+            text = "Question ${uiState.currentQuestionIndex + 1} of ${uiState.totalQuestions}",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        LinearProgressIndicator(
+            progress = { uiState.progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(7.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        )
+
+        Spacer(modifier = Modifier.height(26.dp))
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        ) {
+            InterviewQuestionCard(question = uiState.currentQuestion)
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Text(
+                text = "Your Answer",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = uiState.currentAnswer,
+                onValueChange = onAnswerChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(185.dp),
+                placeholder = {
+                    Text("Type your answer here...")
+                },
+                shape = RoundedCornerShape(14.dp),
+                maxLines = 8
+            )
+
+            Spacer(modifier = Modifier.height(7.dp))
+
+            Text(
+                text = "${uiState.currentAnswer.length}/2000",
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)
+                ),
+                onClick = onPreviousClick,
+                enabled = !uiState.isFirstQuestion
+            ) {
+                Text(
+                    text = "Previous",
+                    modifier = Modifier.padding(top = 16.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (uiState.isFirstQuestion) {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+
+            Button(
+                onClick = onNextClick,
+                enabled = uiState.currentAnswer.isNotBlank(),
+                modifier = Modifier
+                    .weight(1.2f)
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = if (uiState.isLastQuestion) {
+                        "Submit Answer"
+                    } else {
+                        "Next"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Icon(
+                    imageVector = Icons.Rounded.Send,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun LiveInterviewTopBar(
