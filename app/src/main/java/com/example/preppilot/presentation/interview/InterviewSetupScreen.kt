@@ -84,6 +84,8 @@ fun InterviewSetupRoute(
         onDifficultyClick = viewModel::selectDifficulty,
         onIncreaseQuestions = viewModel::increaseQuestionCount,
         onDecreaseQuestions = viewModel::decreaseQuestionCount,
+        onIncreaseDuration = viewModel::increaseDuration,
+        onDecreaseDuration = viewModel::decreaseDuration,
         onStartAddingFocusArea = viewModel::startAddingFocusArea,
         onFocusAreaDraftChange = viewModel::updateFocusAreaDraft,
         onAddFocusArea = viewModel::addFocusArea,
@@ -103,6 +105,8 @@ private fun InterviewSetupScreen(
     onDifficultyClick: (InterviewDifficulty) -> Unit,
     onIncreaseQuestions: () -> Unit,
     onDecreaseQuestions: () -> Unit,
+    onIncreaseDuration: () -> Unit,
+    onDecreaseDuration: () -> Unit,
     onStartAddingFocusArea: () -> Unit,
     onFocusAreaDraftChange: (String) -> Unit,
     onAddFocusArea: () -> Unit,
@@ -177,6 +181,13 @@ private fun InterviewSetupScreen(
                     questionCount = uiState.questionCount,
                     onIncreaseClick = onIncreaseQuestions,
                     onDecreaseClick = onDecreaseQuestions
+                )
+            }
+            SetupSection(title = "Interview Duration") {
+                DurationSelector(
+                    durationMinutes = uiState.durationMinutes,
+                    onIncreaseClick = onIncreaseDuration,
+                    onDecreaseClick = onDecreaseDuration
                 )
             }
 
@@ -424,6 +435,51 @@ private fun QuestionCountSelector(
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = "Add questions",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DurationSelector(
+    durationMinutes: Int,
+    onIncreaseClick: () -> Unit,
+    onDecreaseClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(onClick = onDecreaseClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Remove,
+                    contentDescription = "Reduce duration"
+                )
+            }
+
+            Text(
+                text = "$durationMinutes Minutes",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            IconButton(onClick = onIncreaseClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = "Increase duration",
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
