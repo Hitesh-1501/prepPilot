@@ -46,6 +46,17 @@ class InterviewSetupViewModel @Inject constructor(
         )
     }
 
+    fun increaseDuration() {
+        _uiState.value = _uiState.value.copy(
+            durationMinutes = (_uiState.value.durationMinutes + 5).coerceAtMost(60)
+        )
+    }
+    fun decreaseDuration() {
+        _uiState.value = _uiState.value.copy(
+            durationMinutes = (_uiState.value.durationMinutes - 5).coerceAtLeast(5)
+        )
+    }
+
     fun startAddingFocusArea() {
         _uiState.value = _uiState.value.copy(
             isAddingFocusArea = true,
