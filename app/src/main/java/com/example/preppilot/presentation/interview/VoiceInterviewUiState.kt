@@ -1,4 +1,6 @@
 package com.example.preppilot.presentation.interview
 
-class VoiceInterviewUiState {
-}
+data class VoiceInterviewUiState(
+    val isListening: Boolean = false,
+    val hasRecordedAnswer: Boolean = false
+)
