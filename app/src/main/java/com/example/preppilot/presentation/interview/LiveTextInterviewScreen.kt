@@ -70,7 +70,18 @@ fun LiveTextInterviewRoute(
                 onNextClick = onNextQuestion
             )
         }
-        else -> {}
+        InterviewAnswerMode.Calling -> {
+            CallingInterviewRoute(
+                sessionState = sessionState,
+                onBackClick = onBackClick,
+                onEndCallClick = onBackClick,
+                onPreviousClick = sessionViewModel::previousQuestion,
+                onNextClick = {
+                    sessionViewModel.saveCallingAnswer()
+                    onNextQuestion()
+                }
+            )
+        }
     }
 }
 
