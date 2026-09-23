@@ -60,6 +60,16 @@ fun LiveTextInterviewRoute(
                 onNextClick = onNextQuestion
             )
         }
+
+        InterviewAnswerMode.Voice -> {
+            VoiceInterviewRoute(
+                sessionState = sessionState,
+                onBackClick = onBackClick,
+                onPreviousClick = sessionViewModel::previousQuestion,
+                onAnswerRecorded = sessionViewModel::saveVoiceAnswer,
+                onNextClick = onNextQuestion
+            )
+        }
         else -> {}
     }
 }
