@@ -1,4 +1,6 @@
 package com.example.preppilot.presentation.interview
 
-class CallingInterviewUiState {
-}
+data class CallingInterviewUiState(
+    val isMuted: Boolean = false,
+    val isSpeakerEnabled: Boolean = true
+)
