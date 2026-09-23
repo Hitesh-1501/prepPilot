@@ -40,26 +40,33 @@ import androidx.hilt.navigation.compose.hiltViewModel
 fun LiveTextInterviewRoute(
     onBackClick: () -> Unit,
     onInterviewComplete: () -> Unit,
-    viewModel: LiveTextInterviewViewModel = hiltViewModel()
+    sessionViewModel: InterviewSessionViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val sessionState by sessionViewModel.uiState.collectAsState()
 
-    LiveTextInterviewScreen(
-        uiState = uiState,
-        onBackClick = onBackClick,
-        onAnswerChange = viewModel::updateAnswer,
-        onPreviousClick = viewModel::previousQuestion,
-        onNextClick = {
-            if (viewModel.nextQuestion()) {
-                onInterviewComplete()
-            }
+    val onNextQuestion = {
+        if (sessionViewModel.nextQuestion()) {
+            onInterviewComplete()
         }
-    )
+    }
+
+    when (sessionState.answerMode) {
+        InterviewAnswerMode.Text -> {
+            LiveTextInterviewScreen(
+                uiState = sessionState,
+                onBackClick = onBackClick,
+                onAnswerChange = sessionViewModel::updateTextAnswer,
+                onPreviousClick = sessionViewModel::previousQuestion,
+                onNextClick = onNextQuestion
+            )
+        }
+        else -> {}
+    }
 }
 
 @Composable
 private fun LiveTextInterviewScreen(
-    uiState: LiveTextInterviewUiState,
+    uiState: InterviewSessionUiState,
     onBackClick: () -> Unit,
     onAnswerChange: (String) -> Unit,
     onPreviousClick: () -> Unit,
