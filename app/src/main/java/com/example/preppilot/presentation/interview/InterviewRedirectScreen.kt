@@ -25,17 +25,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun InterviewRedirectRoute(
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onRedirectComplete: () -> Unit
 ) {
+
+    LaunchedEffect(Unit) {
+        delay(1_800.milliseconds)
+        onRedirectComplete()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
