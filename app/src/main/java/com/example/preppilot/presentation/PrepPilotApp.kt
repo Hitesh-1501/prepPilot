@@ -50,6 +50,7 @@ import com.example.preppilot.presentation.interview.InterviewReadyRoute
 import com.example.preppilot.presentation.interview.InterviewRedirectRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.interview.InterviewSetupRoute
+import com.example.preppilot.presentation.interview.InterviewSummaryRoute
 import com.example.preppilot.presentation.interview.LiveTextInterviewRoute
 import com.example.preppilot.presentation.navigation.PrepPilotRoute
 import com.example.preppilot.presentation.onboarding.OnboardingRoute
@@ -697,6 +698,29 @@ private fun PrepPilotNavGraph(
                 InterviewRedirectRoute(
                     onBackClick = {
                         navController.popBackStack()
+                    },
+                    onRedirectComplete = {
+                        navController.navigate(PrepPilotRoute.InterviewSummary.route) {
+                            popUpTo(PrepPilotRoute.InterviewRedirect.route) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
+
+            composable(PrepPilotRoute.InterviewSummary.route) {
+                InterviewSummaryRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onDetailedFeedbackClick = {
+                        // Detailed feedback UI will be added in a later step.
+                    },
+                    onBackToDashboardClick = {
+                        navController.navigateDashboardDestination(
+                            PrepPilotRoute.Dashboard.route
+                        )
                     }
                 )
             }
