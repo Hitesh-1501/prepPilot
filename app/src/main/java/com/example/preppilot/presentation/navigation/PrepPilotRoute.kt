@@ -160,6 +160,9 @@ sealed class PrepPilotRoute(val route: String) {
                     "${readyState.durationMinutes}"
         }
     }
+    data object InterviewAnalysis : PrepPilotRoute("interview_analysis")
+
+    data object InterviewRedirect : PrepPilotRoute("interview_redirect")
     data object Reports : PrepPilotRoute("reports")
     data object Explore : PrepPilotRoute("explore")
     data object Profile : PrepPilotRoute("profile")
