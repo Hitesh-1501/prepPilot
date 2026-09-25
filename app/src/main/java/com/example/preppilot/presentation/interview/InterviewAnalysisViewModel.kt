@@ -16,6 +16,10 @@ class InterviewAnalysisViewModel @Inject constructor(): ViewModel() {
     private val _uiState = MutableStateFlow(InterviewAnalysisUiState())
     val uiState: StateFlow<InterviewAnalysisUiState> = _uiState.asStateFlow()
 
+    init {
+        startAnalysis()
+    }
+
     private fun startAnalysis() {
         viewModelScope.launch {
             interviewAnalysisSteps.indices.forEach { index ->
