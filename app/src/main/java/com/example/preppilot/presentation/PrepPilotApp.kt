@@ -45,7 +45,9 @@ import com.example.preppilot.presentation.components.PrepPilotBottomBar
 import com.example.preppilot.presentation.dashboard.DashboardRoute
 import com.example.preppilot.domain.model.dashboard.DashboardTab
 import com.example.preppilot.presentation.explore.ExploreRoute
+import com.example.preppilot.presentation.interview.InterviewAnalysisRoute
 import com.example.preppilot.presentation.interview.InterviewReadyRoute
+import com.example.preppilot.presentation.interview.InterviewRedirectRoute
 import com.example.preppilot.presentation.interview.InterviewRoute
 import com.example.preppilot.presentation.interview.InterviewSetupRoute
 import com.example.preppilot.presentation.interview.LiveTextInterviewRoute
@@ -667,7 +669,34 @@ private fun PrepPilotNavGraph(
                         navController.popBackStack()
                     },
                     onInterviewComplete = {
+                        navController.navigate(PrepPilotRoute.InterviewAnalysis.route) {
+                            popUpTo(PrepPilotRoute.InterviewLive.route) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
 
+            composable(PrepPilotRoute.InterviewAnalysis.route) {
+                InterviewAnalysisRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onAnalysisComplete = {
+                        navController.navigate(PrepPilotRoute.InterviewRedirect.route) {
+                            popUpTo(PrepPilotRoute.InterviewAnalysis.route) {
+                                inclusive = true
+                            }
+                        }
+                    }
+                )
+            }
+
+            composable(PrepPilotRoute.InterviewRedirect.route) {
+                InterviewRedirectRoute(
+                    onBackClick = {
+                        navController.popBackStack()
                     }
                 )
             }
