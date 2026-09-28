@@ -205,7 +205,6 @@ class FirebaseProfileRepository @Inject constructor(
             }
             .orEmpty()
     }
-
     private companion object {
         const val USERS_COLLECTION = "users"
         const val PROFILE_SUBCOLLECTION = "profile"
