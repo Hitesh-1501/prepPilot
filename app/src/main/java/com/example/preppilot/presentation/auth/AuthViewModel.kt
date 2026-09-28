@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.preppilot.domain.repository.auth.AuthRepository
 import com.example.preppilot.domain.repository.auth.PhoneAuthCallbacks
 import com.example.preppilot.domain.repository.auth.PhoneAuthRepository
+import com.example.preppilot.domain.repository.user.UserAccountRepository
 import com.example.preppilot.domain.usecase.profile.IsProfileCompletedUseCase
 import com.google.firebase.auth.FirebaseAuthException
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val phoneAuthRepository: PhoneAuthRepository,
+    private val userAccountRepository: UserAccountRepository,
     private val isProfileCompletedUseCase: IsProfileCompletedUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -294,7 +296,7 @@ class AuthViewModel @Inject constructor(
             )
             result.fold(
                 onSuccess = {
-                    routeAfterAuthentication()
+                    routeAfterAuthentication(fullName = state.fullName)
                 },
                 onFailure = { exception ->
                     _uiState.update {
@@ -597,7 +599,7 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    private suspend fun routeAfterAuthentication() {
+    private suspend fun routeAfterAuthentication(fullName: String? = null) {
         val userId = authRepository.currentUserId
         if (userId.isNullOrBlank()) {
             _uiState.update {
@@ -610,19 +612,31 @@ class AuthViewModel @Inject constructor(
             return
         }
 
-        val destination = isProfileCompletedUseCase(userId)
-            .getOrDefault(false)
-            .toAuthDestination()
+        userAccountRepository.syncCurrentUser(fullName).fold(
+            onSuccess = {
+                val destination = isProfileCompletedUseCase(userId)
+                    .getOrDefault(false)
+                    .toAuthDestination()
 
-        _uiState.update {
-            it.copy(
-                isLoading = false,
-                postAuthDestination = destination,
-                errorMessage = null
-            )
-        }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        postAuthDestination = destination,
+                        errorMessage = null
+                    )
+                }
+            },
+            onFailure = { exception ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        postAuthDestination = null,
+                        errorMessage = exception.toUserMessage()
+                    )
+                }
+            }
+        )
     }
-
     private fun validatePhoneNumber(value: String): String? {
         val digits = value.filter(Char::isDigit)
         return when {
@@ -664,6 +678,8 @@ class AuthViewModel @Inject constructor(
             else -> localizedMessage ?: "Authentication failed. Please try again"
         }
     }
+
+
 
     override fun onCleared() {
         resendOtpTimeJob?.cancel()
