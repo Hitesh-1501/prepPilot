@@ -5,23 +5,28 @@ import com.example.preppilot.domain.model.user.ProfileProject
 import com.example.preppilot.domain.model.user.ResumeInfo
 import com.example.preppilot.domain.model.user.UserProfile
 import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
+import com.example.preppilot.domain.repository.user.UserAccountRepository
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class FirebaseProfileRepository @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val userAccountRepository: UserAccountRepository
 ): ProfileRepository {
 
 
     override suspend fun saveProfile(profile: UserProfile): Result<Unit> {
         return try {
-            firestore
-                .collection(PROFILES_COLLECTION)
-                .document(profile.userId)
+            userAccountRepository.syncCurrentUser(profile.fullName).getOrElse {
+                throw it
+            }
+
+            currentProfileDocument(profile.userId)
                 .set(profile.toFirestoreMap())
                 .await()
+
             Result.success(Unit)
         } catch (exception: Exception) {
             Result.failure(exception)
@@ -30,31 +35,38 @@ class FirebaseProfileRepository @Inject constructor(
 
     override suspend fun getProfile(userId: String): Result<UserProfile?> {
         return try {
-            val document = firestore
-                .collection(PROFILES_COLLECTION)
+            val profileDocument = currentProfileDocument(userId).get().await()
+            if(profileDocument.exists()) {
+                return Result.success(profileDocument.toUserProfileOrNull())
+            }
+            val legacyDocument = firestore
+                .collection(LEGACY_PROFILES_COLLECTION)
                 .document(userId)
                 .get()
                 .await()
-            Result.success(document.toUserProfileOrNull())
+            val legacyProfile = legacyDocument.toUserProfileOrNull()
+                ?: return Result.success(null)
+            currentProfileDocument(userId)
+                .set(legacyProfile.toFirestoreMap())
+                .await()
+            Result.success(legacyProfile)
         } catch (exception: Exception) {
             Result.failure(exception)
         }
     }
 
     override suspend fun isProfileCompleted(userId: String): Result<Boolean> {
-        return try {
-            val document = firestore
-                .collection(PROFILES_COLLECTION)
-                .document(userId)
-                .get()
-                .await()
-
-            Result.success(document.getBoolean(IS_PROFILE_COMPLETED_FIELD) == true)
-        } catch (exception: Exception) {
-            Result.failure(exception)
+        return getProfile(userId).map { profile ->
+            profile?.isProfileCompleted == true
         }
     }
 
+    private fun currentProfileDocument(userId: String) =
+        firestore
+            .collection(USERS_COLLECTION)
+            .document(userId)
+            .collection(PROFILE_SUBCOLLECTION)
+            .document(CURRENT_PROFILE_DOCUMENT)
     private fun DocumentSnapshot.getStringList(field: String): List<String> {
         return (get(field) as? List<*>)?.mapNotNull { it as? String }.orEmpty()
     }
@@ -195,7 +207,10 @@ class FirebaseProfileRepository @Inject constructor(
     }
 
     private companion object {
-        const val PROFILES_COLLECTION = "profiles"
+        const val USERS_COLLECTION = "users"
+        const val PROFILE_SUBCOLLECTION = "profile"
+        const val CURRENT_PROFILE_DOCUMENT = "current"
+        const val LEGACY_PROFILES_COLLECTION = "profiles"
         const val IS_PROFILE_COMPLETED_FIELD = "profileCompleted"
     }
 
