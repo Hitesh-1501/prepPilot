@@ -132,8 +132,6 @@ class PracticeViewModel @Inject constructor(
             "kotlin" -> R.drawable.ic_practice_kotlin
             "android" -> R.drawable.ic_practice_android
             "jetpack_compose" -> R.drawable.ic_practice_compose
-            "dsa" -> R.drawable.ic_practice_dsa
-            "behavioral" -> R.drawable.ic_practice_behavioral
             else -> null
         }
     }
