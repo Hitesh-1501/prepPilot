@@ -49,3 +49,34 @@ val DarkError = Color(0xFFFFB4AB)
 
 val PrepPilotSuccess = Color(0xFF22C55E)
 val PrepPilotWarning = Color(0xFFFFB547)
+
+
+object PrepPilotPalette {
+    val Purple = LightPrimary
+    val Green = Color(0xFF28C76F)
+    val Blue = Color(0xFF2B7FFF)
+    val Orange = Color(0xFFFF8A3D)
+    val Amber = LightTertiary
+
+    val ProgressTrack = Color(0xFFE9E2F6)
+
+    val KotlinIconContainer = Color(0xFFEDE7FF)
+    val AndroidIconContainer = Color(0xFFE4FAEF)
+    val ComposeIconContainer = Color(0xFFEFF5FF)
+    val DsaIconContainer = Color(0xFFFFF0D8)
+    val BehavioralIconContainer = Color(0xFFE8F7EE)
+    val DefaultIconContainer = Color(0xFFF1EDFF)
+
+    val KotlinIconContent = Color(0xFFFF6A3D)
+    val AndroidIconContent = Color(0xFF23A857)
+    val ComposeIconContent = Blue
+    val DsaIconContent = Color(0xFFC56D00)
+    val BehavioralIconContent = Color(0xFF248A4A)
+
+    val HighPriorityContainer = Color(0xFFEDE7FF)
+    val HighPriorityContent = Purple
+    val MediumPriorityContainer = Color(0xFFFFF0D8)
+    val MediumPriorityContent = Color(0xFFC56D00)
+    val LowPriorityContainer = Color(0xFFE8F7EE)
+    val LowPriorityContent = Color(0xFF248A4A)
+}
