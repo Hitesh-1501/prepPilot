@@ -8,10 +8,12 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.preppilot.R
 import com.example.preppilot.domain.model.practice.PracticePriority as DomainPracticePriority
 import com.example.preppilot.domain.model.practice.PracticeCategory
 import com.example.preppilot.domain.usecase.practice.GetExplorePracticeCategoriesUseCase
 import com.example.preppilot.domain.usecase.practice.GetRecommendedPracticeUseCase
+import com.example.preppilot.presentation.theme.PrepPilotPalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -55,6 +57,7 @@ class PracticeViewModel @Inject constructor(
                 .map { it.toRecommendationUi() }
 
             val practiceModes = exploreResult.getOrDefault(emptyList())
+                .filterNot { it.id == "hr" }
                 .map { it.toPracticeModeUi() }
 
             _uiState.value = if(recommendations.isEmpty() && practiceModes.isEmpty()){
@@ -102,11 +105,13 @@ class PracticeViewModel @Inject constructor(
             },
             progressPercent = progressPercent,
             logoText = title.firstOrNull()?.uppercase() ?: "P",
+            iconRes = recommendationIconRes(),
             logoBackgroundColor = recommendationBackgroundColor(),
             logoContentColor = recommendationContentColor(),
             progressColor = recommendationProgressColor()
         )
     }
+
 
     private fun PracticeCategory.toPracticeModeUi(): PracticeModeUi {
         return PracticeModeUi(
@@ -122,33 +127,45 @@ class PracticeViewModel @Inject constructor(
         )
     }
 
+    private fun PracticeCategory.recommendationIconRes(): Int? {
+        return when (id) {
+            "kotlin" -> R.drawable.ic_practice_kotlin
+            "android" -> R.drawable.ic_practice_android
+            "jetpack_compose" -> R.drawable.ic_practice_compose
+            "dsa" -> R.drawable.ic_practice_dsa
+            "behavioral" -> R.drawable.ic_practice_behavioral
+            else -> null
+        }
+    }
+
     private fun PracticeCategory.recommendationBackgroundColor(): Color {
         return when (id) {
-            "kotlin" -> Color(0xFFEDE7FF)
-            "jetpack_compose" -> Color(0xFFEFF5FF)
-            "dsa" -> Color(0xFFFFF0D8)
-            "behavioral", "hr" -> Color(0xFFE8F7EE)
-            else -> Color(0xFFF1EDFF)
+            "kotlin" -> PrepPilotPalette.KotlinIconContainer
+            "android" -> PrepPilotPalette.AndroidIconContainer
+            "jetpack_compose" -> PrepPilotPalette.ComposeIconContainer
+            "dsa" -> PrepPilotPalette.DsaIconContainer
+            "behavioral" -> PrepPilotPalette.BehavioralIconContainer
+            else -> PrepPilotPalette.DefaultIconContainer
         }
     }
 
     private fun PracticeCategory.recommendationContentColor(): Color {
         return when (id) {
-            "kotlin" -> Color(0xFFFF6A3D)
-            "jetpack_compose" -> Color(0xFF2B7FFF)
-            "dsa" -> Color(0xFFC56D00)
-            "behavioral", "hr" -> Color(0xFF248A4A)
-            else -> Color(0xFF6B4EFF)
+            "kotlin" -> PrepPilotPalette.KotlinIconContent
+            "android" -> PrepPilotPalette.AndroidIconContent
+            "jetpack_compose" -> PrepPilotPalette.ComposeIconContent
+            "dsa" -> PrepPilotPalette.DsaIconContent
+            "behavioral" -> PrepPilotPalette.BehavioralIconContent
+            else -> PrepPilotPalette.Purple
         }
     }
 
     private fun PracticeCategory.recommendationProgressColor(): Color {
         return when (id) {
-            "jetpack_compose" -> Color(0xFFFFB547)
-            "behavioral", "hr" -> Color(0xFF28C76F)
-            "dsa" -> Color(0xFFFF8A3D)
-            else -> Color(0xFF6B4EFF)
+            "jetpack_compose" -> PrepPilotPalette.Amber
+            "behavioral" -> PrepPilotPalette.Green
+            "dsa" -> PrepPilotPalette.Orange
+            else -> PrepPilotPalette.Purple
         }
     }
-
 }
