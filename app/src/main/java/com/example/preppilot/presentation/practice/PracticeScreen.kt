@@ -80,6 +80,7 @@ private fun PracticeScreen(
             onExploreInterviewsClick = onExploreInterviewsClick,
             onRecommendationClick = onRecommendationClick,
             onPracticeModeClick = onPracticeModeClick,
+            modifier = modifier
         )
     }
 }
@@ -88,67 +89,78 @@ private fun PracticeScreen(
 private fun PracticeContent(
     recommendations: List<PracticeRecommendationUi>,
     practiceModes: List<PracticeModeUi>,
+    modifier: Modifier = Modifier,
     onExploreInterviewsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
     onPracticeModeClick: (PracticeModeUi) -> Unit
 ){
-    var showAllRecommendations by rememberSaveable { mutableStateOf(false) }
-    var showAllExploreTopics by rememberSaveable { mutableStateOf(false) }
-
-    val initialRecommendationCount = 3
-    val initialRecommendations = recommendations.take(initialRecommendationCount)
-    val remainingRecommendations = recommendations.drop(initialRecommendationCount)
-
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        PracticeSectionHeader(
-            title = "Recommended for You",
-            actionText = if (remainingRecommendations.isNotEmpty()) {
-                if (showAllRecommendations) "Show less" else "View all"
-            } else {
-                null
-            },
-            onActionClick = {
-                showAllRecommendations = !showAllRecommendations
-            }
-        )
+        PracticeHeader()
+        var showAllRecommendations by rememberSaveable { mutableStateOf(false) }
+        var showAllExploreTopics by rememberSaveable { mutableStateOf(false) }
 
-        initialRecommendations.forEach { recommendation ->
-            PracticeRecommendationCard(
-                recommendation = recommendation,
-                onClick = { onRecommendationClick(recommendation) }
-            )
-        }
+        val initialRecommendationCount = 3
+        val initialRecommendations = recommendations.take(initialRecommendationCount)
+        val remainingRecommendations = recommendations.drop(initialRecommendationCount)
 
-        AnimatedVisibility(
-            visible = showAllRecommendations && remainingRecommendations.isNotEmpty(),
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                remainingRecommendations.forEach { recommendation ->
-                    PracticeRecommendationCard(
-                        recommendation = recommendation,
-                        onClick = { onRecommendationClick(recommendation) }
-                    )
+            PracticeSectionHeader(
+                title = "Recommended for You",
+                actionText = if (remainingRecommendations.isNotEmpty()) {
+                    if (showAllRecommendations) "Show less" else "View all"
+                } else {
+                    null
+                },
+                onActionClick = {
+                    showAllRecommendations = !showAllRecommendations
+                }
+            )
+
+            initialRecommendations.forEach { recommendation ->
+                PracticeRecommendationCard(
+                    recommendation = recommendation,
+                    onClick = { onRecommendationClick(recommendation) }
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showAllRecommendations && remainingRecommendations.isNotEmpty(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    remainingRecommendations.forEach { recommendation ->
+                        PracticeRecommendationCard(
+                            recommendation = recommendation,
+                            onClick = { onRecommendationClick(recommendation) }
+                        )
+                    }
                 }
             }
         }
+
+        PracticeInterviewExploreCard(
+            onExploreClick = onExploreInterviewsClick
+        )
+
+        PracticeExploreMoreSection(
+            practiceModes = practiceModes,
+            expanded = showAllExploreTopics,
+            onExpandedChange = {
+                showAllExploreTopics = !showAllExploreTopics
+            },
+            onPracticeModeClick = onPracticeModeClick
+        )
+        Spacer(modifier = Modifier.height(100.dp))
     }
-
-    PracticeInterviewExploreCard(
-        onExploreClick = onExploreInterviewsClick
-    )
-
-    PracticeExploreMoreSection(
-        practiceModes = practiceModes,
-        expanded = showAllExploreTopics,
-        onExpandedChange = {
-            showAllExploreTopics = !showAllExploreTopics
-        },
-        onPracticeModeClick = onPracticeModeClick
-    )
 }
 
 @Composable
