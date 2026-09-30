@@ -31,6 +31,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.preppilot.R
+import com.example.preppilot.presentation.components.PrepPilotPrimaryButton
+import com.example.preppilot.presentation.components.PrepPilotProgressRing
 
 @Composable
 fun PracticeHeader(
@@ -39,7 +55,7 @@ fun PracticeHeader(
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
             modifier = Modifier.weight(1f)
@@ -48,8 +64,7 @@ fun PracticeHeader(
                 text = "Practice",
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontSize = 28.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp
+                    fontWeight = FontWeight.ExtraBold
                 ),
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -69,22 +84,28 @@ fun PracticeHeader(
                     fontSize = 13.sp,
                     lineHeight = 18.sp
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                maxLines = 2
             )
         }
 
+        Spacer(modifier = Modifier.width(12.dp))
+
         Surface(
-            modifier = Modifier.size(56.dp),
-            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.size(48.dp),
+            shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+            border = BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+            )
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
+                Image(
+                    painter = painterResource(R.drawable.ic_practice_sparkle),
+                    contentDescription = "Practice assistant",
+                    modifier = Modifier.size(24.dp),
+                    contentScale = ContentScale.Fit
                 )
             }
         }
@@ -135,23 +156,27 @@ fun PracticeRecommendationCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
         shadowElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.08f))
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.10f)
+        )
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PracticeLogoBadge(
                 text = recommendation.logoText,
+                iconRes = recommendation.iconRes,
                 backgroundColor = recommendation.logoBackgroundColor,
                 contentColor = recommendation.logoContentColor
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -173,24 +198,24 @@ fun PracticeRecommendationCard(
                         fontSize = 12.sp,
                         lineHeight = 16.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 PriorityBadge(priority = recommendation.priority)
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            PracticeProgressRing(
-                percent = recommendation.progressPercent,
-                color = recommendation.progressColor
+            PrepPilotProgressRing(
+                progressPercent = recommendation.progressPercent,
+                progressColor = recommendation.progressColor,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.size(56.dp)
             )
         }
     }
 }
-
 
 @Composable
 fun PracticeModeCard(
@@ -198,28 +223,43 @@ fun PracticeModeCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
+    val icon = mode.icon ?: Icons.Rounded.Category
+
     Surface(
         modifier = modifier
-            .height(100.dp)
+            .height(108.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
+        )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = mode.icon,
-                contentDescription = null,
-                tint = mode.accentColor,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = mode.accentColor.copy(alpha = 0.12f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = mode.accentColor,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = mode.title,
                 style = MaterialTheme.typography.labelSmall.copy(
@@ -228,7 +268,7 @@ fun PracticeModeCard(
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -239,6 +279,7 @@ fun PracticeModeCard(
 @Composable
 private fun PracticeLogoBadge(
     text: String,
+    iconRes: Int?,
     backgroundColor: Color,
     contentColor: Color,
     modifier: Modifier = Modifier
@@ -249,16 +290,24 @@ private fun PracticeLogoBadge(
         color = backgroundColor
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.headlineSmall,
-                color = contentColor,
-                fontWeight = FontWeight.Black
-            )
+            if (iconRes != null) {
+                Image(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(34.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = contentColor,
+                    fontWeight = FontWeight.Black
+                )
+            }
         }
     }
 }
-
 
 @Composable
 private fun PriorityBadge(
@@ -281,39 +330,4 @@ private fun PriorityBadge(
 }
 
 
-@Composable
-private fun PracticeProgressRing(
-    percent: Int,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier.size(56.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(54.dp)) {
-            drawArc(
-                color = Color(0xFFEAE4F8),
-                startAngle = -90f,
-                sweepAngle = 360f,
-                useCenter = false,
-                style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            )
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * (percent.coerceIn(0, 100) / 100f),
-                useCenter = false,
-                style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            )
-        }
-        Text(
-            text = "$percent%",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
-        )
-
-    }
-}
 
