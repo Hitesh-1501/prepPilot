@@ -368,9 +368,6 @@ private fun PrepPilotNavGraph(
 
             composable(PrepPilotRoute.Practice.route) {
                 PracticeRoute(
-                    onBackClick = {
-                        navController.popBackStack()
-                    },
                     onRecommendationClick = { recommendation ->
                         navController.navigate(
                             PrepPilotRoute.PracticeCategoryOverview.createRoute(
@@ -386,7 +383,10 @@ private fun PrepPilotNavGraph(
                                 categoryTitle = mode.title
                             )
                         )
-                    }
+                    },
+                    onExploreInterviewsClick = {
+                        navController.navigate(PrepPilotRoute.Interview.route)
+                    },
                 )
             }
 
