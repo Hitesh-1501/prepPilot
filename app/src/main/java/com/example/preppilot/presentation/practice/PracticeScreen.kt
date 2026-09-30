@@ -1,5 +1,10 @@
 package com.example.preppilot.presentation.practice
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,13 +27,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 @Composable
 fun PracticeRoute(
-    onBackClick: () -> Unit,
-    onViewAllRecommendationsClick: () -> Unit = {},
     onRecommendationClick: (PracticeRecommendationUi) -> Unit = {},
     onPracticeModeClick: (PracticeModeUi) -> Unit = {},
+    onExploreInterviewsClick: () -> Unit,
     viewModel: PracticeViewModel = hiltViewModel()
 ) {
 
@@ -36,7 +44,7 @@ fun PracticeRoute(
 
     PracticeScreen(
         uiState = uiState,
-        onViewAllRecommendationsClick = onViewAllRecommendationsClick,
+        onExploreInterviewsClick = onExploreInterviewsClick,
         onRecommendationClick = { recommendation ->
             viewModel.onRecommendationSelected(recommendation)
             onRecommendationClick(recommendation)
@@ -53,7 +61,7 @@ fun PracticeRoute(
 private fun PracticeScreen(
     uiState: PracticeUiState,
     modifier: Modifier = Modifier,
-    onViewAllRecommendationsClick: () -> Unit,
+    onExploreInterviewsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
     onPracticeModeClick: (PracticeModeUi) -> Unit,
     onRetryClick: () -> Unit
@@ -69,10 +77,9 @@ private fun PracticeScreen(
         is PracticeUiState.Content -> PracticeContent(
             recommendations = uiState.recommendations,
             practiceModes = uiState.practiceModes,
-            onViewAllRecommendationsClick = onViewAllRecommendationsClick,
+            onExploreInterviewsClick = onExploreInterviewsClick,
             onRecommendationClick = onRecommendationClick,
             onPracticeModeClick = onPracticeModeClick,
-            modifier = modifier
         )
     }
 }
@@ -81,58 +88,67 @@ private fun PracticeScreen(
 private fun PracticeContent(
     recommendations: List<PracticeRecommendationUi>,
     practiceModes: List<PracticeModeUi>,
-    modifier: Modifier = Modifier,
-    onViewAllRecommendationsClick: () -> Unit,
+    onExploreInterviewsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
     onPracticeModeClick: (PracticeModeUi) -> Unit
 ){
+    var showAllRecommendations by rememberSaveable { mutableStateOf(false) }
+    var showAllExploreTopics by rememberSaveable { mutableStateOf(false) }
+
+    val initialRecommendationCount = 3
+    val initialRecommendations = recommendations.take(initialRecommendationCount)
+    val remainingRecommendations = recommendations.drop(initialRecommendationCount)
+
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        PracticeHeader()
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-
-            PracticeSectionHeader(
-                title = "Recommended for You",
-                actionText = "View All",
-                onActionClick = onViewAllRecommendationsClick
-            )
-
-            recommendations.forEach { recommendation ->
-                PracticeRecommendationCard(
-                    recommendation = recommendation,
-                    onClick = { onRecommendationClick(recommendation) }
-                )
+        PracticeSectionHeader(
+            title = "Recommended for You",
+            actionText = if (remainingRecommendations.isNotEmpty()) {
+                if (showAllRecommendations) "Show less" else "View all"
+            } else {
+                null
+            },
+            onActionClick = {
+                showAllRecommendations = !showAllRecommendations
             }
+        )
+
+        initialRecommendations.forEach { recommendation ->
+            PracticeRecommendationCard(
+                recommendation = recommendation,
+                onClick = { onRecommendationClick(recommendation) }
+            )
         }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        AnimatedVisibility(
+            visible = showAllRecommendations && remainingRecommendations.isNotEmpty(),
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
-            PracticeSectionHeader(title = "Explore More")
-
-            practiceModes.chunked(4).forEach { rowModes ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    rowModes.forEach { mode ->
-                        PracticeModeCard(
-                            mode = mode,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onPracticeModeClick(mode) }
-                        )
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                remainingRecommendations.forEach { recommendation ->
+                    PracticeRecommendationCard(
+                        recommendation = recommendation,
+                        onClick = { onRecommendationClick(recommendation) }
+                    )
                 }
             }
         }
-        Spacer(modifier = Modifier.height(100.dp))
     }
+
+    PracticeInterviewExploreCard(
+        onExploreClick = onExploreInterviewsClick
+    )
+
+    PracticeExploreMoreSection(
+        practiceModes = practiceModes,
+        expanded = showAllExploreTopics,
+        onExpandedChange = {
+            showAllExploreTopics = !showAllExploreTopics
+        },
+        onPracticeModeClick = onPracticeModeClick
+    )
 }
 
 @Composable
