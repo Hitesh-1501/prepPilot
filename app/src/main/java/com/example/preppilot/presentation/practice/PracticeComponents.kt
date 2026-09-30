@@ -1,7 +1,12 @@
 package com.example.preppilot.presentation.practice
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,8 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,26 +33,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
-import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import com.example.preppilot.R
 import com.example.preppilot.presentation.components.PrepPilotPrimaryButton
 import com.example.preppilot.presentation.components.PrepPilotProgressRing
@@ -330,4 +326,142 @@ private fun PriorityBadge(
 }
 
 
+@Composable
+fun PracticeInterviewExploreCard(
+    onExploreClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Ready for an interview?",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Sharpen your skills with a personalized mock interview.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
+                Image(
+                    painter = painterResource(R.drawable.practice_interview_illustration),
+                    contentDescription = null,
+                    modifier = Modifier.size(92.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
+
+            PrepPilotPrimaryButton(
+                text = "Explore interviews",
+                onClick = onExploreClick,
+                leadingIcon = Icons.Rounded.Forum
+            )
+        }
+    }
+}
+@Composable
+fun PracticeExploreMoreSection(
+    practiceModes: List<PracticeModeUi>,
+    expanded: Boolean,
+    onExpandedChange: () -> Unit,
+    onPracticeModeClick: (PracticeModeUi) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val previewModes = practiceModes.take(4)
+    val remainingModes = practiceModes.drop(4)
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Explore More",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (remainingModes.isNotEmpty()) {
+                IconButton(onClick = onExpandedChange) {
+                    Icon(
+                        imageVector = if (expanded) {
+                            Icons.Rounded.ExpandLess
+                        } else {
+                            Icons.Rounded.ExpandMore
+                        },
+                        contentDescription = if (expanded) {
+                            "Show fewer practice topics"
+                        } else {
+                            "Show all practice topics"
+                        },
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        PracticeModeRows(
+            modes = previewModes,
+            onPracticeModeClick = onPracticeModeClick
+        )
+
+        AnimatedVisibility(
+            visible = expanded && remainingModes.isNotEmpty(),
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PracticeModeRows(
+                    modes = remainingModes,
+                    onPracticeModeClick = onPracticeModeClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PracticeModeRows(
+    modes: List<PracticeModeUi>,
+    onPracticeModeClick: (PracticeModeUi) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        modes.chunked(4).forEach { rowModes ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                rowModes.forEach { mode ->
+                    PracticeModeCard(
+                        mode = mode,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onPracticeModeClick(mode) }
+                    )
+                }
+
+                repeat(4 - rowModes.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
