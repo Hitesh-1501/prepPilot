@@ -361,7 +361,7 @@ fun PracticeInterviewExploreCard(
                 }
 
                 Image(
-                    painter = painterResource(R.drawable.practice_interview_illustration),
+                    painter = painterResource(R.drawable.profile_avtar),
                     contentDescription = null,
                     modifier = Modifier.size(92.dp),
                     contentScale = ContentScale.Fit
