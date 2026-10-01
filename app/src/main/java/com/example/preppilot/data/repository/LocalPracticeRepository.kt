@@ -7,11 +7,13 @@ import com.example.preppilot.domain.model.practice.PracticeFeedback
 import com.example.preppilot.domain.model.practice.PracticePriority
 import com.example.preppilot.domain.model.practice.PracticeQuestion
 import com.example.preppilot.domain.model.practice.PracticeQuestionType
+import com.example.preppilot.domain.model.practice.PracticeRecommendationRanking
 import com.example.preppilot.domain.model.practice.PracticeResult
 import com.example.preppilot.domain.model.practice.PracticeSession
 import com.example.preppilot.domain.model.practice.PracticeSessionStatus
 import com.example.preppilot.domain.model.practice.PracticeTopic
 import com.example.preppilot.domain.model.user.UserProfile
+import com.example.preppilot.domain.repository.practice.PracticeRecommendationRepository
 import com.example.preppilot.domain.repository.practice.PracticeRepository
 import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import java.util.UUID
@@ -20,7 +22,8 @@ import javax.inject.Singleton
 
 @Singleton
 class LocalPracticeRepository @Inject constructor(
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val practiceRecommendationRepository: PracticeRecommendationRepository
 ): PracticeRepository{
 
     private val sessions = mutableMapOf<String, PracticeSession>()
@@ -134,6 +137,50 @@ class LocalPracticeRepository @Inject constructor(
             sessions.values.filter { it.userId == userId }
         )
     }
+
+    private fun recommendationCandidates(): List<PracticeCategory> {
+        return recommendationCatalog.filter { category ->
+            topicMap[category.id].orEmpty().isNotEmpty()
+        }
+    }
+
+    private fun mergedAiRecommendations(
+        rankings: List<PracticeRecommendationRanking>,
+        profile: UserProfile,
+        availableCategories: List<PracticeCategory>
+    ): List<PracticeCategory> {
+        val categoriesById = availableCategories.associateBy { it.id }
+        val aiRecommendations = rankings.mapNotNull { ranking ->
+            categoriesById[ranking.categoryId]?.copy(
+                priority = ranking.priority,
+                progressPercent = INITIAL_PROGRESS_PERCENT
+            )
+        }
+
+        val remainingFallbackRecommendations = fallbackRecommendations(
+            profile = profile,
+            availableCategories = availableCategories
+        ).filterNot { fallback ->
+            aiRecommendations.any { it.id == fallback.id }
+        }
+        return (aiRecommendations + remainingFallbackRecommendations)
+            .distinctBy { it.id }
+            .take(MAX_RECOMMENDATIONS)
+    }
+
+    private fun fallbackRecommendations(
+        profile: UserProfile?,
+        availableCategories: List<PracticeCategory>
+    ): List<PracticeCategory> {
+        val availableCategoryIds = availableCategories.map { it.id }.toSet()
+        return buildRecommendations(profile)
+            .filter { it.id in availableCategoryIds}
+            .distinctBy { it.id }
+            .map { category ->
+                category.copy(progressPercent = INITIAL_PROGRESS_PERCENT)
+            }
+            .take(MAX_RECOMMENDATIONS)
+    }
     private fun buildRecommendations(profile: UserProfile?): List<PracticeCategory> {
         if (profile == null) return defaultRecommendedCategories
 
@@ -179,6 +226,10 @@ class LocalPracticeRepository @Inject constructor(
     }
 
     private companion object {
+
+        const val MAX_RECOMMENDATIONS = 10
+        const val INITIAL_PROGRESS_PERCENT = 0
+
         val kotlinCategory = PracticeCategory(
             id = "kotlin",
             title = "Kotlin Interview Questions",
@@ -237,6 +288,15 @@ class LocalPracticeRepository @Inject constructor(
             kotlinCategory,
             composeCategory,
             dsaCategory,
+            behavioralCategory
+        )
+
+        val recommendationCatalog = listOf(
+            kotlinCategory,
+            composeCategory,
+            firebaseCategory,
+            dsaCategory,
+            databaseCategory,
             behavioralCategory
         )
 
