@@ -29,10 +29,47 @@ class LocalPracticeRepository @Inject constructor(
     private val sessions = mutableMapOf<String, PracticeSession>()
 
     override suspend fun getRecommendedCategories(userId: String): Result<List<PracticeCategory>> {
-        val profile = profileRepository.getProfile(userId).getOrNull()
-        val recommended = buildRecommendations(profile)
-            .take(4)
-        return Result.success(recommended)
+       val profileResult = profileRepository.getProfile(userId)
+        return profileResult.fold(
+            onSuccess = { profile ->
+                val availableCategories = recommendationCandidates()
+                if (profile == null) {
+                    Result.success(
+                        fallbackRecommendations(
+                            profile = null,
+                            availableCategories = availableCategories
+                        )
+                    )
+                } else {
+                    practiceRecommendationRepository.rankRecommendations(
+                        profile = profile,
+                        allowedCategories = availableCategories,
+                        maxRecommendations = MAX_RECOMMENDATIONS
+                    ).fold(
+                        onSuccess = { rankings ->
+                            Result.success(
+                                mergedAiRecommendations(
+                                    rankings = rankings,
+                                    profile = profile,
+                                    availableCategories = availableCategories
+                                )
+                            )
+                        },
+                        onFailure =  {
+                            Result.success(
+                                fallbackRecommendations(
+                                    profile = profile,
+                                    availableCategories = availableCategories
+                                )
+                            )
+                        }
+                    )
+                }
+            },
+            onFailure = { exception ->
+                Result.failure(exception)
+            }
+        )
     }
 
     override suspend fun getExploreCategories(): Result<List<PracticeCategory>> {
