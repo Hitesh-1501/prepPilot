@@ -248,8 +248,7 @@ class LocalPracticeRepository @Inject constructor(
             PracticeCategory("networking", "Networking", "HTTP, TCP/IP, DNS, REST, and security basics", "networking"),
             PracticeCategory("oops", "OOP", "Classes, inheritance, polymorphism, abstraction, and SOLID", "oops"),
             PracticeCategory("git", "Git", "Version control, branching, merging, rebasing, and GitHub", "git"),
-            behavioralCategory,
-            PracticeCategory("hr", "HR Interview", "Introduce yourself, strengths, goals, and situation-based answers", "hr")
+            behavioralCategory
         )
 
         val topicMap = mapOf(
