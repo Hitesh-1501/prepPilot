@@ -13,43 +13,47 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
     private val generativeModel: GenerativeModel
 ): PracticeRecommendationRepository {
 
-    override suspend fun rankRecommendations(
+
+    override suspend fun generateRecommendations(
         profile: UserProfile,
-        allowedCategories: List<PracticeCategory>,
+        excludedExploreTopics: List<String>,
         maxRecommendations: Int
     ): Result<List<PracticeRecommendationRanking>> = runCatching {
-        require(allowedCategories.isNotEmpty()) {
-            "No practice categories are available."
-        }
-
         val response = generativeModel.generateContent(
             GeminiPracticeRecommendationPrompt.build(
                 profile = profile,
-                allowedCategories = allowedCategories,
+                excludedExploreTopics = excludedExploreTopics,
                 maxRecommendations = maxRecommendations
             )
         )
-
         parseRecommendations(
             responseText = response.text.orEmpty(),
-            allowedCategories = allowedCategories,
+            excludedExploreTopics = excludedExploreTopics,
             maxRecommendations = maxRecommendations
         )
     }
 
     private fun parseRecommendations(
         responseText : String,
-        allowedCategories: List<PracticeCategory>,
+        excludedExploreTopics: List<String>,
         maxRecommendations: Int
     ): List<PracticeRecommendationRanking> {
-        val allowedIds = allowedCategories.map { it.id }.toSet()
+
         val json = JSONObject(responseText.extractJsonObject())
         val recommendations = json.optJSONArray("recommendations")
 
-        return recommendations.toRankings()
-            .filter { it.categoryId in allowedIds }
-            .distinctBy { it.categoryId }
+        val parsedRecommendations = recommendations.toRankings()
+            .filterNot { recommendation ->
+                recommendation.title.matchesExcludedTopic(excludeExploreTopics)
+            }
+            .distinctBy { it.title.normalizeTopic() }
             .take(maxRecommendations.coerceAtLeast(1))
+
+        require(parsedRecommendations.isNotEmpty()) {
+            "Gemini did not return usable practice recommendations."
+        }
+
+        return parsedRecommendations
     }
 
     private fun JSONArray?.toRankings() : List<PracticeRecommendationRanking> {
@@ -58,12 +62,18 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
         return List(length()) { index -> optJSONObject(index)}
             .mapNotNull { item ->
                 item?.let {
-                    val categoryId = it.optString("categoryId").trim()
-                    if (categoryId.isBlank()) {
+                    val title = it.optString("title").trim()
+                    val description = it.optString("description").trim()
+
+                    if (title.isBlank() || description.isBlank()) {
                         null
                     } else {
                         PracticeRecommendationRanking(
-                            categoryId = categoryId,
+                            id = it.optString("id")
+                                .toSafeId()
+                                .ifBlank { title.toSafeId() },
+                            title = title,
+                            description = description,
                             priority = it.optString("priority").toPracticePriority(),
                             reason = it.optString("reason")
                                 .replace("\n", " ")
@@ -95,5 +105,28 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
         }
 
         return cleaned.substring(startIndex, endIndex + 1)
+    }
+
+    private fun String.matchesExcludedTopic(excludedTopics: List<String>): Boolean {
+        val normalizedTitle = normalizeTopic()
+        return  excludedTopics.any { topic ->
+            val normalizedTopic = topic.normalizeTopic()
+            normalizedTitle == normalizedTopic ||
+                    normalizedTitle.contains(normalizedTopic) ||
+                    normalizedTopic.contains(normalizedTitle)
+        }
+    }
+
+    private fun String.normalizeTopic(): String {
+        return lowercase()
+            .replace(Regex("[^a-z0-9]"), "")
+            .trim()
+    }
+
+    private fun String.toSafeId(): String {
+        return lowercase()
+            .replace(Regex("[^a-z0-9]+"), "_")
+            .trim('_')
+            .take(60)
     }
 }
