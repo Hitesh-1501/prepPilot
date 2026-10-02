@@ -8,7 +8,9 @@ data class PracticeCategory(
     val iconName: String = "",
     val priority: PracticePriority = PracticePriority.Medium,
     val progressPercent: Int = 0,
-    val topics: List<PracticeTopic> = emptyList()
+    val topics: List<PracticeTopic> = emptyList(),
+    val isAiRecommendation: Boolean = false,
+    val recommendationReason: String = ""
 )
 
 data class PracticeTopic(
