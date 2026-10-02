@@ -4,6 +4,8 @@ import com.example.preppilot.data.repository.LocalPracticeRepository
 import com.example.preppilot.domain.repository.practice.PracticeRepository
 import com.example.preppilot.data.gemini.GeminiPracticeRecommendationRepository
 import com.example.preppilot.domain.repository.practice.PracticeRecommendationRepository
+import com.example.preppilot.data.repository.FirebasePracticeRecommendationCacheRepository
+import com.example.preppilot.domain.repository.practice.PracticeRecommendationCacheRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -24,4 +26,10 @@ abstract class PracticeRepositoryModule {
     abstract fun bindPracticeRecommendationRepository(
         repository: GeminiPracticeRecommendationRepository
     ): PracticeRecommendationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPracticeRecommendationCacheRepository(
+        repository: FirebasePracticeRecommendationCacheRepository
+    ): PracticeRecommendationCacheRepository
 }
