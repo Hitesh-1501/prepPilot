@@ -44,7 +44,7 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
 
         val parsedRecommendations = recommendations.toRankings()
             .filterNot { recommendation ->
-                recommendation.title.matchesExcludedTopic(excludeExploreTopics)
+                recommendation.title.matchesExcludedTopic(excludedExploreTopics)
             }
             .distinctBy { it.title.normalizeTopic() }
             .take(maxRecommendations.coerceAtLeast(1))
