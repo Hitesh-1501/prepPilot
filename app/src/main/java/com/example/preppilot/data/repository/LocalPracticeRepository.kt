@@ -17,6 +17,7 @@ import com.example.preppilot.domain.repository.practice.PracticeRecommendationRe
 import com.example.preppilot.domain.repository.practice.PracticeRepository
 import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import java.util.UUID
+import android.util.Log
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +47,14 @@ class LocalPracticeRepository @Inject constructor(
                         allowedCategories = availableCategories,
                         maxRecommendations = MAX_RECOMMENDATIONS
                     ).fold(
+
                         onSuccess = { rankings ->
+                            Log.d(
+                                TAG,
+                                "Gemini recommendations: ${
+                                    rankings.joinToString { "${it.categoryId} (${it.priority})" }
+                                }"
+                            )
                             Result.success(
                                 mergedAiRecommendations(
                                     rankings = rankings,
@@ -55,7 +63,12 @@ class LocalPracticeRepository @Inject constructor(
                                 )
                             )
                         },
-                        onFailure =  {
+                        onFailure =  {exception ->
+                            Log.e(
+                                TAG,
+                                "Gemini recommendation failed. Using profile fallback.",
+                                exception
+                            )
                             Result.success(
                                 fallbackRecommendations(
                                     profile = profile,
@@ -266,6 +279,7 @@ class LocalPracticeRepository @Inject constructor(
 
         const val MAX_RECOMMENDATIONS = 10
         const val INITIAL_PROGRESS_PERCENT = 0
+        const val TAG = "PracticeRecommendations"
 
         val kotlinCategory = PracticeCategory(
             id = "kotlin",
