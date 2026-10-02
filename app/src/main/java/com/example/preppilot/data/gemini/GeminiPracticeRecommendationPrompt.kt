@@ -6,48 +6,44 @@ import com.example.preppilot.domain.model.user.UserProfile
 object GeminiPracticeRecommendationPrompt {
     fun build(
         profile: UserProfile,
-        allowedCategories: List<PracticeCategory>,
+        excludedExploreTopics: List<String>,
         maxRecommendations: Int
     ): String {
-        val allowedCategoryText = allowedCategories.joinToString("\n") { category ->
-            "- id: ${category.id}, title: ${category.title}, description: ${category.description}"
-        }
-
         return """
-            You are PrepPilot's practice recommendation assistant.
+        You are PrepPilot's personalized practice recommendation assistant.
 
-            Recommend practice categories for a student using only their target role,
-            preferred domain, technical skills, soft skills, and custom skills.
+        Generate up to $maxRecommendations practice recommendations using only:
+        target role, preferred domain, technical skills, soft skills, and custom skills.
 
-            Do not recommend a category outside the allowed category list.
-            Return at most $maxRecommendations recommendations.
-            Prefer categories that are relevant to the student's profile.
-            Assign High, Medium, or Low priority.
-            Do not include personal information, resume content, email, phone number, or name.
+        Each recommendation must be a focused interview-preparation topic.
+        Do not repeat the same subject using different wording.
+        Do not recommend any static Explore More subject or a close equivalent.
 
-            Student profile:
-            targetRole: "${profile.targetRole.cleanForPrompt()}"
-            preferredDomain: "${profile.preferredDomain.cleanForPrompt()}"
-            technicalSkills: ${profile.technicalSkills.cleanListForPrompt()}
-            softSkills: ${profile.softSkills.cleanListForPrompt()}
-            customSkills: ${profile.customSkills.cleanListForPrompt()}
+        Excluded Explore More subjects:
+        ${excludedExploreTopics.joinToString()}
 
-            Allowed categories:
-            $allowedCategoryText
+        Student profile:
+        targetRole: "${profile.targetRole.cleanForPrompt()}"
+        preferredDomain: "${profile.preferredDomain.cleanForPrompt()}"
+        technicalSkills: ${profile.technicalSkills.cleanListForPrompt()}
+        softSkills: ${profile.softSkills.cleanListForPrompt()}
+        customSkills: ${profile.customSkills.cleanListForPrompt()}
 
-            Return only valid JSON. Do not add markdown or explanations outside JSON.
+        Return only valid JSON. No markdown and no code fences.
 
-            JSON schema:
+        JSON schema:
+        {
+          "recommendations": [
             {
-              "recommendations": [
-                {
-                  "categoryId": "",
-                  "priority": "High",
-                  "reason": ""
-                }
-              ]
+              "id": "",
+              "title": "",
+              "description": "",
+              "priority": "High",
+              "reason": ""
             }
-        """.trimIndent()
+          ]
+        }
+    """.trimIndent()
     }
 
     private fun String.cleanForPrompt(): String {
@@ -64,3 +60,4 @@ object GeminiPracticeRecommendationPrompt {
         ) { "\"${it.cleanForPrompt()}\"" }
     }
 }
+
