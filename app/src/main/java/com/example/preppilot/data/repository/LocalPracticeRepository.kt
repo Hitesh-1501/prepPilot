@@ -18,13 +18,15 @@ import com.example.preppilot.domain.repository.practice.PracticeRepository
 import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
 import java.util.UUID
 import android.util.Log
+import com.example.preppilot.domain.repository.practice.PracticeRecommendationCacheRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class LocalPracticeRepository @Inject constructor(
     private val profileRepository: ProfileRepository,
-    private val practiceRecommendationRepository: PracticeRecommendationRepository
+    private val practiceRecommendationRepository: PracticeRecommendationRepository,
+    private val practiceRecommendationCacheRepository: PracticeRecommendationCacheRepository
 ): PracticeRepository{
 
     private val sessions = mutableMapOf<String, PracticeSession>()
@@ -188,92 +190,6 @@ class LocalPracticeRepository @Inject constructor(
         )
     }
 
-    private fun recommendationCandidates(): List<PracticeCategory> {
-        return recommendationCatalog.filter { category ->
-            topicMap[category.id].orEmpty().isNotEmpty()
-        }
-    }
-
-    private fun mergedAiRecommendations(
-        rankings: List<PracticeRecommendationRanking>,
-        profile: UserProfile,
-        availableCategories: List<PracticeCategory>
-    ): List<PracticeCategory> {
-        val categoriesById = availableCategories.associateBy { it.id }
-        val aiRecommendations = rankings.mapNotNull { ranking ->
-            categoriesById[ranking.categoryId]?.copy(
-                priority = ranking.priority,
-                progressPercent = INITIAL_PROGRESS_PERCENT
-            )
-        }
-
-        val remainingFallbackRecommendations = fallbackRecommendations(
-            profile = profile,
-            availableCategories = availableCategories
-        ).filterNot { fallback ->
-            aiRecommendations.any { it.id == fallback.id }
-        }
-        return (aiRecommendations + remainingFallbackRecommendations)
-            .distinctBy { it.id }
-            .take(MAX_RECOMMENDATIONS)
-    }
-
-    private fun fallbackRecommendations(
-        profile: UserProfile?,
-        availableCategories: List<PracticeCategory>
-    ): List<PracticeCategory> {
-        val availableCategoryIds = availableCategories.map { it.id }.toSet()
-        return buildRecommendations(profile)
-            .filter { it.id in availableCategoryIds}
-            .distinctBy { it.id }
-            .map { category ->
-                category.copy(progressPercent = INITIAL_PROGRESS_PERCENT)
-            }
-            .take(MAX_RECOMMENDATIONS)
-    }
-    private fun buildRecommendations(profile: UserProfile?): List<PracticeCategory> {
-        if (profile == null) return defaultRecommendedCategories
-
-        val skills = (profile.technicalSkills + profile.customSkills)
-            .map { it.lowercase() }
-        val recommendations = mutableListOf<PracticeCategory>()
-
-        if ("kotlin" in skills || profile.targetRole.contains("android", ignoreCase = true)) {
-            recommendations += kotlinCategory
-        }
-
-        if (
-            "jetpack compose" in skills ||
-            "compose" in skills ||
-            profile.preferredDomain.contains("android", ignoreCase = true)
-        ) {
-            recommendations += composeCategory
-        }
-
-        if ("firebase" in skills) {
-            recommendations += firebaseCategory
-        }
-
-        if (
-            "data structures" in skills ||
-            "algorithms" in skills ||
-            profile.targetRole.contains("software", ignoreCase = true)
-        ) {
-            recommendations += dsaCategory
-        }
-
-        if (profile.targetRole.contains("backend", ignoreCase = true)) {
-            recommendations += databaseCategory
-        }
-
-        if (profile.softSkills.isNotEmpty()) {
-            recommendations += behavioralCategory
-        }
-
-        return (recommendations + defaultRecommendedCategories)
-            .distinctBy { it.id }
-
-    }
 
     private companion object {
 
