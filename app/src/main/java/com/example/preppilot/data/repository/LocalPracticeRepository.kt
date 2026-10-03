@@ -7,18 +7,17 @@ import com.example.preppilot.domain.model.practice.PracticeFeedback
 import com.example.preppilot.domain.model.practice.PracticePriority
 import com.example.preppilot.domain.model.practice.PracticeQuestion
 import com.example.preppilot.domain.model.practice.PracticeQuestionType
-import com.example.preppilot.domain.model.practice.PracticeRecommendationRanking
 import com.example.preppilot.domain.model.practice.PracticeResult
 import com.example.preppilot.domain.model.practice.PracticeSession
 import com.example.preppilot.domain.model.practice.PracticeSessionStatus
 import com.example.preppilot.domain.model.practice.PracticeTopic
 import com.example.preppilot.domain.model.user.UserProfile
+import com.example.preppilot.domain.repository.practice.PracticeRecommendationCacheRepository
 import com.example.preppilot.domain.repository.practice.PracticeRecommendationRepository
 import com.example.preppilot.domain.repository.practice.PracticeRepository
 import com.example.preppilot.domain.repository.profilesetup.ProfileRepository
+import java.security.MessageDigest
 import java.util.UUID
-import android.util.Log
-import com.example.preppilot.domain.repository.practice.PracticeRecommendationCacheRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,57 +31,49 @@ class LocalPracticeRepository @Inject constructor(
     private val sessions = mutableMapOf<String, PracticeSession>()
 
     override suspend fun getRecommendedCategories(userId: String): Result<List<PracticeCategory>> {
-       val profileResult = profileRepository.getProfile(userId)
-        return profileResult.fold(
-            onSuccess = { profile ->
-                val availableCategories = recommendationCandidates()
-                if (profile == null) {
-                    Result.success(
-                        fallbackRecommendations(
-                            profile = null,
-                            availableCategories = availableCategories
-                        )
-                    )
-                } else {
-                    practiceRecommendationRepository.rankRecommendations(
-                        profile = profile,
-                        allowedCategories = availableCategories,
-                        maxRecommendations = MAX_RECOMMENDATIONS
-                    ).fold(
+        val profile = profileRepository.getProfile(userId).getOrElse {
+            return Result.failure(it)
+        } ?: return Result.success(fallbackRecommendations())
 
-                        onSuccess = { rankings ->
-                            Log.d(
-                                TAG,
-                                "Gemini recommendations: ${
-                                    rankings.joinToString { "${it.categoryId} (${it.priority})" }
-                                }"
-                            )
-                            Result.success(
-                                mergedAiRecommendations(
-                                    rankings = rankings,
-                                    profile = profile,
-                                    availableCategories = availableCategories
-                                )
-                            )
-                        },
-                        onFailure =  {exception ->
-                            Log.e(
-                                TAG,
-                                "Gemini recommendation failed. Using profile fallback.",
-                                exception
-                            )
-                            Result.success(
-                                fallbackRecommendations(
-                                    profile = profile,
-                                    availableCategories = availableCategories
-                                )
-                            )
-                        }
+        val profileSignature = profile.recommendationsSignature()
+
+        val cachedRecommendations = practiceRecommendationCacheRepository
+            .getRecommendations(
+                userId = userId,
+                profileSignature = profileSignature
+            )
+            .getOrNull()
+
+        if (!cachedRecommendations.isNullOrEmpty()) {
+            return Result.success(cachedRecommendations)
+        }
+        return practiceRecommendationRepository.generateRecommendations(
+            profile = profile,
+            excludedExploreTopics = exploreCategories.map { it.title },
+            maxRecommendations = MAX_RECOMMENDATIONS
+        ).fold(
+            onSuccess = { rankings ->
+                val recommendations = rankings.map { ranking ->
+                    PracticeCategory(
+                        id = ranking.id,
+                        title = ranking.title,
+                        description = ranking.description,
+                        priority = ranking.priority,
+                        progressPercent = INITIAL_PROGRESS_PERCENT,
+                        isAiRecommendation = true,
+                        recommendationReason = ranking.reason
                     )
                 }
+                practiceRecommendationCacheRepository.saveRecommendations(
+                    userId = userId,
+                    profileSignature = profileSignature,
+                    recommendations = recommendations
+                )
+
+                Result.success(recommendations)
             },
-            onFailure = { exception ->
-                Result.failure(exception)
+            onFailure = {
+                Result.success(fallbackRecommendations())
             }
         )
     }
@@ -190,6 +181,26 @@ class LocalPracticeRepository @Inject constructor(
         )
     }
 
+    private fun fallbackRecommendations(): List<PracticeCategory> {
+        return fallbackRecommendationCategories.map { category ->
+            category.copy(progressPercent = INITIAL_PROGRESS_PERCENT)
+        }
+    }
+
+    private fun UserProfile.recommendationsSignature(): String {
+        val profileContent = listOf(
+            targetRole,
+            preferredDomain,
+            technicalSkills.sorted().joinToString(),
+            softSkills.sorted().joinToString(),
+            customSkills.sorted().joinToString()
+        ).joinToString("|")
+
+        return MessageDigest
+            .getInstance("SHA-256")
+            .digest(profileContent.toByteArray())
+            .joinToString("") { byte -> "%02x".format(byte) }
+    }
 
     private companion object {
 
@@ -251,11 +262,10 @@ class LocalPracticeRepository @Inject constructor(
             progressPercent = 20
         )
 
-        val defaultRecommendedCategories = listOf(
+        val fallbackRecommendationCategories = listOf(
             kotlinCategory,
             composeCategory,
-            dsaCategory,
-            behavioralCategory
+            firebaseCategory
         )
 
         val recommendationCatalog = listOf(
