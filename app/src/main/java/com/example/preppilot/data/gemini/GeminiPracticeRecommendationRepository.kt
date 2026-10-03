@@ -1,5 +1,6 @@
 package com.example.preppilot.data.gemini
 
+import android.util.Log
 import com.example.preppilot.domain.model.practice.PracticeCategory
 import com.example.preppilot.domain.model.practice.PracticePriority
 import com.example.preppilot.domain.model.practice.PracticeRecommendationRanking
@@ -26,8 +27,12 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
                 maxRecommendations = maxRecommendations
             )
         )
+        val responseText = response.text.orEmpty()
+
+        Log.d(TAG, "Gemini response: $responseText")
+
         parseRecommendations(
-            responseText = response.text.orEmpty(),
+            responseText = responseText,
             excludedExploreTopics = excludedExploreTopics,
             maxRecommendations = maxRecommendations
         )
@@ -128,5 +133,9 @@ class GeminiPracticeRecommendationRepository @Inject constructor(
             .replace(Regex("[^a-z0-9]+"), "_")
             .trim('_')
             .take(60)
+    }
+
+    private companion object {
+        private const val TAG = "PracticeRecommendations"
     }
 }
