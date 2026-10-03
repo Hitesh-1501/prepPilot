@@ -105,7 +105,7 @@ private fun PracticeContent(
         var showAllRecommendations by rememberSaveable { mutableStateOf(false) }
         var showAllExploreTopics by rememberSaveable { mutableStateOf(false) }
 
-        val initialRecommendationCount = 3
+        val initialRecommendationCount = 5
         val initialRecommendations = recommendations.take(initialRecommendationCount)
         val remainingRecommendations = recommendations.drop(initialRecommendationCount)
 
