@@ -21,7 +21,9 @@ class FirebasePracticeRecommendationCacheRepository @Inject constructor(
     ): Result<List<PracticeCategory>?> = runCatching {
         memoryCache[userId]
             ?.takeIf { it.profileSignature == profileSignature }
-            ?.let { return@let it.recommendations }
+            ?.let { cached ->
+                return@runCatching cached.recommendations
+            }
         val document = recommendationDocument(userId).get().await()
 
         if (
