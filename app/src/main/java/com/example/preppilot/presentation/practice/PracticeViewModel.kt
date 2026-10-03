@@ -1,10 +1,17 @@
 package com.example.preppilot.presentation.practice
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -119,9 +126,14 @@ class PracticeViewModel @Inject constructor(
             id = id,
             title = title,
             icon = when (id) {
+                "dsa" -> Icons.Rounded.DataObject
+                "system_design" -> Icons.Rounded.AccountTree
+                "os" -> Icons.Rounded.Memory
+                "database" -> Icons.Rounded.Storage
+                "networking" -> Icons.Rounded.Hub
+                "oops" -> Icons.Rounded.Widgets
+                "git" -> Icons.Rounded.CallSplit
                 "behavioral" -> Icons.Rounded.Forum
-                "hr" -> Icons.Rounded.Groups
-                "system_design", "database", "os", "oops" -> Icons.Rounded.AccountTree
                 else -> Icons.Rounded.Category
             },
             accentColor = recommendationProgressColor()
