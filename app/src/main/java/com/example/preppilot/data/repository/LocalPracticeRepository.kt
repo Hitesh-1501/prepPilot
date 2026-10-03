@@ -20,6 +20,7 @@ import java.security.MessageDigest
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.util.Log
 
 @Singleton
 class LocalPracticeRepository @Inject constructor(
@@ -70,9 +71,22 @@ class LocalPracticeRepository @Inject constructor(
                     recommendations = recommendations
                 )
 
+                Log.d(
+                    TAG,
+                    "Dynamic Gemini recommendations: ${
+                        recommendations.joinToString { it.title }
+                    }"
+                )
+
                 Result.success(recommendations)
             },
-            onFailure = {
+            onFailure = { exception->
+                Log.e(
+                    TAG,
+                    "Dynamic Gemini recommendations failed. Showing fallback cards.",
+                    exception
+                )
+
                 Result.success(fallbackRecommendations())
             }
         )
