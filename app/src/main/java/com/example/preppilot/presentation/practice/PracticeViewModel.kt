@@ -108,7 +108,8 @@ class PracticeViewModel @Inject constructor(
             iconRes = recommendationIconRes(),
             logoBackgroundColor = recommendationBackgroundColor(),
             logoContentColor = recommendationContentColor(),
-            progressColor = recommendationProgressColor()
+            progressColor = recommendationProgressColor(),
+            isAiRecommendation = isAiRecommendation,
         )
     }
 
