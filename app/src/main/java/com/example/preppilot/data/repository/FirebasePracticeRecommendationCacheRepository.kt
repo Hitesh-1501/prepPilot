@@ -25,7 +25,6 @@ class FirebasePracticeRecommendationCacheRepository @Inject constructor(
                 return@runCatching cached.recommendations
             }
         val document = recommendationDocument(userId).get().await()
-
         if (
             !document.exists() ||
             document.getBoolean(REFRESH_REQUIRED_FIELD) == true ||
