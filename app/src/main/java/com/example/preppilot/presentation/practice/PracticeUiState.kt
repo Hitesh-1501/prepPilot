@@ -7,7 +7,8 @@ sealed interface PracticeUiState{
         val recommendations: List<PracticeRecommendationUi> = emptyList(),
         val practiceModes: List<PracticeModeUi> = emptyList(),
         val selectedRecommendationTitle: String? = null,
-        val selectedPracticeModeTitle: String? = null
+        val selectedPracticeModeTitle: String? = null,
+        val isGeneratingRecommendations: Boolean = false,
     ) : PracticeUiState
 
     data object  Empty : PracticeUiState
