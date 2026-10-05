@@ -31,23 +31,28 @@ class LocalPracticeRepository @Inject constructor(
 
     private val sessions = mutableMapOf<String, PracticeSession>()
 
-    override suspend fun getRecommendedCategories(userId: String): Result<List<PracticeCategory>> {
+    override suspend fun getCachedRecommendedCategories(
+        userId: String
+    ): Result<List<PracticeCategory>?> {
+        val profile = profileRepository.getProfile(userId).getOrElse {
+            return Result.failure(it)
+        } ?: return Result.success(null)
+
+        return practiceRecommendationCacheRepository.getRecommendations(
+            userId = userId,
+            profileSignature = profile.recommendationsSignature()
+        )
+    }
+
+    override suspend fun generateRecommendedCategories(
+        userId: String
+    ): Result<List<PracticeCategory>> {
         val profile = profileRepository.getProfile(userId).getOrElse {
             return Result.failure(it)
         } ?: return Result.success(fallbackRecommendations())
 
         val profileSignature = profile.recommendationsSignature()
 
-        val cachedRecommendations = practiceRecommendationCacheRepository
-            .getRecommendations(
-                userId = userId,
-                profileSignature = profileSignature
-            )
-            .getOrNull()
-
-        if (!cachedRecommendations.isNullOrEmpty()) {
-            return Result.success(cachedRecommendations)
-        }
         return practiceRecommendationRepository.generateRecommendations(
             profile = profile,
             excludedExploreTopics = exploreCategories.map { it.title },
@@ -65,28 +70,21 @@ class LocalPracticeRepository @Inject constructor(
                         recommendationReason = ranking.reason
                     )
                 }
+
                 practiceRecommendationCacheRepository.saveRecommendations(
                     userId = userId,
                     profileSignature = profileSignature,
                     recommendations = recommendations
                 )
 
-                Log.d(
-                    TAG,
-                    "Dynamic Gemini recommendations: ${
-                        recommendations.joinToString { it.title }
-                    }"
-                )
-
                 Result.success(recommendations)
             },
-            onFailure = { exception->
+            onFailure = { exception ->
                 Log.e(
                     TAG,
                     "Dynamic Gemini recommendations failed. Showing fallback cards.",
                     exception
                 )
-
                 Result.success(fallbackRecommendations())
             }
         )
