@@ -9,7 +9,11 @@ import com.example.preppilot.domain.model.practice.PracticeSession
 import com.example.preppilot.domain.model.practice.PracticeTopic
 
 interface PracticeRepository {
-    suspend fun getRecommendedCategories(
+    suspend fun getCachedRecommendedCategories(
+        userId: String
+    ): Result<List<PracticeCategory>?>
+
+    suspend fun generateRecommendedCategories(
         userId: String
     ): Result<List<PracticeCategory>>
 
