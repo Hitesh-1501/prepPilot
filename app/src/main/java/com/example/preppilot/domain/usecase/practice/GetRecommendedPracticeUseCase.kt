@@ -13,6 +13,7 @@ class GetRecommendedPracticeUseCase @Inject constructor(
         val userId = authRepository.currentUserId
             ?: return Result.failure(IllegalArgumentException("User session not found"))
 
-        return practiceRepository.getRecommendedCategories(userId)
+        return practiceRepository.generateRecommendedCategories(userId)
     }
 }
+
