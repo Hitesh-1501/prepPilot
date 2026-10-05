@@ -1,13 +1,11 @@
 package com.example.preppilot.presentation.practice
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Storage
@@ -16,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.preppilot.R
-import com.example.preppilot.domain.model.practice.PracticePriority as DomainPracticePriority
 import com.example.preppilot.domain.model.practice.PracticeCategory
 import com.example.preppilot.domain.usecase.practice.GetExplorePracticeCategoriesUseCase
 import com.example.preppilot.domain.usecase.practice.GetRecommendedPracticeUseCase
@@ -30,13 +27,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.example.preppilot.domain.model.practice.PracticePriority as DomainPracticePriority
+import com.example.preppilot.domain.usecase.practice.GetCachedPracticeRecommendationsUseCase
 
 @HiltViewModel
 class PracticeViewModel @Inject constructor(
     private val getRecommendedPractice: GetRecommendedPracticeUseCase,
-    private val getExplorePracticeCategories: GetExplorePracticeCategoriesUseCase
+    private val getExplorePracticeCategories: GetExplorePracticeCategoriesUseCase,
+    private val getCachedPracticeRecommendations: GetCachedPracticeRecommendationsUseCase,
 ): ViewModel() {
-    private val _uiState = MutableStateFlow<PracticeUiState>(PracticeUiState.Loading)
+    private val _uiState = MutableStateFlow<PracticeUiState>(PracticeUiState.Content())
     val uiState: StateFlow<PracticeUiState> = _uiState.asStateFlow()
 
     init {
@@ -45,35 +45,51 @@ class PracticeViewModel @Inject constructor(
 
     fun loadPracticeHome() {
         viewModelScope.launch {
-            _uiState.value = PracticeUiState.Loading
+            val exploreResult = getExplorePracticeCategories()
 
-            val (recommendationsResult, exploreResult) = coroutineScope {
-                val recommendations = async { getRecommendedPractice() }
-                val exploreCategories = async { getExplorePracticeCategories() }
-
-                recommendations.await() to exploreCategories.await()
-            }
-            val error = recommendationsResult.exceptionOrNull() ?: exploreResult.exceptionOrNull()
-            if (error != null) {
+            val practiceModes = exploreResult.getOrElse { exception ->
                 _uiState.value = PracticeUiState.Error(
-                    error.message ?: "Unable to load practice recommendations."
+                    exception.message ?: "Unable to load practice topics."
                 )
                 return@launch
             }
-            val recommendations = recommendationsResult.getOrDefault(emptyList())
-                .map { it.toRecommendationUi() }
-
-            val practiceModes = exploreResult.getOrDefault(emptyList())
                 .filterNot { it.id == "hr" }
                 .map { it.toPracticeModeUi() }
 
-            _uiState.value = if(recommendations.isEmpty() && practiceModes.isEmpty()){
-                PracticeUiState.Empty
-            }else{
-                PracticeUiState.Content(
+            _uiState.value = PracticeUiState.Content(
+                practiceModes = practiceModes
+            )
+
+            val cachedRecommendations = getCachedPracticeRecommendations()
+                .getOrNull()
+
+            if (!cachedRecommendations.isNullOrEmpty()) {
+                _uiState.update { state ->
+                    (state as? PracticeUiState.Content)?.copy(
+                        recommendations = cachedRecommendations.map {
+                            it.toRecommendationUi()
+                        },
+                        isGeneratingRecommendations = false
+                    ) ?: state
+                }
+                return@launch
+            }
+
+            _uiState.update { state ->
+                (state as? PracticeUiState.Content)?.copy(
+                    isGeneratingRecommendations = true
+                ) ?: state
+            }
+
+            val recommendations = getRecommendedPractice()
+                .getOrDefault(emptyList())
+                .map { it.toRecommendationUi() }
+
+            _uiState.update { state ->
+                (state as? PracticeUiState.Content)?.copy(
                     recommendations = recommendations,
-                    practiceModes = practiceModes
-                )
+                    isGeneratingRecommendations = false
+                ) ?: state
             }
         }
     }
