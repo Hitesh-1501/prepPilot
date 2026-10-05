@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -112,6 +113,7 @@ fun PracticeHeader(
 @Composable
 fun PracticeSectionHeader(
     title: String,
+    isLoading: Boolean = false,
     modifier: Modifier = Modifier,
     actionText: String? = null,
     onActionClick: () -> Unit = {}
@@ -128,14 +130,24 @@ fun PracticeSectionHeader(
             fontWeight = FontWeight.Bold
         )
 
-        if (actionText != null) {
-            Text(
-                text = actionText,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.clickable(onClick = onActionClick)
-            )
+        when {
+            isLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            actionText != null -> {
+                Text(
+                    text = actionText,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable(onClick = onActionClick)
+                )
+            }
         }
     }
 }
