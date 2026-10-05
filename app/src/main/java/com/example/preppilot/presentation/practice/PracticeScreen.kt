@@ -80,7 +80,8 @@ private fun PracticeScreen(
             onExploreInterviewsClick = onExploreInterviewsClick,
             onRecommendationClick = onRecommendationClick,
             onPracticeModeClick = onPracticeModeClick,
-            modifier = modifier
+            modifier = modifier,
+            isGeneratingRecommendations = uiState.isGeneratingRecommendations,
         )
     }
 }
@@ -92,7 +93,8 @@ private fun PracticeContent(
     modifier: Modifier = Modifier,
     onExploreInterviewsClick: () -> Unit,
     onRecommendationClick: (PracticeRecommendationUi) -> Unit,
-    onPracticeModeClick: (PracticeModeUi) -> Unit
+    onPracticeModeClick: (PracticeModeUi) -> Unit,
+    isGeneratingRecommendations: Boolean,
 ){
     Column(
         modifier = modifier
@@ -114,6 +116,7 @@ private fun PracticeContent(
         ) {
             PracticeSectionHeader(
                 title = "Recommended for You",
+                isLoading = isGeneratingRecommendations,
                 actionText = if (remainingRecommendations.isNotEmpty()) {
                     if (showAllRecommendations) "Show less" else "View all"
                 } else {
