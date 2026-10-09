@@ -42,6 +42,250 @@ import androidx.compose.ui.unit.dp
 import com.example.preppilot.presentation.components.PrepPilotProgressRing
 import com.example.preppilot.presentation.theme.PrepPilotPalette
 
+@Composable
+fun CategoryTopBar(
+    title: String,
+    onBackClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(
+            onClick = onBackClick,
+            modifier = Modifier.size(40.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun CategoryProgressCard(
+    completedQuestions: Int,
+    totalQuestions: Int,
+    completionPercent: Int,
+    accuracyPercent: Int
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PrepPilotProgressRing(
+                progressPercent = completionPercent,
+                progressColor = MaterialTheme.colorScheme.primary,
+                trackColor = PrepPilotPalette.ProgressTrack,
+                modifier = Modifier.size(76.dp),
+                strokeWidth = 6.dp
+            )
+
+            Spacer(modifier = Modifier.width(18.dp))
+
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(64.dp)
+            ) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.Center),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(18.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ProgressMetric(
+                    label = "Completed",
+                    value = "$completedQuestions / $totalQuestions"
+                )
+
+                ProgressMetric(
+                    label = "Accuracy",
+                    value = "$accuracyPercent%"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressMetric(
+    label: String,
+    value: String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun DifficultyFilters(
+    selectedFilter: PracticeTopicDifficultyFilter,
+    onDifficultySelected: (PracticeTopicDifficultyFilter) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PracticeTopicDifficultyFilter.entries.forEach { filter ->
+            val isSelected = filter == selectedFilter
+
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(38.dp)
+                    .clickable { onDifficultySelected(filter) },
+                shape = RoundedCornerShape(10.dp),
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (isSelected) {
+                        Color.Transparent
+                    } else {
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
+                    }
+                )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = filter.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PracticeTopicCard(
+    topic: PracticeTopicUi,
+    onStartClick: () -> Unit
+) {
+    val accentColor = topic.difficulty.color()
+    val isCompleted = topic.progressPercent == 100
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onStartClick),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.10f)
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(38.dp),
+                shape = RoundedCornerShape(11.dp),
+                color = accentColor.copy(alpha = 0.12f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = topic.icon(),
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = topic.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(3.dp))
+
+                Text(
+                    text = "${topic.questionCount} Questions",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text(
+                text = "${topic.progressPercent}%",
+                style = MaterialTheme.typography.labelMedium,
+                color = accentColor,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            TopicPlayButton(
+                progressPercent = topic.progressPercent,
+                isCompleted = isCompleted,
+                accentColor = accentColor,
+                onClick = onStartClick
+            )
+        }
+    }
+}
 
 @Composable
 private fun TopicPlayButton(
