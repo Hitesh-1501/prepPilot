@@ -372,7 +372,11 @@ private fun PrepPilotNavGraph(
                         navController.navigate(
                             PrepPilotRoute.PracticeCategoryOverview.createRoute(
                                 categoryId = recommendation.id,
-                                categoryTitle = recommendation.title
+                                categoryTitle = recommendation.title,
+                                categoryDescription = recommendation.subtitle,
+                                priority = recommendation.priority.name,
+                                recommendationReason = recommendation.recommendationReason,
+                                isAiRecommendation = recommendation.isAiRecommendation
                             )
                         )
                     },
@@ -398,6 +402,18 @@ private fun PrepPilotNavGraph(
                     },
                     navArgument(PrepPilotRoute.PracticeCategoryOverview.CATEGORY_TITLE_ARG) {
                         type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.CATEGORY_DESCRIPTION_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.PRIORITY_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.RECOMMENDATION_REASON_ARG) {
+                        type = NavType.StringType
+                    },
+                    navArgument(PrepPilotRoute.PracticeCategoryOverview.IS_AI_RECOMMENDATION_ARG) {
+                        type = NavType.BoolType
                     }
                 )
             ) {
