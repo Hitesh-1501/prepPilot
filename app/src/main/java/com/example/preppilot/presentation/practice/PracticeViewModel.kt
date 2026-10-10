@@ -133,6 +133,7 @@ class PracticeViewModel @Inject constructor(
             logoContentColor = recommendationContentColor(),
             progressColor = recommendationProgressColor(),
             isAiRecommendation = isAiRecommendation,
+            recommendationReason = recommendationReason
         )
     }
 
