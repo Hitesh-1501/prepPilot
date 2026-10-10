@@ -18,6 +18,7 @@ data class PracticeRecommendationUi(
     val progressColor: Color,
     @DrawableRes val iconRes: Int? = null,
     val isAiRecommendation: Boolean = false,
+    val recommendationReason: String = ""
 )
 
 data class PracticeModeUi(
