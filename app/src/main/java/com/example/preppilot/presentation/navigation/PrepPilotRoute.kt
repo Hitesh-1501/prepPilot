@@ -26,16 +26,32 @@ sealed class PrepPilotRoute(val route: String) {
     data object Dashboard : PrepPilotRoute("dashboard")
 
     data object Practice : PrepPilotRoute("practice")
-    data object PracticeCategoryOverview :
-        PrepPilotRoute("practice_category/{categoryId}/{categoryTitle}") {
+    data object PracticeCategoryOverview : PrepPilotRoute(
+        "practice_category/{categoryId}/{categoryTitle}/{categoryDescription}/" +
+                "{priority}/{recommendationReason}/{isAiRecommendation}"
+    ) {
         const val CATEGORY_ID_ARG = "categoryId"
         const val CATEGORY_TITLE_ARG = "categoryTitle"
+        const val CATEGORY_DESCRIPTION_ARG = "categoryDescription"
+        const val PRIORITY_ARG = "priority"
+        const val RECOMMENDATION_REASON_ARG = "recommendationReason"
+        const val IS_AI_RECOMMENDATION_ARG = "isAiRecommendation"
 
         fun createRoute(
             categoryId: String,
-            categoryTitle: String
+            categoryTitle: String,
+            categoryDescription: String = "",
+            priority: String = "Medium",
+            recommendationReason: String = "",
+            isAiRecommendation: Boolean = false
         ): String {
-            return "practice_category/${Uri.encode(categoryId)}/${Uri.encode(categoryTitle)}"
+            return "practice_category/" +
+                    "${Uri.encode(categoryId)}/" +
+                    "${Uri.encode(categoryTitle)}/" +
+                    "${Uri.encode(categoryDescription)}/" +
+                    "${Uri.encode(priority)}/" +
+                    "${Uri.encode(recommendationReason)}/" +
+                    isAiRecommendation
         }
     }
 
