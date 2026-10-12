@@ -24,12 +24,12 @@ import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Route
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,10 +111,8 @@ fun CategoryProgressCard(
                     .width(1.dp)
                     .height(64.dp)
             ) {
-                HorizontalDivider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.Center),
+                VerticalDivider(
+                    modifier = Modifier.height(64.dp),
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)
                 )
             }
