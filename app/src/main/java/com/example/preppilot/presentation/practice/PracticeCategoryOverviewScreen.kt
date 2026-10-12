@@ -4,13 +4,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -87,74 +88,108 @@ private fun CategoryOverviewContent(
     }
 
     val totalQuestions = state.topics.sumOf { it.questionCount }
-    val completedQuestions = state.topics.sumOf { it.completedQuestionCount }
+
+    val completedQuestions = state.topics.sumOf {
+        it.completedQuestionCount
+    }
+
     val completionPercent = if (totalQuestions == 0) {
         0
     } else {
-        completedQuestions * 100 / totalQuestions
+        (completedQuestions * 100 / totalQuestions)
+            .coerceIn(0, 100)
     }
 
-    Column(
+    val accuracyQuestionCount = state.topics.sumOf {
+        it.completedQuestionCount
+    }
+
+    val accuracyPercent = if (accuracyQuestionCount == 0) {
+        0
+    } else {
+        state.topics.sumOf { topic ->
+            topic.accuracyPercent * topic.completedQuestionCount
+        } / accuracyQuestionCount
+    }
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 14.dp)
+            .padding(horizontal = 20.dp),
+        contentPadding = PaddingValues(
+            top = 14.dp,
+            bottom = 28.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        CategoryTopBar(
-            title = state.categoryTitle,
-            onBackClick = onBackClick
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        CategoryProgressCard(
-            completedQuestions = completedQuestions,
-            totalQuestions = totalQuestions,
-            completionPercent = completionPercent,
-            accuracyPercent = 0
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        Text(
-            text = "Choose Difficulty",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        DifficultyFilters(
-            selectedFilter = state.selectedDifficulty,
-            onDifficultySelected = onDifficultySelected
-        )
-
-        Spacer(modifier = Modifier.height(22.dp))
-
-        Text(
-            text = "Topics",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (filteredTopics.isEmpty()) {
-            EmptyTopicsContent()
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                filteredTopics.forEach { topic ->
-                    PracticeTopicCard(
-                        topic = topic,
-                        onStartClick = { onTopicClick(topic) }
-                    )
-                }
-            }
+        item {
+            CategoryTopBar(
+                title = state.categoryTitle,
+                onBackClick = onBackClick
+            )
         }
 
-        Spacer(modifier = Modifier.height(36.dp))
+        item {
+            Spacer(modifier = Modifier.height(22.dp))
+
+            CategoryProgressCard(
+                completedQuestions = completedQuestions,
+                totalQuestions = totalQuestions,
+                completionPercent = completionPercent,
+                accuracyPercent = accuracyPercent
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Text(
+                text = "Choose Difficulty",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            DifficultyFilters(
+                selectedFilter = state.selectedDifficulty,
+                onDifficultySelected = onDifficultySelected
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Text(
+                text = "Topics",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        if (filteredTopics.isEmpty()) {
+            item {
+                EmptyTopicsContent()
+            }
+        } else {
+            items(
+                items = filteredTopics,
+                key = { topic -> topic.id }
+            ) { topic ->
+                PracticeTopicCard(
+                    topic = topic,
+                    onStartClick = {
+                        onTopicClick(topic)
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+        }
     }
 }
 
