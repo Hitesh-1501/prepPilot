@@ -138,7 +138,8 @@ class PracticeCategoryViewModel @Inject constructor(
             difficulty = difficulty.toUiDifficulty(),
             questionCount = questionCount,
             completedQuestionCount = completedQuestionCount,
-            estimatedMinutes = estimatedMinutes
+            estimatedMinutes = estimatedMinutes,
+            accuracyPercent = 0
         )
     }
 
@@ -150,7 +151,8 @@ class PracticeCategoryViewModel @Inject constructor(
             difficulty = difficulty.toUiDifficulty(),
             questionCount = questionCount,
             completedQuestionCount = completedQuestionCount,
-            estimatedMinutes = estimatedMinutes
+            estimatedMinutes = estimatedMinutes,
+            accuracyPercent = accuracyPercent
         )
     }
 
