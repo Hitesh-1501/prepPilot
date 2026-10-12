@@ -22,7 +22,8 @@ data class PracticeTopicUi(
     val difficulty: PracticeTopicDifficultyFilter,
     val questionCount: Int,
     val completedQuestionCount: Int,
-    val estimatedMinutes: Int
+    val estimatedMinutes: Int,
+    val accuracyPercent: Int = 0
 ) {
     val progressPercent: Int
         get() = if (questionCount == 0) {
