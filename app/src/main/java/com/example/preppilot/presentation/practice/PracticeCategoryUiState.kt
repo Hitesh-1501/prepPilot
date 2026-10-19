@@ -6,6 +6,8 @@ sealed interface PracticeCategoryUiState {
 
     data class Content(
         val categoryTitle: String,
+        val recommendationDescription: String = "",
+        val recommendationReason: String = "",
         val topics: List<PracticeTopicUi>,
         val selectedDifficulty: PracticeTopicDifficultyFilter = PracticeTopicDifficultyFilter.All
     ): PracticeCategoryUiState
