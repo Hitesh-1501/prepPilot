@@ -86,6 +86,8 @@ class PracticeCategoryViewModel @Inject constructor(
             .onSuccess { bundle ->
                 _uiState.value = PracticeCategoryUiState.Content(
                     categoryTitle = bundle.recommendationTitle.ifBlank { categoryTitle },
+                    recommendationDescription = bundle.recommendationDescription,
+                    recommendationReason = bundle.recommendationReason,
                     topics = bundle.topics.map { topic -> topic.toUiModel() }
                 )
             }
@@ -101,6 +103,8 @@ class PracticeCategoryViewModel @Inject constructor(
             .onSuccess { topics ->
                 _uiState.value = PracticeCategoryUiState.Content(
                     categoryTitle = categoryTitle,
+                    recommendationDescription = categoryDescription,
+                    recommendationReason = recommendationReason,
                     topics = topics.map { topic -> topic.toUiModel() }
                 )
             }
