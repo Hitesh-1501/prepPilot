@@ -34,7 +34,10 @@ data class PracticeQuestion(
     val expectedAnswer: String = "",
     val options: List<String> = emptyList(),
     val hints: List<String> = emptyList(),
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    val status: PracticeQuestionStatus =
+        PracticeQuestionStatus.Unattempted,
+    val progress: PracticeQuestionProgress? = null
 )
 
 data class PracticeSession(
