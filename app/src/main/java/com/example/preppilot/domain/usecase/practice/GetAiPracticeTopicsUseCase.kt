@@ -62,7 +62,6 @@ class GetAiPracticeTopicsUseCase @Inject constructor(
 
     private fun UserProfile.toPracticeProfileSignature(): String {
         return listOf(
-            updatedAt.toString(),
             targetRole.normalized(),
             preferredDomain.normalized(),
             technicalSkills.normalizedList(),
