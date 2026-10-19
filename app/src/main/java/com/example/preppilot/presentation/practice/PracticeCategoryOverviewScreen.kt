@@ -127,6 +127,17 @@ private fun CategoryOverviewContent(
                 title = state.categoryTitle,
                 onBackClick = onBackClick
             )
+            if (
+                state.recommendationDescription.isNotBlank() ||
+                state.recommendationReason.isNotBlank()
+            ) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                RecommendationInfoCard(
+                    description = state.recommendationDescription,
+                    reason = state.recommendationReason
+                )
+            }
         }
 
         item {
