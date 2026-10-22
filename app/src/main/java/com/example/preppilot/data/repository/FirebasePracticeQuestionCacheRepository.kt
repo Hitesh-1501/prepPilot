@@ -20,20 +20,112 @@ class FirebasePracticeQuestionCacheRepository @Inject constructor(
     override suspend fun getQuestionBundle(
         userId: String,
         topicId: String
-    ): Result<PracticeQuestionCacheBundle?> {
-        TODO("Not yet implemented")
+    ): Result<PracticeQuestionCacheBundle?> = runCatching {
+
+        val document = questionDocument(
+            userId = userId,
+            topicId = topicId
+        ).get().await()
+
+        if (!document.exists()) {
+            return@runCatching null
+        }
+
+        if (document.getBoolean(REFRESH_REQUIRED_FIELD) == true) {
+            return@runCatching null
+        }
+
+        document.toPracticeQuestionCacheBundle()
     }
 
-    override suspend fun saveQuestionBundle(bundle: PracticeQuestionCacheBundle): Result<Unit> {
-        TODO("Not yet implemented")
+    override suspend fun saveQuestionBundle(bundle: PracticeQuestionCacheBundle):
+            Result<Unit> = runCatching{
+        require(bundle.userId.isNotBlank()) {
+            "User session not found."
+        }
+
+        require(bundle.topicId.isNotBlank()) {
+            "Topic ID is required."
+        }
+
+        require(bundle.questions.isNotEmpty()) {
+            "At least one practice question is required."
+        }
+        val currentTime = System.currentTimeMillis()
+
+        val questionsWithTimestamps = bundle.questions.map { question ->
+            question.copy(
+                createdAt = question.createdAt
+                    .takeIf { it > 0L }
+                    ?:currentTime,
+                updatedAt = currentTime
+            )
+        }
+
+        val bundleToSave = bundle.copy(
+            questions = questionsWithTimestamps,
+            generatedAt = bundle.generatedAt
+                .takeIf { it > 0L }
+                ?: currentTime,
+            updatedAt = currentTime,
+            refreshRequired = false
+        )
+        questionDocument(
+            userId = bundleToSave.userId,
+            topicId = bundleToSave.topicId
+        )
+            .set(
+                bundleToSave.toFirestoreMap(),
+                SetOptions.merge()
+            )
+            .await()
     }
 
     override suspend fun updateQuestions(
         userId: String,
         topicId: String,
         questions: List<PracticeQuestion>
-    ): Result<Unit> {
-        TODO("Not yet implemented")
+    ): Result<Unit>  = runCatching{
+
+        require(userId.isNotBlank()) {
+            "User session not found."
+        }
+
+        require(topicId.isNotBlank()) {
+            "Topic ID is required."
+        }
+        val currentTime = System.currentTimeMillis()
+        questionDocument(
+            userId = userId,
+            topicId = topicId
+        )
+            .set(
+                mapOf(
+                    QUESTIONS_FIELD to questions.map { question ->
+                        question.copy(updatedAt = currentTime)
+                            .toFirestoreMap()
+                    },
+                    UPDATED_AT_FIELD to currentTime
+                ),
+                SetOptions.merge()
+            )
+            .await()
+
+    }
+
+    override suspend fun invalidateQuestionBundle(
+        userId: String,
+        topicId: String
+    ): Result<Unit> = runCatching {
+        questionDocument(
+            userId = userId,
+            topicId = topicId
+        )
+            .set(
+                mapOf(REFRESH_REQUIRED_FIELD to true),
+                SetOptions.merge()
+            )
+            .await()
     }
 
     private fun Any?.toStringList(): List<String> {
@@ -191,12 +283,6 @@ class FirebasePracticeQuestionCacheRepository @Inject constructor(
         )
     }
 
-    override suspend fun invalidateQuestionBundle(
-        userId: String,
-        topicId: String
-    ): Result<Unit> {
-        TODO("Not yet implemented")
-    }
 
     private fun String?.toPracticeDifficulty():
             PracticeDifficulty {
