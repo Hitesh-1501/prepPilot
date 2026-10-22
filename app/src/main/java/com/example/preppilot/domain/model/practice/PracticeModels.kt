@@ -37,7 +37,9 @@ data class PracticeQuestion(
     val tags: List<String> = emptyList(),
     val status: PracticeQuestionStatus =
         PracticeQuestionStatus.Unattempted,
-    val progress: PracticeQuestionProgress? = null
+    val progress: PracticeQuestionProgress? = null,
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L
 )
 
 data class PracticeSession(
