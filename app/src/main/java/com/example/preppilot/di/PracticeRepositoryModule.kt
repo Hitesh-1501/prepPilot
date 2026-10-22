@@ -10,6 +10,8 @@ import com.example.preppilot.data.repository.FirebasePracticeRecommendationCache
 import com.example.preppilot.domain.repository.practice.AiPracticeTopicCacheRepository
 import com.example.preppilot.domain.repository.practice.AiPracticeTopicGenerationRepository
 import com.example.preppilot.domain.repository.practice.PracticeRecommendationCacheRepository
+import com.example.preppilot.data.repository.FirebasePracticeQuestionCacheRepository
+import com.example.preppilot.domain.repository.practice.PracticeQuestionCacheRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -48,4 +50,10 @@ abstract class PracticeRepositoryModule {
     abstract fun bindAiPracticeTopicGenerationRepository(
         repository: GeminiPracticeTopicGenerationRepository
     ): AiPracticeTopicGenerationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPracticeQuestionCacheRepository(
+        repository: FirebasePracticeQuestionCacheRepository
+    ): PracticeQuestionCacheRepository
 }
